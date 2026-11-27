@@ -123,16 +123,17 @@ fun UygulamaKoku() {
 
     val gezgin = remember(nav) {
         Gezgin(
-            git = { r -> nav.navigate(r) { launchSingleTop = true } },
-            geri = { if (!nav.popBackStack()) Unit },
-            sekme = { r -> nav.navigate(r) { popUpTo(nav.graph.findStartDestination().id) { saveState = true }; launchSingleTop = true; restoreState = true } }
+            git = { r -> try { nav.navigate(r) { launchSingleTop = true } } catch (_: Exception) {} },
+            geri = { try { nav.popBackStack() } catch (_: Exception) {} },
+            sekme = { r -> try { nav.navigate(r) { popUpTo(nav.graph.findStartDestination().id) { saveState = true }; launchSingleTop = true; restoreState = true } } catch (_: Exception) {} }
         )
     }
     val bildir: (String) -> Unit = { m -> kapsam.launch { snack.currentSnackbarData?.dismiss(); snack.showSnackbar(m) } }
 
     // Bildirim / paylaşım ile gelen hedef ekran
     val hedef by Telefon.hedef
-    LaunchedEffect(hedef) {
+    LaunchedEffect(hedef, girdi != null) {
+        if (girdi == null) return@LaunchedEffect
         val h = hedef ?: return@LaunchedEffect
         Telefon.hedef.value = null
         when {
@@ -148,8 +149,7 @@ fun UygulamaKoku() {
     }
 
     CompositionLocalProvider(LocalGezgin provides gezgin, LocalBildir provides bildir) {
-        if (!Ayar.tanitimGoruldu) { Tanitim { Ayar.tanitimGoruldu = true; if (!Ayar.hazir()) gezgin.git("kurulum") }; return@CompositionLocalProvider }
-        LaunchedEffect(Unit) { if (!Ayar.hazir()) gezgin.git("kurulum") }
+        if (!Ayar.tanitimGoruldu) { Tanitim { Ayar.tanitimGoruldu = true }; return@CompositionLocalProvider }
         val e = LocalEk.current
         Scaffold(
             containerColor = e.zemin,
@@ -183,7 +183,10 @@ fun UygulamaKoku() {
                 enterTransition = { slideInHorizontally { it / 6 } + fadeIn() }, exitTransition = { fadeOut() },
                 popEnterTransition = { fadeIn() }, popExitTransition = { slideOutHorizontally { it / 6 } + fadeOut() }
             ) {
-                composable("panel") { Sayfa { PanelEkrani() } }
+                composable("panel") {
+                    LaunchedEffect(Unit) { if (!Ayar.hazir() && !Ayar.b("kurulumAcildi")) { Ayar.bKoy("kurulumAcildi", true); gezgin.git("kurulum") } }
+                    Sayfa { PanelEkrani() }
+                }
                 composable("kelime") { Sayfa { KelimeEkrani() } }
                 composable("rakipler") { Sayfa { RakiplerEkrani() } }
                 composable("fikirler") { Sayfa { FikirlerEkrani() } }
