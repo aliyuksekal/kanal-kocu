@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">Channel Coach</string>
-    <string name="tebrik_baslik">Congratulations! 🎉</string>
-    <string name="tebrik_govde" formatted="false">Your channel passed %s subscribers. Keep going!</string>
-    <string name="rakip_baslik" formatted="false">%s uploaded a new video</string>
-    <string name="kanal_uyari">Channel alerts</string>
-</resources>

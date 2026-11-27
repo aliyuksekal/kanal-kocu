@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kanal Koçu</string>
+    <string name="tebrik_baslik">Tebrikler! 🎉</string>
+    <string name="tebrik_govde" formatted="false">Kanalın %s aboneyi geçti. Böyle devam!</string>
+    <string name="rakip_baslik" formatted="false">%s yeni video yükledi</string>
+    <string name="kanal_uyari">Kanal uyarıları</string>
+</resources>
