@@ -53,6 +53,9 @@ jobs:
           if [ -n "$YUKLEME_ANAHTARI" ] && [ -n "$YUKLEME_SIFRE" ]; then
             printf '%s' "$YUKLEME_ANAHTARI" | base64 -d > "$RUNNER_TEMP/yukleme.p12"
             EK=(-PyuklemeDosyasi="$RUNNER_TEMP/yukleme.p12" -PyuklemeSifre="$YUKLEME_SIFRE")
+            echo "AAB yükleme anahtarıyla imzalanıyor"
+          else
+            echo "Yükleme anahtarı yok: AAB deneme anahtarıyla imzalanıyor"
           fi
           gradle bundleRelease --no-daemon --stacktrace "${EK[@]}" 2>&1 | tee -a derleme.log
           cp app/build/outputs/bundle/release/app-release.aab "cikti/KanalKocu-1.0.${{ github.run_number }}.aab"
