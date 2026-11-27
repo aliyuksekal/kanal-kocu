@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@string/seo_*,@string/d_*,@string/ts_*,@string/k_*,@string/ds_*,@string/tz_*,@string/koc_s*,@string/tn*" />

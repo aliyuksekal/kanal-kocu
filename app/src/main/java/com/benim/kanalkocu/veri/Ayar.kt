@@ -25,7 +25,7 @@ object Ayar {
 
     fun s(k: String, d: String = ""): String = sp.getString(k, d) ?: d
     fun koy(k: String, v: String?) {
-        sp.edit().putString(k, v ?: "").apply(); surum++
+        val e = sp.edit(); e?.putString(k, v ?: ""); e?.apply(); surum++
     }
 
     fun b(k: String, d: Boolean = false) = s(k, if (d) "1" else "0") == "1"

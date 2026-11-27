@@ -1,6 +1,6 @@
 # Kanal Koçu (Channel Coach)
 
-vidIQ benzeri, telefondan kullanılan YouTube büyüme aracı. Android, koyu mod, 6 dil (TR, EN, RU, UZ, ZH, KO).
+vidIQ benzeri, telefondan kullanılan YouTube büyüme aracı. Yerli Android (Kotlin + Jetpack Compose, Material 3), koyu mod, 6 dil (TR, EN, RU, UZ, ZH, KO).
 
 ## Özellikler
 - **Panel:** abone/izlenme, günlük büyüme grafiği ve hedef tahmini, günün planı, YPP (para kazanma) ilerlemesi
@@ -21,3 +21,10 @@ vidIQ benzeri, telefondan kullanılan YouTube büyüme aracı. Android, koyu mod
 
 Google girişi için Android istemcisi: paket `com.benim.kanalkocu`, SHA-1 `94:05:84:52:98:9D:4C:5D:18:07:0D:77:3A:25:9E:6D:54:0A:38:F8` (imza/deneme.p12).
 Play Store'da "Play Uygulama İmzalama" kullanılırsa Play Console'daki uygulama imzalama SHA-1'i de ayrı bir Android istemcisi olarak eklenmelidir.
+
+## Play Store imzası
+AAB, GitHub gizlileri `YUKLEME_ANAHTARI` (base64 .p12) ve `YUKLEME_SIFRE` varsa yükleme anahtarıyla imzalanır (anahtar repoda değildir).
+APK her zaman `imza/deneme.p12` ile imzalanır (Google girişi bu SHA-1 ile eşleşir).
+
+## Ekran görüntüsü testleri
+`gradle recordPaparazziDebug -Pekran` → `app/src/test/snapshots/images/`

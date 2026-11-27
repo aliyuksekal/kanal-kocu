@@ -1,0 +1,160 @@
+package com.benim.kanalkocu.veri
+
+import android.content.Context
+import android.net.Uri
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.Locale
+
+/** Gemini: metin ve video analizi. Açık modeller Google'a sorulur; en yeni "flash" kullanılır. */
+object Gemini {
+    private const val TABAN = "https://generativelanguage.googleapis.com/"
+    private val DIL_ADI = mapOf("tr" to "Turkish", "en" to "English", "ru" to "Russian", "uz" to "Uzbek (Latin)", "zh" to "Simplified Chinese", "ko" to "Korean")
+
+    /** İstemdeki {0}.. ve {ui} yerine değerleri koyar */
+    fun istem(sablon: String, vararg a: Any?): String {
+        var s = sablon.replace("{ui}", DIL_ADI[Dil.kod()] ?: "English")
+        a.forEachIndexed { i, v -> s = s.replace("{$i}", v?.toString() ?: "") }
+        return s
+    }
+
+    data class Dosya(val uri: String, val mime: String)
+    data class Mesaj(val kullanici: Boolean, val metin: String)
+
+    private suspend fun modeller(anahtar: String): List<String> {
+        Ayar.nesne("aiModeller")?.let { o -> if (System.currentTimeMillis() - o.optLong("z") < 86_400_000) o.optJSONArray("l").metinler().let { if (it.isNotEmpty()) return it } }
+        val r = Ag.istek("GET", TABAN + "v1beta/models?pageSize=200", mapOf("x-goog-api-key" to anahtar))
+        if (r.durum != 200) return emptyList()
+        val surum = { n: String -> Regex("gemini-(\\d+(?:\\.\\d+)?)").find(n)?.groupValues?.get(1)?.toDoubleOrNull() ?: 0.0 }
+        val l = try {
+            JSONObject(r.metin).optJSONArray("models").nesneler()
+                .filter { it.optJSONArray("supportedGenerationMethods").metinler().contains("generateContent") }
+                .map { it.optString("name").removePrefix("models/") }
+                .filter { it.startsWith("gemini-") && it.contains("flash") && !Regex("lite|image|tts|audio|live|embed|vision|thinking|exp|robotics|computer").containsMatchIn(it) }
+                .sortedWith(compareByDescending<String> { surum(it) }.thenBy { if (it.contains("preview")) 1 else 0 }.thenBy { it.length })
+        } catch (_: Exception) { emptyList() }
+        if (l.isNotEmpty()) Ayar.nesneKoy("aiModeller", JSONObject().put("z", System.currentTimeMillis()).put("l", JSONArray(l)))
+        return l
+    }
+
+    /** Metin (ya da JSON) yanıt. JSON istenirse JSONObject/JSONArray metni döner. */
+    suspend fun sor(istem: String, json: Boolean = false, sistem: String = "", gecmis: List<Mesaj> = emptyList(), sicaklik: Double = 0.8, dosya: Dosya? = null): String {
+        val anahtar = Ayar.aiAnahtar
+        if (anahtar.isBlank()) throw ApiHata("aiYok")
+        val icerik = JSONArray()
+        gecmis.forEach { icerik.put(JSONObject().put("role", if (it.kullanici) "user" else "model").put("parts", JSONArray().put(JSONObject().put("text", it.metin)))) }
+        val parca = JSONArray()
+        if (dosya != null) parca.put(JSONObject().put("file_data", JSONObject().put("mime_type", dosya.mime).put("file_uri", dosya.uri)))
+        parca.put(JSONObject().put("text", istem))
+        icerik.put(JSONObject().put("role", "user").put("parts", parca))
+        val ayar = JSONObject().put("temperature", sicaklik).put("maxOutputTokens", 32768)
+        if (json) ayar.put("responseMimeType", "application/json")
+        val govde = JSONObject().put("contents", icerik).put("generationConfig", ayar)
+        if (sistem.isNotBlank()) govde.put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", sistem))))
+
+        val sira = (modeller(anahtar).take(3) + "gemini-flash-latest").distinct().toMutableList()
+        var son: ApiHata? = null
+        var mi = 0
+        while (mi < sira.size && mi < 6) {
+            val m = sira[mi]
+            var deneme = 0
+            while (deneme < 3) {
+                val r = Ag.istek("POST", TABAN + "v1beta/models/$m:generateContent", mapOf("Content-Type" to "application/json", "x-goog-api-key" to anahtar), govde.toString())
+                if (r.durum == 200) {
+                    val j = try { JSONObject(r.metin) } catch (_: Exception) { JSONObject() }
+                    val aday = j.optJSONArray("candidates").nesneler().firstOrNull() ?: JSONObject()
+                    val metin = aday.optJSONObject("content")?.optJSONArray("parts").nesneler().filter { !it.optBoolean("thought") }.joinToString("") { it.optString("text") }
+                    if (metin.isBlank()) { son = ApiHata("aiHata", "boş yanıt (" + aday.optString("finishReason", "?") + ")"); break }
+                    Ayar.aiModel = m
+                    if (!json) return metin
+                    val t = metin.trim()
+                    val bas = listOf(t.indexOf('{'), t.indexOf('[')).filter { it >= 0 }.minOrNull() ?: -1
+                    val bit = maxOf(t.lastIndexOf('}'), t.lastIndexOf(']'))
+                    if (bas >= 0 && bit > bas) return t.substring(bas, bit + 1)
+                    son = ApiHata("aiHata", "yanıt yarım kaldı (" + aday.optString("finishReason", "?") + ")"); break
+                }
+                son = YT.hataCoz(r.durum, r.metin)
+                if (r.durum == 429 || r.durum == 503 || r.durum == 500) {
+                    val g = Regex("retry in ([\\d.]+)s", RegexOption.IGNORE_CASE).find(r.metin) ?: Regex("\"retryDelay\":\\s*\"(\\d+)s\"").find(r.metin)
+                    val sn = g?.groupValues?.get(1)?.toDoubleOrNull()?.let { minOf(60, it.toInt() + 2) } ?: if (r.durum == 429) 20 else 5
+                    if (deneme < 2 && !Regex("per ?day|PerDay", RegexOption.IGNORE_CASE).containsMatchIn(r.metin)) { delay(sn * 1000L); deneme++; continue }
+                    break
+                }
+                if (r.durum == 404 || (r.durum == 400 && Regex("model|max_?output", RegexOption.IGNORE_CASE).containsMatchIn(r.metin))) {
+                    Regex("use (?:models/)?(gemini-[\\w.-]+)", RegexOption.IGNORE_CASE).find(r.metin)?.groupValues?.get(1)?.trimEnd('.')?.let { if (it !in sira) sira.add(mi + 1, it) }
+                    Ayar.nesneKoy("aiModeller", null)
+                    break
+                }
+                if (Regex("API key", RegexOption.IGNORE_CASE).containsMatchIn(son.message ?: "")) throw ApiHata("API_KEY_INVALID")
+                throw ApiHata("aiHata", son.message ?: "HTTP ${r.durum}")
+            }
+            mi++
+        }
+        Ayar.nesneKoy("aiModeller", null)
+        if (son?.durum == 429) throw ApiHata("aiKota", son.message)
+        throw ApiHata("aiHata", son?.message)
+    }
+
+    suspend fun json(istem: String, sicaklik: Double = 0.8, dosya: Dosya? = null): JSONObject {
+        val m = sor(istem, json = true, sicaklik = sicaklik, dosya = dosya)
+        return if (m.trim().startsWith("[")) JSONObject().put("liste", JSONArray(m)) else JSONObject(m)
+    }
+
+    /** JSON yanıttan ilk uygun diziyi alır (fikirler / ideas / liste ...) */
+    fun dizi(o: JSONObject, vararg adlar: String): JSONArray = adlar.firstNotNullOfOrNull { o.optJSONArray(it) } ?: o.optJSONArray("liste") ?: JSONArray()
+
+    /** Videoyu Gemini Dosya API'sine yükler, işlenmesini bekler */
+    suspend fun videoYukle(c: Context, uri: Uri, mime: String, ilerleme: (Int) -> Unit, isleniyor: () -> Unit): Dosya {
+        val anahtar = Ayar.aiAnahtar
+        if (anahtar.isBlank()) throw ApiHata("aiYok")
+        val dosya = withContext(Dispatchers.IO) {
+            var gecici: File? = null
+            try {
+                var boyut = try { c.contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: -1 } catch (_: Exception) { -1L }
+                if (boyut <= 0) {
+                    gecici = File(c.cacheDir, "yukleme.vid")
+                    c.contentResolver.openInputStream(uri)!!.use { i -> gecici.outputStream().use { o -> i.copyTo(o) } }
+                    boyut = gecici.length()
+                }
+                val c1 = URL(TABAN + "upload/v1beta/files").openConnection() as HttpURLConnection
+                c1.requestMethod = "POST"; c1.connectTimeout = 30000; c1.readTimeout = 60000; c1.doOutput = true
+                mapOf("x-goog-api-key" to anahtar, "X-Goog-Upload-Protocol" to "resumable", "X-Goog-Upload-Command" to "start",
+                    "X-Goog-Upload-Header-Content-Length" to boyut.toString(), "X-Goog-Upload-Header-Content-Type" to mime, "Content-Type" to "application/json")
+                    .forEach { (a, v) -> c1.setRequestProperty(a, v) }
+                if (Ag.imza.isNotEmpty()) { c1.setRequestProperty("X-Android-Package", Ag.paket); c1.setRequestProperty("X-Android-Cert", Ag.imza) }
+                c1.outputStream.use { it.write("{\"file\":{\"display_name\":\"kanalkocu\"}}".toByteArray()) }
+                val d1 = c1.responseCode; val yer = c1.getHeaderField("x-goog-upload-url")
+                if (d1 >= 300 || yer == null) throw YT.hataCoz(d1, Ag.oku(if (d1 >= 400) c1.errorStream else c1.inputStream))
+                val c2 = URL(yer).openConnection() as HttpURLConnection
+                c2.requestMethod = "POST"; c2.connectTimeout = 30000; c2.readTimeout = 300000; c2.doOutput = true
+                c2.setFixedLengthStreamingMode(boyut)
+                c2.setRequestProperty("X-Goog-Upload-Offset", "0"); c2.setRequestProperty("X-Goog-Upload-Command", "upload, finalize")
+                (if (gecici != null) gecici.inputStream() else c.contentResolver.openInputStream(uri)!!).use { i ->
+                    c2.outputStream.use { o ->
+                        val t = ByteArray(65536); var giden = 0L; var son = -1
+                        while (true) { val n = i.read(t); if (n <= 0) break; o.write(t, 0, n); giden += n
+                            val yz = (giden * 100 / boyut).toInt(); if (yz != son) { son = yz; withContext(Dispatchers.Main) { ilerleme(yz) } } }
+                    }
+                }
+                val d2 = c2.responseCode; val m = Ag.oku(if (d2 >= 400) c2.errorStream else c2.inputStream)
+                if (d2 != 200) throw YT.hataCoz(d2, m)
+                JSONObject(m).optJSONObject("file") ?: JSONObject()
+            } finally { gecici?.delete() }
+        }
+        var f = dosya
+        var i = 0
+        while (f.optString("state") == "PROCESSING" && i++ < 200) {
+            isleniyor(); delay(3000)
+            val g = Ag.istek("GET", TABAN + "v1beta/" + f.optString("name"), mapOf("x-goog-api-key" to anahtar))
+            if (g.durum == 200) f = JSONObject(g.metin) else throw YT.hataCoz(g.durum, g.metin)
+        }
+        if (f.optString("state") != "ACTIVE") throw ApiHata("aiHata", "video işlenemedi: " + f.optString("state") + " " + (f.optJSONObject("error")?.optString("message") ?: ""))
+        return Dosya(f.optString("uri"), f.optString("mimeType").ifBlank { mime })
+    }
+}
