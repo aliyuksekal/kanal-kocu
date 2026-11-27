@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">채널 코치</string>
+    <string name="tebrik_baslik">축하합니다! 🎉</string>
+    <string name="tebrik_govde" formatted="false">채널 구독자가 %s명을 넘었습니다. 계속 힘내세요!</string>
+    <string name="rakip_baslik" formatted="false">%s님이 새 동영상을 올렸습니다</string>
+    <string name="kanal_uyari">채널 알림</string>
+</resources>

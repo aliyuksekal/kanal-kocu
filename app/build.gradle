@@ -1,0 +1,83 @@
+plugins {
+    id 'com.android.application'
+}
+
+def surumKodu = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+// Play Store yükleme anahtarı (isteğe bağlı): verilirse yalnız AAB derlemesinde kullanılır
+def yuklemeDosyasi = (project.findProperty('yuklemeDosyasi') ?: '').toString().trim()
+def yuklemeSifre = (project.findProperty('yuklemeSifre') ?: '').toString()
+def yuklemeAlias = (project.findProperty('yuklemeAlias') ?: 'kanalkocu').toString()
+
+android {
+    namespace 'com.benim.kanalkocu'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.benim.kanalkocu'
+        minSdk 24
+        targetSdk 36
+        versionCode surumKodu
+        versionName '1.0.' + surumKodu
+    }
+
+    buildFeatures { buildConfig true }
+
+    signingConfigs {
+        // Deneme sürümleri için sabit anahtar: yeni APK eskisinin üstüne kurulur.
+        // Google girişi bu anahtarın SHA-1 parmak iziyle eşleşir.
+        deneme {
+            storeFile rootProject.file('imza/deneme.p12')
+            storeType 'PKCS12'
+            storePassword 'kanalkocu-deneme'
+            keyAlias 'kanalkocu'
+            keyPassword 'kanalkocu-deneme'
+        }
+        if (yuklemeDosyasi) {
+            yukleme {
+                storeFile file(yuklemeDosyasi)
+                storeType 'PKCS12'
+                storePassword yuklemeSifre
+                keyAlias yuklemeAlias
+                keyPassword yuklemeSifre
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig yuklemeDosyasi ? signingConfigs.yukleme : signingConfigs.deneme
+        }
+        debug {
+            signingConfig signingConfigs.deneme
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    packaging {
+        resources {
+            excludes += ['META-INF/*.kotlin_module', 'META-INF/LICENSE*', 'META-INF/NOTICE*']
+        }
+    }
+}
+
+dependencies {
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'androidx.webkit:webkit:1.12.1'
+    // Google hesabıyla YouTube Analytics izni (kanal istatistikleri)
+    implementation 'com.google.android.gms:play-services-auth:21.3.0'
+    // Uygulama kapalıyken rakip videolarını kontrol edip bildirim gösterir
+    implementation 'androidx.work:work-runtime:2.9.1'
+}

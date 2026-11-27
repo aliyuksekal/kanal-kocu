@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Тренер канала</string>
+    <string name="tebrik_baslik">Поздравляем! 🎉</string>
+    <string name="tebrik_govde" formatted="false">У вашего канала больше %s подписчиков. Так держать!</string>
+    <string name="rakip_baslik" formatted="false">%s загрузил новое видео</string>
+    <string name="kanal_uyari">Оповещения канала</string>
+</resources>

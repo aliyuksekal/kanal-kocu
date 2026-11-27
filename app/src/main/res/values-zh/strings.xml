@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">频道教练</string>
+    <string name="tebrik_baslik">恭喜！🎉</string>
+    <string name="tebrik_govde" formatted="false">你的频道订阅者已超过 %s。继续加油！</string>
+    <string name="rakip_baslik" formatted="false">%s 上传了新视频</string>
+    <string name="kanal_uyari">频道提醒</string>
+</resources>

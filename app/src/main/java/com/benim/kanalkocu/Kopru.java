@@ -1,0 +1,294 @@
+package com.benim.kanalkocu;
+
+import android.Manifest;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.webkit.JavascriptInterface;
+
+import com.google.android.gms.auth.api.identity.AuthorizationRequest;
+import com.google.android.gms.auth.api.identity.AuthorizationResult;
+import com.google.android.gms.auth.api.identity.Identity;
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.common.api.Scope;
+
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/** Sayfa ile telefon arasındaki köprü. Yalnızca uygulamanın kendi sayfası kullanabilir. */
+public class Kopru {
+
+    static final String AYAR = "kanal";
+    static final List<Scope> KAPSAM = Arrays.asList(
+            new Scope("https://www.googleapis.com/auth/youtube.readonly"),
+            new Scope("https://www.googleapis.com/auth/yt-analytics.readonly"));
+
+    private final AnaEkran a;
+    private final SharedPreferences ayar;
+    private final ExecutorService is = Executors.newFixedThreadPool(4);
+    volatile boolean guvenli = false;
+    private volatile String bekleyenYetki;
+
+    Kopru(AnaEkran a) {
+        this.a = a;
+        this.ayar = a.getSharedPreferences(AYAR, Context.MODE_PRIVATE);
+    }
+
+    /* Yalnızca bu adreslere istek gidebilir */
+    static boolean izinliAdres(String adres) {
+        try {
+            URL u = new URL(adres);
+            if (!"https".equals(u.getProtocol())) return false;
+            String h = u.getHost().toLowerCase(Locale.ROOT);
+            return h.equals("www.googleapis.com") || h.equals("youtubeanalytics.googleapis.com")
+                    || h.equals("generativelanguage.googleapis.com") || h.equals("suggestqueries.google.com")
+                    || h.equals("suggestqueries-clients6.youtube.com") || h.equals("www.youtube.com");
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** İnternet isteği (CORS sınırı olmadan). Sonuç: window.__yanit(no, {durum, metin}) */
+    @JavascriptInterface
+    public void istek(String no, String yontem, String adres, String basliklar, String govde) {
+        if (!guvenli) return;
+        is.execute(() -> {
+            JSONObject s = new JSONObject();
+            try {
+                s.put("durum", 0);
+                if (!izinliAdres(adres)) {
+                    s.put("metin", "izinsiz adres");
+                } else {
+                    String[] r = Ag.gonder(yontem, adres, basliklar, govde);
+                    s.put("durum", Integer.parseInt(r[0]));
+                    s.put("metin", r[1]);
+                }
+            } catch (Exception e) {
+                try {
+                    s.put("metin", String.valueOf(e.getMessage()));
+                } catch (Exception ignored) {
+                }
+            }
+            a.yanitla(no, s);
+        });
+    }
+
+    @JavascriptInterface
+    public String ayarOku(String k) {
+        if (!guvenli) return "";
+        return ayar.getString(k, "");
+    }
+
+    @JavascriptInterface
+    public void ayarYaz(String k, String v) {
+        if (!guvenli) return;
+        ayar.edit().putString(k, v == null ? "" : v).apply();
+    }
+
+    /** Google hesabıyla YouTube okuma ve Analytics izni. sor=false ise pencere açmadan dener. */
+    @JavascriptInterface
+    public void googleYetki(String no, boolean sor) {
+        if (!guvenli) return;
+        a.ui.post(() -> {
+            AuthorizationRequest r = AuthorizationRequest.builder().setRequestedScopes(KAPSAM).build();
+            Identity.getAuthorizationClient(a).authorize(r)
+                    .addOnSuccessListener(res -> {
+                        if (res.hasResolution()) {
+                            if (!sor || res.getPendingIntent() == null) {
+                                yetkiBitir(no, null, "izin_gerekli");
+                                return;
+                            }
+                            try {
+                                bekleyenYetki = no;
+                                a.startIntentSenderForResult(res.getPendingIntent().getIntentSender(),
+                                        AnaEkran.ISTEK_YETKI, null, 0, 0, 0);
+                            } catch (Exception e) {
+                                bekleyenYetki = null;
+                                yetkiBitir(no, null, String.valueOf(e.getMessage()));
+                            }
+                        } else {
+                            yetkiBitir(no, res.getAccessToken(), null);
+                        }
+                    })
+                    .addOnFailureListener(e -> {
+                        String m = String.valueOf(e.getMessage());
+                        if (e instanceof ApiException) m = "kod:" + ((ApiException) e).getStatusCode() + " " + m;
+                        yetkiBitir(no, null, m);
+                    });
+        });
+    }
+
+    void yetkiSonucu(int sonuc, Intent veri) {
+        String no = bekleyenYetki;
+        bekleyenYetki = null;
+        if (no == null) return;
+        try {
+            AuthorizationResult r = Identity.getAuthorizationClient(a).getAuthorizationResultFromIntent(veri);
+            yetkiBitir(no, r.getAccessToken(), r.getAccessToken() == null ? "iptal" : null);
+        } catch (ApiException e) {
+            yetkiBitir(no, null, "kod:" + e.getStatusCode());
+        } catch (Exception e) {
+            yetkiBitir(no, null, "iptal");
+        }
+    }
+
+    private void yetkiBitir(String no, String jeton, String hata) {
+        JSONObject s = new JSONObject();
+        try {
+            s.put("jeton", jeton == null ? "" : jeton);
+            s.put("hata", hata == null ? "" : hata);
+        } catch (Exception ignored) {
+        }
+        a.yanitla(no, s);
+    }
+
+    @JavascriptInterface
+    public void kopyala(String metin) {
+        if (!guvenli) return;
+        a.ui.post(() -> {
+            ClipboardManager c = (ClipboardManager) a.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (c != null) c.setPrimaryClip(ClipData.newPlainText("Kanal Koçu", metin));
+        });
+    }
+
+    @JavascriptInterface
+    public void paylas(String metin) {
+        if (!guvenli) return;
+        a.ui.post(() -> {
+            Intent i = new Intent(Intent.ACTION_SEND);
+            i.setType("text/plain");
+            i.putExtra(Intent.EXTRA_TEXT, metin);
+            try {
+                a.startActivity(Intent.createChooser(i, null));
+            } catch (Exception ignored) {
+            }
+        });
+    }
+
+    @JavascriptInterface
+    public void disariAc(String adres) {
+        if (!guvenli || adres == null) return;
+        Uri u = Uri.parse(adres);
+        if (!"https".equals(u.getScheme())) return;
+        a.ui.post(() -> a.disariAc(adres));
+    }
+
+    @JavascriptInterface
+    public String dil() {
+        return Locale.getDefault().getLanguage();
+    }
+
+    @JavascriptInterface
+    public String surum() {
+        return BuildConfig.VERSION_NAME;
+    }
+
+    @JavascriptInterface
+    public void cubuk(boolean koyu) {
+        if (!guvenli) return;
+        a.ui.post(() -> a.cubuklar(koyu));
+    }
+
+    /** Paylaş menüsünden gelen metni bir kez verir. */
+    @JavascriptInterface
+    public String paylasilan() {
+        if (!guvenli) return "";
+        String s = a.paylasilan;
+        a.paylasilan = "";
+        return s;
+    }
+
+    @JavascriptInterface
+    public boolean bildirimAcik() {
+        if (Build.VERSION.SDK_INT < 33) return true;
+        return a.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    @JavascriptInterface
+    public void bildirimIzniIste() {
+        if (!guvenli || Build.VERSION.SDK_INT < 33) return;
+        a.ui.post(() -> a.requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 31));
+    }
+
+    /** Arka plan kontrolünü yeniden planlar (ayarlar değişince). */
+    @JavascriptInterface
+    public void bekciPlanla() {
+        if (!guvenli) return;
+        Bekci.planla(a);
+    }
+
+    @JavascriptInterface
+    public void bekciSimdi() {
+        if (!guvenli) return;
+        Bekci.simdi(a);
+    }
+
+    /** Basit HTTP yardımcısı: hem köprü hem arka plan işçisi kullanır. */
+    static class Ag {
+        static String[] gonder(String yontem, String adres, String basliklar, String govde) throws Exception {
+            HttpURLConnection c = (HttpURLConnection) new URL(adres).openConnection();
+            c.setConnectTimeout(20000);
+            c.setReadTimeout(60000);
+            c.setRequestMethod(yontem == null || yontem.isEmpty() ? "GET" : yontem);
+            c.setRequestProperty("User-Agent", "KanalKocu/" + BuildConfig.VERSION_NAME + " (Android)");
+            if (basliklar != null && !basliklar.isEmpty()) {
+                JSONObject b = new JSONObject(basliklar);
+                Iterator<String> it = b.keys();
+                while (it.hasNext()) {
+                    String k = it.next();
+                    c.setRequestProperty(k, b.getString(k));
+                }
+            }
+            if (govde != null && !govde.isEmpty()) {
+                c.setDoOutput(true);
+                byte[] g = govde.getBytes(StandardCharsets.UTF_8);
+                try (OutputStream o = c.getOutputStream()) {
+                    o.write(g);
+                }
+            }
+            int durum = c.getResponseCode();
+            InputStream in = durum >= 400 ? c.getErrorStream() : c.getInputStream();
+            String metin = "";
+            if (in != null) {
+                ByteArrayOutputStream b = new ByteArrayOutputStream();
+                byte[] t = new byte[16384];
+                int n, top = 0;
+                while ((n = in.read(t)) > 0 && top < 8_000_000) {
+                    b.write(t, 0, n);
+                    top += n;
+                }
+                in.close();
+                // Öneri servisi bazen Latin-1 döner; çoğu yanıt UTF-8
+                String tur = c.getContentType();
+                String cs = "UTF-8";
+                if (tur != null && tur.toLowerCase(Locale.ROOT).contains("charset=")) {
+                    cs = tur.substring(tur.toLowerCase(Locale.ROOT).indexOf("charset=") + 8).split(";")[0].trim();
+                }
+                try {
+                    metin = b.toString(cs);
+                } catch (Exception e) {
+                    metin = b.toString("UTF-8");
+                }
+            }
+            c.disconnect();
+            return new String[]{String.valueOf(durum), metin};
+        }
+    }
+}

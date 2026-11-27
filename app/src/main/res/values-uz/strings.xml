@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kanal Murabbiyi</string>
+    <string name="tebrik_baslik">Tabriklaymiz! 🎉</string>
+    <string name="tebrik_govde" formatted="false">Kanalingiz %s obunachidan oshdi. Davom eting!</string>
+    <string name="rakip_baslik" formatted="false">%s yangi video yukladi</string>
+    <string name="kanal_uyari">Kanal ogohlantirishlari</string>
+</resources>
