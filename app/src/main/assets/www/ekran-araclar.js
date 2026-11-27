@@ -194,7 +194,7 @@ const DURAK = new Set('the a an and or of to in on for is are was it this that i
 EKRAN.yorumlar = {
   baslik: () => t('yorumlar'),
   async ciz(k, videoId, canli) {
-    if (!ay('anahtar')) { k.innerHTML = kurulumCagrisi(); return; }
+    if (!hazir()) { k.innerHTML = kurulumCagrisi(); return; }
     if (!videoId && !ay('kanal')) { k.innerHTML = `<div class="kart">${bosDurum('yorum', t('kanalSec'), '', `<button class="btn ana" style="margin-top:10px" data-git="ayarlar">${t('ayarlaraGit')}</button>`)}</div>`; return; }
     k.innerHTML = iskelet(5, 80);
     let vids, benimId = ay('kanal');
@@ -275,7 +275,7 @@ EKRAN.saat = {
       <div id="benimSaat"></div>`;
     $$('[data-sk]', k).forEach(b => b.onclick = () => { ayKoy('saatKaynak', b.dataset.sk); yenidenCiz(); });
     $$('[data-b]', k).forEach(b => b.onclick = () => { secili.has(b.dataset.b) ? secili.delete(b.dataset.b) : secili.add(b.dataset.b); if (!secili.size) secili.add('US'); ayKoy('bolgeler', [...secili]); yenidenCiz(); });
-    if (!ay('kanal') || !ay('anahtar')) return;
+    if (!ay('kanal') || !hazir()) return;
     try {
       const kn = await kanalim(120); const v = aykiriIsaretle(await sonVideolar(kn.y, 50, 60)); if (!canli()) return;
       const kova = {}; v.forEach(x => { const h = +new Date(x.yayin).toLocaleString('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Europe/Istanbul' }) % 24; (kova[h] = kova[h] || []).push(x.kat); });
@@ -291,7 +291,7 @@ EKRAN.saat = {
 EKRAN.denetim = {
   baslik: () => t('kanalDenetimi'),
   async ciz(k, _, canli) {
-    if (!ay('anahtar') || !ay('kanal')) { k.innerHTML = kurulumCagrisi(); return; }
+    if (!hazir() || !ay('kanal')) { k.innerHTML = kurulumCagrisi(); return; }
     k.innerHTML = iskelet(1, 120) + iskelet(6, 50);
     const kn = await kanalim(30); const v = aykiriIsaretle(await sonVideolar(kn.y, 50, 30)); if (!canli()) return;
     const d = kanalDenetimi(kn, v);

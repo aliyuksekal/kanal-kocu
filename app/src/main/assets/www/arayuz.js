@@ -101,6 +101,7 @@ function hataKutusu(e, yenidenId) {
   const ayarGerek = ['anahtarYok', 'keyInvalid', 'badRequest', 'accessNotConfigured', 'SERVICE_DISABLED', 'aiYok', 'API_KEY_INVALID', 'ipRefererBlocked', 'API_KEY_ANDROID_APP_BLOCKED', 'API_KEY_SERVICE_BLOCKED', 'forbidden', 'PERMISSION_DENIED'].includes(k);
   return `<div class="hata">${esc(hataMetni(e))}
     <div class="satir" style="margin-top:10px;gap:8px">${ayarGerek ? `<button class="btn kucuk ana" data-git="ayarlar">${t('ayarlaraGit')}</button>` : ''}
+    ${k === 'yetki' ? `<button class="btn kucuk ana" data-yetki="1">${t('googleIleBaglan')}</button>` : ''}
     ${yenidenId ? `<button class="btn kucuk" id="${yenidenId}">${t('yenidenDene')}</button>` : ''}</div></div>`;
 }
 function rozetKat(kat) {
@@ -184,8 +185,9 @@ async function ciz(kaydir) {
 
 /* Genel tıklama yakalayıcı */
 document.addEventListener('click', ev => {
-  const h = ev.target.closest('[data-video],[data-kanal],[data-git],[data-disari],[data-kopya],[data-kelime]');
+  const h = ev.target.closest('[data-video],[data-kanal],[data-git],[data-disari],[data-kopya],[data-kelime],[data-yetki]');
   if (!h) return;
+  if (h.dataset.yetki) { mesgul(h, async () => { try { jetonUnut(); await jetonAl(true); yenidenCiz(); } catch (e) { tost(googleHataMetni(e.message || '')); } }); return; }
   if (h.dataset.video) { altKapat(); git('video', h.dataset.video); }
   else if (h.dataset.kanal) { altKapat(); git('kanal', h.dataset.kanal); }
   else if (h.dataset.git) { altKapat(); git(h.dataset.git, h.dataset.param || null); }

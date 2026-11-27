@@ -124,8 +124,11 @@ function sorgu(p) {
   return Object.entries(p).filter(([, v]) => v !== undefined && v !== null && v !== '')
     .map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(v)).join('&');
 }
+function hazir() { return !!((ay('anahtar') || '').trim() || ay('googleBagli')); }
 async function yt(yol, p, { ttl = 60, jetonla = false } = {}) {
   const anahtar = (ay('anahtar') || '').trim();
+  // API anahtarı yoksa Google girişinin izniyle çalışır
+  if (!anahtar && ay('googleBagli')) jetonla = true;
   if (!anahtar && !jetonla) throw new ApiHata('anahtarYok');
   const ok = yol + '?' + sorgu(p) + (jetonla ? '#j' : '');
   if (ttl > 0) { const c = obAl(ok, ttl); if (c) return c; }
@@ -362,7 +365,14 @@ async function ai(istem, { json = false, sistem = '', gecmis = null, sicaklik = 
 
 /* ---------- Kendi kanalım ---------- */
 async function kanalim(ttl = 60) {
-  const id = ay('kanal'); if (!id) return null;
+  let id = ay('kanal');
+  if (!id && ay('googleBagli')) {
+    try {
+      const j = await yt('channels', { part: PARCA_KANAL, mine: 'true' }, { ttl: 0, jetonla: true });
+      if (j.items && j.items[0]) { const kn = kanalDuzle(j.items[0]); ayKoy('kanal', kn.id); ayKoy('kanalAd', kn.ad); return kn; }
+    } catch (e) {}
+  }
+  if (!id) return null;
   const k = await kanallarAl([id], ttl);
   return k[0] || null;
 }

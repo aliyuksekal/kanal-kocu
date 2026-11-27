@@ -20,7 +20,7 @@ async function patlayanlariBul(ttl = 60) {
 EKRAN.rakipler = {
   baslik: () => t('rakipler'),
   async ciz(k, _, canli) {
-    if (!ay('anahtar')) { k.innerHTML = kurulumCagrisi(); return; }
+    if (!hazir()) { k.innerHTML = kurulumCagrisi(); return; }
     const sek = ay('rakipSekme') || 'kanallar';
     k.innerHTML = `
       <div class="kart"><div class="araKutu"><input class="giris" id="rGir" placeholder="${t('rakipOrnek')}"><button class="btn ana" id="rEkle">${IK.ekle}</button></div>
@@ -92,7 +92,7 @@ const KATEGORILER = [['', 'tumu'], ['28', 'k_bilim'], ['27', 'k_egitim'], ['24',
 EKRAN.fikirler = {
   baslik: () => t('fikirler'),
   async ciz(k, _, canli) {
-    if (!ay('anahtar')) { k.innerHTML = kurulumCagrisi(); return; }
+    if (!hazir()) { k.innerHTML = kurulumCagrisi(); return; }
     const sek = ay('fikirSekme') || 'ai';
     k.innerHTML = `<div class="cipler" id="fSekme">
         <button class="cip ${sek === 'ai' ? 'secili' : ''}" data-s="ai">✨ ${t('gununFikirleri')}</button>

@@ -16,7 +16,7 @@ function kurulumCagrisi() {
 EKRAN.panel = {
   baslik: () => t('app'),
   async ciz(k, _, canli) {
-    if (!ay('anahtar')) { k.innerHTML = kurulumCagrisi(); return; }
+    if (!hazir()) { k.innerHTML = kurulumCagrisi(); return; }
     if (!ay('kanal')) {
       k.innerHTML = `<div class="kart">${bosDurum('panel', t('kanalSec'), t('kanalSecA'))}
         <div class="araKutu"><input class="giris" id="kanalGir" placeholder="${t('kanalGirOrnek')}"><button class="btn ana" id="kanalBul">${t('bul')}</button></div></div>`;

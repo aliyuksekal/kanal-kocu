@@ -63,7 +63,11 @@ public class Bekci extends Worker {
         SharedPreferences ay = c.getSharedPreferences(Kopru.AYAR, Context.MODE_PRIVATE);
         Kopru.Ag.hazirla(c);
         String anahtar = ay.getString("anahtar", "").trim();
-        if (anahtar.isEmpty()) return Result.success();
+        // API anahtarı yoksa Google girişinin iznini sessizce kullan (pencere açmadan)
+        String jeton = anahtar.isEmpty() ? jetonAl(c) : null;
+        if (anahtar.isEmpty() && jeton == null) return Result.success();
+        yetki = anahtar.isEmpty() ? "" : anahtar;
+        bearer = jeton == null ? "" : jeton;
         try {
             anlikKaydet(c, ay, anahtar);
         } catch (Exception ignored) {
@@ -75,8 +79,26 @@ public class Bekci extends Worker {
         return Result.success();
     }
 
-    private static JSONObject al(String adres) throws Exception {
-        String[] r = Kopru.Ag.gonder("GET", adres, "", "");
+    private String yetki = "", bearer = "";
+
+    private static String jetonAl(Context c) {
+        try {
+            com.google.android.gms.auth.api.identity.AuthorizationRequest r =
+                    com.google.android.gms.auth.api.identity.AuthorizationRequest.builder().setRequestedScopes(Kopru.KAPSAM).build();
+            com.google.android.gms.auth.api.identity.AuthorizationResult s = com.google.android.gms.tasks.Tasks.await(
+                    com.google.android.gms.auth.api.identity.Identity.getAuthorizationClient(c).authorize(r), 30, TimeUnit.SECONDS);
+            return s.hasResolution() ? null : s.getAccessToken();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Anahtar varsa ?key= ile, yoksa Google izniyle (Bearer) istek */
+    private JSONObject al(String adres) throws Exception {
+        String bas = "";
+        if (!yetki.isEmpty()) adres += "&key=" + k(yetki);
+        else bas = new JSONObject().put("Authorization", "Bearer " + bearer).toString();
+        String[] r = Kopru.Ag.gonder("GET", adres, bas, "");
         if (!"200".equals(r[0])) throw new Exception("durum " + r[0]);
         return new JSONObject(r[1]);
     }
@@ -89,7 +111,7 @@ public class Bekci extends Worker {
     private void anlikKaydet(Context c, SharedPreferences ay, String anahtar) throws Exception {
         String kanal = ay.getString("kanal", "").trim();
         if (kanal.isEmpty()) return;
-        JSONObject j = al("https://www.googleapis.com/youtube/v3/channels?part=statistics&id=" + k(kanal) + "&key=" + k(anahtar));
+        JSONObject j = al("https://www.googleapis.com/youtube/v3/channels?part=statistics&id=" + k(kanal) + "");
         JSONArray it = j.optJSONArray("items");
         if (it == null || it.length() == 0) return;
         JSONObject st = it.getJSONObject(0).getJSONObject("statistics");
@@ -147,7 +169,7 @@ public class Bekci extends Worker {
             JSONObject j;
             try {
                 j = al("https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails,snippet&maxResults=1&playlistId="
-                        + k(yukleme) + "&key=" + k(anahtar));
+                        + k(yukleme));
             } catch (Exception e) {
                 continue;
             }

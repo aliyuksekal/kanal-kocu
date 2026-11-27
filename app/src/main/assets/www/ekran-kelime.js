@@ -14,7 +14,7 @@ function kelimeGecmisi(kw) {
 EKRAN.kelime = {
   baslik: () => t('kelimeArastirma'),
   async ciz(k) {
-    if (!ay('anahtar')) { k.innerHTML = kurulumCagrisi(); return; }
+    if (!hazir()) { k.innerHTML = kurulumCagrisi(); return; }
     const kayitli = ay('kayitliKelimeler') || [], gecmis = ay('kelimeGecmisi') || [];
     k.innerHTML = `
       <div class="kart"><div class="araKutu"><input class="giris" id="kGir" placeholder="${t('kelimeOrnek')}" autocomplete="off" enterkeyhint="search"><button class="btn ana" id="kBtn">${IK.kelime}</button></div>

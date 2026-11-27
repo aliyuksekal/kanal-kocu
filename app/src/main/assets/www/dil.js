@@ -33,6 +33,7 @@ const ISTEM = {
 };
 
 SOZ.tr = {
+  girisBaslik: 'Google ile giriş', girisNeden: 'Kanalının Google hesabıyla bir kez giriş yap: arama, rakip, trend, kanal istatistikleri ve gelir şartları dahil her şey buradan gelir. Google her uygulamanın bir kez kayıtlı olmasını ister; aşağıdaki adımlar ~5 dakika sürer ve bir daha gerekmez. Kart istemez.', apiYedek: 'Ya da API anahtarıyla devam et (yedek yol)', projeOlustur: 'Proje oluştur', g0: 'Google Cloud’u kanalının Google hesabıyla aç ve yeni proje oluştur (adı: Kanal Koçu). "Ödeme/Billing" penceresi çıkarsa kapat.', g1: 'Aşağıdaki iki servisi aç: her birinde "Etkinleştir"e bas.', 
   skHedef: 'Hedef ülkelerime göre', skIzleyici: 'Mevcut izleyicilerime göre',
   app: 'Kanal Koçu', panel: 'Panel', panelKisa: 'Panel', kelimeKisa: 'Kelime', rakipler: 'Rakipler', fikirler: 'Fikirler', araclar: 'Araçlar', ayarlar: 'Ayarlar',
   abone: 'abone', izlenme: 'izlenme', video: 'Video', saatlik: '/saat', toplamIzlenme: 'Toplam izlenme', ortalamaIzlenme: 'Ortalama izlenme', ortKisa: 'ort.',
@@ -49,7 +50,7 @@ SOZ.tr = {
   h_bulunamadi: 'Bulunamadı. Bağlantıyı ya da @kullanıcıadını kontrol et.', h_yasak: 'Google bu isteği reddetti. Anahtarın kısıtlamalarını kontrol et (Google Cloud > Kimlik bilgileri > anahtar).', h_kisitApi: 'Anahtar YouTube\'a kapalı. Google Cloud > Kimlik bilgileri > anahtarına dokun > \'API kısıtlamaları\': \'Anahtarı kısıtlama\' seç (ya da listeden YouTube Data API v3 ve YouTube Analytics API\'yi işaretle) > Kaydet. 5 dakika sonra tekrar dene.', h_yorumKapali: 'Bu videoda yorumlar kapalı.',
   h_kisit: 'API anahtarında kısıtlama var. Google Cloud > Kimlik bilgileri > anahtarına dokun > \'Uygulama kısıtlamaları\': Yok seç > Kaydet. 5 dakika sonra tekrar dene.', h_genel: 'Bir sorun oluştu.',
   // kurulum
-  kurulum: 'Kurulum', kurulumGerekli: 'Önce kısa bir kurulum', kurulumGerekliA: 'YouTube verilerini çekebilmek için ücretsiz bir YouTube API anahtarı gerekiyor. 5 dakika sürer.', kurulumuBaslat: 'Kurulumu başlat',
+  kurulum: 'Kurulum', kurulumGerekli: 'Önce kısa bir kurulum', kurulumGerekliA: 'YouTube verileri için kanalının Google hesabıyla bir kez giriş yapman gerekiyor. 5 dakika sürer.', kurulumuBaslat: 'Kurulumu başlat',
   apiAnahtari: 'YouTube API anahtarı', apiNeden: 'Kelime, rakip ve trend verileri YouTube\'un resmi ücretsiz servisinden gelir. Bunun için kendi anahtarın gerekir.',
   api1: 'Kanalının olduğu Google hesabıyla aç ve "Etkinleştir"e bas. Proje yoksa önce "Proje oluştur" de (adı: Kanal Koçu).',
   api2: 'Kart ya da ödeme bilgisi GEREKMEZ. "Ödeme"/"Billing" penceresi çıkarsa kapat, geç.',
@@ -67,7 +68,7 @@ SOZ.tr = {
   googleBagla: 'Google hesabını bağla', googleHesabi: 'Google hesabı', googleIleBaglan: 'Google ile bağlan', bagla: 'Bağla', bagli: 'Bağlı', bagliDegil: 'Bağlı değil', yonet: 'Yönet', baglantiKes: 'Bağlantıyı kes',
   derinAnaliz: 'Derin kanal analizi', derinAnalizA: 'Google hesabını bağlarsan: izleyicilerin hangi ülkeden (ABD/Avrupa payı), izlenme süresi, abone kazancı, trafik kaynakları ve para kazanma şartlarına ne kadar kaldığı görünür.',
   googleNeden: 'Bu bilgiler yalnızca kanal sahibine açıktır, bu yüzden bir kerelik izin gerekir. Uygulama yalnızca OKUR, kanalında hiçbir şeyi değiştiremez.',
-  g1: 'Aynı Google Cloud projesinde "YouTube Analytics API"yi de etkinleştir.', g2: '"OAuth izin ekranı"nda "Başlayın" de: uygulama adı Kanal Koçu, e-postan; Kitle: "Harici"; oluştur.',
+  g2: '"OAuth izin ekranı"nda "Başlayın" de: uygulama adı Kanal Koçu, e-postan; Kitle: "Harici"; oluştur.',
   g3: '"Kitle" sayfasında "Test kullanıcıları" bölümüne kanalının olduğu Gmail adresini ekle.', g4: '"İstemciler" > "İstemci oluştur" > Uygulama türü: Android. Paket adı ve SHA-1\'i aşağıdan kopyala, yapıştır, oluştur.',
   g5: 'Buraya dön, "Google ile bağlan"a bas, kanalının hesabını seç ve izin ver ("Google bu uygulamayı doğrulamadı" uyarısında "Devam"a bas).',
   izinEkrani: 'OAuth izin ekranı', testKullanicilari: 'Test kullanıcıları', istemciler: 'İstemciler',
@@ -187,6 +188,7 @@ SOZ.tr = {
 };
 
 SOZ.en = {
+  girisBaslik: 'Sign in with Google', girisNeden: 'Sign in once with your channel’s Google account: searches, competitors, trends, channel stats and monetization all come from here. Google requires every app to be registered once; the steps below take ~5 minutes and are never needed again. No card required.', apiYedek: 'Or continue with an API key (backup)', projeOlustur: 'Create project', g0: 'Open Google Cloud with your channel’s Google account and create a new project (name: Channel Coach). If a billing window appears, close it.', g1: 'Turn on these two services: tap "Enable" on each.', 
   skHedef: 'My target countries', skIzleyici: 'My current viewers',
   app: 'Channel Coach', panel: 'Dashboard', panelKisa: 'Home', kelimeKisa: 'Keywords', rakipler: 'Competitors', fikirler: 'Ideas', araclar: 'Tools', ayarlar: 'Settings',
   abone: 'subscribers', izlenme: 'views', video: 'Videos', saatlik: '/hr', toplamIzlenme: 'Total views', ortalamaIzlenme: 'Average views', ortKisa: 'avg',
@@ -201,7 +203,7 @@ SOZ.en = {
   h_aiYok: 'No AI key added (it\'s free). Settings > AI key.', h_ai: 'The AI could not answer right now, try again shortly.',
   h_bulunamadi: 'Not found. Check the link or @handle.', h_yasak: 'Google refused this request. Check your key restrictions (Google Cloud > Credentials > key).', h_kisitApi: 'Your key is not allowed to use YouTube. Google Cloud > Credentials > tap your key > \'API restrictions\': \'Don\'t restrict key\' (or tick YouTube Data API v3 and YouTube Analytics API) > Save. Try again in 5 minutes.', h_yorumKapali: 'Comments are turned off for this video.',
   h_kisit: 'Your API key is restricted. Google Cloud > Credentials > tap your key > \'Application restrictions\': None > Save. Try again in 5 minutes.', h_genel: 'Something went wrong.',
-  kurulum: 'Setup', kurulumGerekli: 'Quick setup first', kurulumGerekliA: 'To read YouTube data you need a free YouTube API key. It takes 5 minutes.', kurulumuBaslat: 'Start setup',
+  kurulum: 'Setup', kurulumGerekli: 'Quick setup first', kurulumGerekliA: 'Sign in once with your channel’s Google account to load YouTube data. Takes 5 minutes.', kurulumuBaslat: 'Start setup',
   apiAnahtari: 'YouTube API key', apiNeden: 'Keyword, competitor and trend data come from YouTube\'s official free API. You need your own key for it.',
   api1: 'Open it with the Google account of your channel and press "Enable". If you have no project, first choose "Create project" (name: Channel Coach).',
   api2: 'NO card or billing needed. If a billing window appears, close it.', api3: 'On the "Credentials" page tap "+ Create credentials" > "API key".', api4: 'Copy the key (starts with AIza) and paste it below.',
@@ -217,7 +219,7 @@ SOZ.en = {
   googleBagla: 'Connect Google account', googleHesabi: 'Google account', googleIleBaglan: 'Connect with Google', bagla: 'Connect', bagli: 'Connected', bagliDegil: 'Not connected', yonet: 'Manage', baglantiKes: 'Disconnect',
   derinAnaliz: 'Deep channel analytics', derinAnalizA: 'Connect your Google account to see viewer countries (US/Europe share), watch time, subscriber gains, traffic sources and how close you are to monetization.',
   googleNeden: 'This data is only available to the channel owner, so a one-time permission is needed. The app can only READ; it can\'t change anything on your channel.',
-  g1: 'In the same Google Cloud project also enable the "YouTube Analytics API".', g2: 'On "OAuth consent screen" tap "Get started": app name Channel Coach, your email; Audience: "External"; create.',
+  g2: 'On "OAuth consent screen" tap "Get started": app name Channel Coach, your email; Audience: "External"; create.',
   g3: 'On the "Audience" page add your channel\'s Gmail under "Test users".', g4: '"Clients" > "Create client" > Application type: Android. Copy the package name and SHA-1 below, paste, create.',
   g5: 'Come back, tap "Connect with Google", choose your channel\'s account and allow (on "Google hasn\'t verified this app" tap "Continue").',
   izinEkrani: 'OAuth consent screen', testKullanicilari: 'Test users', istemciler: 'Clients',

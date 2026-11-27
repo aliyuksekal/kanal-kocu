@@ -5,6 +5,7 @@ const SHA1 = '94:05:84:52:98:9D:4C:5D:18:07:0D:77:3A:25:9E:6D:54:0A:38:F8';
 const PAKET = 'com.benim.kanalkocu';
 const L_KUTUPHANE = 'https://console.cloud.google.com/apis/library/youtube.googleapis.com';
 const L_ANALYTICS = 'https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com';
+const L_PROJE = 'https://console.cloud.google.com/projectcreate';
 const L_KIMLIK = 'https://console.cloud.google.com/apis/credentials';
 const L_IZIN = 'https://console.cloud.google.com/auth/overview';
 const L_ISTEMCI = 'https://console.cloud.google.com/auth/clients';
@@ -32,14 +33,62 @@ function aiAdimlari() {
   return `<ol class="adimlar"><li>${t('ai1')}<div style="margin-top:6px">${linkBtn(L_AI, 'Google AI Studio')}</div></li><li>${t('ai2')}</li><li>${t('ai3')}</li></ol>`;
 }
 
+function googleAdimlari() {
+  return `<ol class="adimlar">
+    <li>${t('g0')}<div style="margin-top:6px">${linkBtn(L_PROJE, t('projeOlustur'))}</div></li>
+    <li>${t('g1')}<div class="satir sar" style="gap:6px;margin-top:6px">${linkBtn(L_KUTUPHANE, 'YouTube Data API v3')}${linkBtn(L_ANALYTICS, 'YouTube Analytics API')}</div></li>
+    <li>${t('g2')}<div style="margin-top:6px">${linkBtn(L_IZIN, t('izinEkrani'))}</div></li>
+    <li>${t('g3')}<div style="margin-top:6px">${linkBtn(L_KITLE, t('testKullanicilari'))}</div></li>
+    <li>${t('g4')}<div style="margin-top:6px">${linkBtn(L_ISTEMCI, t('istemciler'))}</div>
+      <div class="anahtarSatir"><span class="dolgu">${PAKET}</span><button class="btn kucuk" data-kopya="${PAKET}">${IK.kopya}</button></div>
+      <div class="anahtarSatir"><span class="dolgu">${SHA1}</span><button class="btn kucuk" data-kopya="${SHA1}">${IK.kopya}</button></div></li>
+    <li>${t('g5')}</li></ol>`;
+}
+/* Google'a bağlanır, kanalı otomatik bulur. Başarılıysa kanal nesnesini (ya da true) döner. */
+async function googleBaglan(hataEl) {
+  if (hataEl) hataEl.innerHTML = '';
+  try {
+    jetonUnut();
+    await jetonAl(true);
+    onbellekTemizle(true);
+    let kn = null;
+    try {
+      const j = await yt('channels', { part: PARCA_KANAL, mine: 'true' }, { ttl: 0, jetonla: true });
+      if (j.items && j.items[0]) { kn = kanalDuzle(j.items[0]); kanalimYap(kn); }
+    } catch (e) {
+      if (hataEl) hataEl.innerHTML = `<div class="hata">${esc(hataMetni(e))}<div class="kucuk soluk" style="margin-top:6px">${esc(e.kod || '')}</div></div>`;
+      return null;
+    }
+    tost(kn ? t('kanalBulundu', kn.ad) : t('googleBaglandi'));
+    return kn || true;
+  } catch (e) {
+    const m = googleHataMetni(e.message || '');
+    if (hataEl) hataEl.innerHTML = `<div class="hata">${esc(m)}</div>`; else tost(m);
+    return null;
+  }
+}
+
 /* ---------- Kurulum sihirbazı ---------- */
 EKRAN.kurulum = {
   baslik: () => t('kurulum'),
   async ciz(k, adim) {
-    adim = +(adim || (ay('anahtar') ? (ay('kanal') ? 3 : 2) : 1));
-    const nokta = `<div class="noktalar">${[1, 2, 3, 4].map(i => `<i class="${i === adim ? 's' : ''}"></i>`).join('')}</div>`;
+    adim = adim || (hazir() ? (ay('kanal') ? 3 : 2) : 1);
+    const nokta = `<div class="noktalar">${[1, 2, 3, 4].map(i => `<i class="${i === +adim ? 's' : ''}"></i>`).join('')}</div>`;
     const ileri = n => { Y.yigin[Y.yigin.length - 1].param = n; yenidenCiz(); };
-    if (adim === 1) {
+    if (adim == 1) {
+      k.innerHTML = `${nokta}<div class="kart"><h2>1. ${t('girisBaslik')}</h2><p class="soluk kucuk" style="margin-top:0">${t('girisNeden')}</p>${googleAdimlari()}
+        <button class="btn ana tam" id="gBaglan" style="margin-top:6px">${t('googleIleBaglan')}</button><div id="gHata"></div>
+        <div class="kucuk soluk" style="margin-top:10px">${t('googleNot')}</div></div>
+        <button class="btn tam cizgili" id="apiYol">${t('apiYedek')}</button>`;
+      $('#gBaglan', k).onclick = () => mesgul($('#gBaglan', k), async () => {
+        const r = await googleBaglan($('#gHata', k));
+        if (r) ileri(r === true ? 2 : 3);
+      });
+      $('#apiYol', k).onclick = () => ileri('anahtar');
+      return;
+    }
+    adim = adim === 'anahtar' ? 'anahtar' : +adim;
+    if (adim === 'anahtar') {
       k.innerHTML = `${nokta}<div class="kart"><h2>1. ${t('apiAnahtari')}</h2><p class="soluk kucuk" style="margin-top:0">${t('apiNeden')}</p>${apiAdimlari()}
         <label class="et">${t('apiAnahtari')}</label><input class="giris" id="aGir" value="${esc(ay('anahtar'))}" placeholder="AIza…" autocomplete="off" spellcheck="false">
         <button class="btn ana tam" id="aDene" style="margin-top:12px">${t('kaydetDene')}</button><div id="aHata"></div></div>`;
@@ -47,7 +96,7 @@ EKRAN.kurulum = {
         const v = $('#aGir', k).value.trim().replace(/\s/g, '');
         if (!v) { tost(t('h_anahtarYok')); return; }
         $('#aHata', k).innerHTML = '';
-        try { await anahtarDene(v); ayKoy('anahtar', v); tost(t('anahtarCalisiyor')); ileri(2); }
+        try { await anahtarDene(v); ayKoy('anahtar', v); tost(t('anahtarCalisiyor')); ileri(ay('kanal') ? 3 : 2); }
         catch (e) { $('#aHata', k).innerHTML = `<div class="hata">${esc(hataMetni(e))}<div class="kucuk soluk" style="margin-top:6px">${esc(e.kod || '')}</div></div>`; }
       });
     } else if (adim === 2) {
@@ -104,28 +153,13 @@ EKRAN.googleBagla = {
     const bagli = ay('googleBagli');
     k.innerHTML = `<div class="kart"><h2>${t('googleBagla')}</h2><p class="soluk kucuk" style="margin-top:0">${t('googleNeden')}</p>
       ${bagli ? `<div class="bilgi">✅ ${t('googleBagliDurum')}</div>` : ''}
-      <ol class="adimlar">
-        <li>${t('g1')}<div style="margin-top:6px">${linkBtn(L_ANALYTICS, 'YouTube Analytics API')}</div></li>
-        <li>${t('g2')}<div style="margin-top:6px">${linkBtn(L_IZIN, t('izinEkrani'))}</div></li>
-        <li>${t('g3')}<div style="margin-top:6px">${linkBtn(L_KITLE, t('testKullanicilari'))}</div></li>
-        <li>${t('g4')}<div style="margin-top:6px">${linkBtn(L_ISTEMCI, t('istemciler'))}</div>
-          <div class="anahtarSatir"><span class="dolgu">${PAKET}</span><button class="btn kucuk" data-kopya="${PAKET}">${IK.kopya}</button></div>
-          <div class="anahtarSatir"><span class="dolgu">${SHA1}</span><button class="btn kucuk" data-kopya="${SHA1}">${IK.kopya}</button></div></li>
-        <li>${t('g5')}</li></ol>
-      <button class="btn ana tam" id="baglan">${t('googleIleBaglan')}</button>
+      ${googleAdimlari()}
+      <button class="btn ana tam" id="baglan">${t('googleIleBaglan')}</button><div id="gHata"></div>
       ${bagli ? `<button class="btn tam cizgili" id="kopar" style="margin-top:8px">${t('baglantiKes')}</button>` : ''}
       <div class="kucuk soluk" style="margin-top:10px">${t('googleNot')}</div></div>`;
     $('#baglan', k).onclick = () => mesgul($('#baglan', k), async () => {
-      try {
-        jetonUnut();
-        await jetonAl(true);
-        // kanalını otomatik bul
-        try {
-          const j = await yt('channels', { part: PARCA_KANAL, mine: 'true' }, { ttl: 0, jetonla: true });
-          if (j.items && j.items[0]) { const kn = kanalDuzle(j.items[0]); kanalimYap(kn); tost(t('kanalBulundu', kn.ad)); }
-        } catch (e) {}
-        tost(t('googleBaglandi')); geriGit();
-      } catch (e) { const s = altSayfa(`<h2>${t('baglanamadi')}</h2><div class="hata">${esc(googleHataMetni(e.message || ''))}</div>`); }
+      const r = await googleBaglan($('#gHata', k));
+      if (r) geriGit();
     });
     const kp = $('#kopar', k); if (kp) kp.onclick = () => { ayKoy('googleBagli', false); ayKoy('ulkeDagilimi', null); jetonUnut(); yenidenCiz(); };
   }
@@ -214,7 +248,7 @@ function tanitimGoster() {
     $('#tIleri', d).onclick = () => { if (i < S.length - 1) { i++; ciz3(); } else bitir(); };
     $('#tAtla', d).onclick = bitir;
   };
-  const bitir = () => { d.remove(); ayKoy('tanitimGoruldu', true); if (!ay('anahtar')) git('kurulum'); };
+  const bitir = () => { d.remove(); ayKoy('tanitimGoruldu', true); if (!hazir()) git('kurulum'); };
   let x0 = null;
   d.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
   d.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (dx < -50 && i < S.length - 1) { i++; ciz3(); } else if (dx > 50 && i > 0) { i--; ciz3(); } x0 = null; });
@@ -239,7 +273,7 @@ function basla() {
   altGezinmeKur();
   ciz();
   if (!ay('tanitimGoruldu')) tanitimGoster();
-  else if (!ay('anahtar')) git('kurulum');
+  else if (!hazir()) git('kurulum');
   setTimeout(() => window.paylasimGeldi && window.paylasimGeldi(), 300);
 }
 document.addEventListener('DOMContentLoaded', basla);
