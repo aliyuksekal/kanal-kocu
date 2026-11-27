@@ -331,11 +331,11 @@ async function oneriGenislet(q, secenek = {}, ekler) {
 }
 
 /* ---------- Gemini (yapay zekâ) ---------- */
-async function ai(istem, { json = false, sistem = '', gecmis = null, sicaklik = 0.8 } = {}) {
+async function ai(istem, { json = false, sistem = '', gecmis = null, sicaklik = 0.8, dosya = null } = {}) {
   const anahtar = (ay('aiAnahtar') || '').trim();
   if (!anahtar) throw new ApiHata('aiYok');
   const icerik = gecmis ? gecmis.map(m => ({ role: m.r === 'k' ? 'user' : 'model', parts: [{ text: m.m }] })) : [];
-  icerik.push({ role: 'user', parts: [{ text: istem }] });
+  icerik.push({ role: 'user', parts: [...(dosya ? [{ file_data: { mime_type: dosya.mime, file_uri: dosya.uri } }] : []), { text: istem }] });
   const govde = {
     contents: icerik,
     generationConfig: Object.assign({ temperature: sicaklik, maxOutputTokens: 8192 }, json ? { responseMimeType: 'application/json' } : {})
@@ -390,4 +390,65 @@ function anlikEkle(k) {
   while (l.length > 730) l.shift();
   const s = JSON.stringify(l);
   if (N) N.ayarYaz('anlik', s); else localStorage.setItem('kk_anlik', s);
+}
+
+/* ---------- Video yükleme: Gemini Dosya API ve YouTube güncelleme ---------- */
+window.__ilerleme = (no, yz) => { const f = _ilerlemeler[no]; if (f) f(yz); };
+const _ilerlemeler = {};
+/* Videoyu Gemini'ye gönderir, işlenmesini bekler → {uri, mime} */
+async function geminiVideoYukle(video, ilerleme, durumYaz) {
+  const anahtar = (ay('aiAnahtar') || '').trim();
+  if (!anahtar) throw new ApiHata('aiYok');
+  if (!N) throw new ApiHata('genel', 'telefon gerekli');
+  const no = 'i' + (++_no);
+  _ilerlemeler[no] = ilerleme;
+  const r = await new Promise(res => { _bek[no] = res; N.geminiYukle(no, video.uri, anahtar, video.mime || 'video/mp4'); });
+  delete _ilerlemeler[no];
+  if (r.durum !== 200) throw apiHatasiCoz(r.durum, r.metin);
+  let f = (JSON.parse(r.metin) || {}).file || {};
+  // Gemini videoyu işleyene kadar bekle
+  for (let i = 0; i < 90 && f.state === 'PROCESSING'; i++) {
+    if (durumYaz) durumYaz();
+    await new Promise(z => setTimeout(z, 3000));
+    const g = await http('GET', 'https://generativelanguage.googleapis.com/v1beta/' + f.name, { 'x-goog-api-key': anahtar });
+    if (g.durum === 200) f = JSON.parse(g.metin); else throw apiHatasiCoz(g.durum, g.metin);
+  }
+  if (f.state !== 'ACTIVE') throw new ApiHata('aiHata', 'video işlenemedi: ' + f.state);
+  return { uri: f.uri, mime: f.mimeType || video.mime || 'video/mp4' };
+}
+/* Videonun başlık/açıklama/etiket/çevirilerini yazar (Google izniyle) */
+async function videoyaYaz(id, paket) {
+  const j = await yt('videos', { part: 'snippet,localizations,status', id }, { ttl: 0, jetonla: true });
+  const v = j.items && j.items[0]; if (!v) throw new ApiHata('bulunamadi');
+  const dil = paket.dil || 'en';
+  const sn = {
+    title: [...paket.baslik].slice(0, 100).join(''), description: paket.aciklama.slice(0, 4900),
+    tags: etiketSigdir(paket.etiketler || [], 480), categoryId: v.snippet.categoryId || '28',
+    defaultLanguage: dil, defaultAudioLanguage: v.snippet.defaultAudioLanguage || dil
+  };
+  const govde = { id, snippet: sn };
+  let parca = 'snippet';
+  const cev = (paket.ceviriler || []).filter(c => c.dil && c.dil !== dil && (c.baslik || c.aciklama));
+  if (cev.length) {
+    govde.localizations = Object.assign({}, v.localizations || {});
+    cev.forEach(c => { govde.localizations[c.dil] = { title: [...(c.baslik || sn.title)].slice(0, 100).join(''), description: (c.aciklama || '').slice(0, 4900) }; });
+    parca += ',localizations';
+  }
+  for (let deneme = 0; deneme < 2; deneme++) {
+    const r = await http('PUT', YT + 'videos?part=' + parca, { Authorization: 'Bearer ' + await jetonAl(false), 'Content-Type': 'application/json' }, JSON.stringify(govde));
+    if (r.durum === 200) { kotaEkle(50); return { durum: (v.status || {}).privacyStatus }; }
+    if (r.durum === 401 && deneme === 0) { jetonUnut(); continue; }
+    const e = apiHatasiCoz(r.durum, r.metin);
+    if (r.durum === 403 && /insufficient|scope/i.test(r.metin)) throw new ApiHata('yetki', 'yeni izin');
+    throw e;
+  }
+}
+/* Kanalın son yüklemeleri (gizliler dahil, sahibi olarak) */
+async function sonYuklemelerim(adet = 10) {
+  const kn = await kanalim(0); if (!kn) throw new ApiHata('bulunamadi');
+  const j = await yt('playlistItems', { part: 'snippet,status,contentDetails', playlistId: kn.y, maxResults: adet }, { ttl: 0, jetonla: true });
+  return (j.items || []).map(i => ({
+    id: i.contentDetails.videoId, baslik: i.snippet.title, yayin: new Date(i.contentDetails.videoPublishedAt || i.snippet.publishedAt),
+    resim: ((i.snippet.thumbnails || {}).medium || (i.snippet.thumbnails || {}).default || {}).url || '', gizlilik: (i.status || {}).privacyStatus || ''
+  }));
 }

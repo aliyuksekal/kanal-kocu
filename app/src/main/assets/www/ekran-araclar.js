@@ -5,6 +5,7 @@ EKRAN.araclar = {
   baslik: () => t('araclar'),
   async ciz(k) {
     const A = [
+      ['yukle', 'ekle', '#ff4f7b', 'yukle', 'yukleK'],
       ['videoAnaliz', 'video', '#ef4444', 'videoAnaliz', 'videoAnalizK'],
       ['seo', 'seo', '#8b5cf6', 'seoStudyo', 'seoStudyoK'],
       ['kapak', 'resim', '#f97316', 'kapakTesti', 'kapakTestiK'],

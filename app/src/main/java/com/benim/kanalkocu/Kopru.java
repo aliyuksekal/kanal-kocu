@@ -1,6 +1,13 @@
 package com.benim.kanalkocu;
 
 import android.Manifest;
+import android.app.Activity;
+import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.media.MediaMetadataRetriever;
+import android.provider.OpenableColumns;
+import android.util.Base64;
+import java.io.File;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -38,13 +45,15 @@ public class Kopru {
     static final String AYAR = "kanal";
     static final List<Scope> KAPSAM = Arrays.asList(
             new Scope("https://www.googleapis.com/auth/youtube.readonly"),
-            new Scope("https://www.googleapis.com/auth/yt-analytics.readonly"));
+            new Scope("https://www.googleapis.com/auth/yt-analytics.readonly"),
+            // video başlık/açıklama/etiket güncellemek için
+            new Scope("https://www.googleapis.com/auth/youtube.force-ssl"));
 
     private final AnaEkran a;
     private final SharedPreferences ayar;
     private final ExecutorService is = Executors.newFixedThreadPool(4);
     volatile boolean guvenli = false;
-    private volatile String bekleyenYetki;
+    private volatile String bekleyenYetki, bekleyenVideo;
 
     Kopru(AnaEkran a) {
         this.a = a;
@@ -239,6 +248,208 @@ public class Kopru {
     public void bekciSimdi() {
         if (!guvenli) return;
         Bekci.simdi(a);
+    }
+
+    /* ---------- Video yükleme yardımcıları ---------- */
+
+    /** Telefondan video seçtirir. Sonuç: {uri, ad, boyut, sure, en, boy, mime, kare} */
+    @JavascriptInterface
+    public void videoSec(String no) {
+        if (!guvenli) return;
+        bekleyenVideo = no;
+        a.ui.post(() -> {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("video/*");
+            try {
+                a.startActivityForResult(i, AnaEkran.ISTEK_VIDEO);
+            } catch (Exception e) {
+                bekleyenVideo = null;
+                a.yanitla(no, new JSONObject());
+            }
+        });
+    }
+
+    void videoSonucu(int sonuc, Intent veri) {
+        String no = bekleyenVideo;
+        bekleyenVideo = null;
+        if (no == null) return;
+        if (sonuc != Activity.RESULT_OK || veri == null || veri.getData() == null) {
+            a.yanitla(no, new JSONObject());
+            return;
+        }
+        Uri u = veri.getData();
+        try {
+            a.getContentResolver().takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } catch (Exception ignored) {
+        }
+        is.execute(() -> {
+            JSONObject s = new JSONObject();
+            try {
+                s.put("uri", u.toString());
+                s.put("mime", String.valueOf(a.getContentResolver().getType(u)));
+                try (Cursor c = a.getContentResolver().query(u, null, null, null, null)) {
+                    if (c != null && c.moveToFirst()) {
+                        int ad = c.getColumnIndex(OpenableColumns.DISPLAY_NAME), bo = c.getColumnIndex(OpenableColumns.SIZE);
+                        if (ad >= 0) s.put("ad", c.getString(ad));
+                        if (bo >= 0 && !c.isNull(bo)) s.put("boyut", c.getLong(bo));
+                    }
+                }
+                MediaMetadataRetriever m = new MediaMetadataRetriever();
+                try {
+                    m.setDataSource(a, u);
+                    String sure = m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
+                    String en = m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH);
+                    String boy = m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT);
+                    String don = m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION);
+                    s.put("sure", sure == null ? 0 : Long.parseLong(sure));
+                    int w = en == null ? 0 : Integer.parseInt(en), h = boy == null ? 0 : Integer.parseInt(boy);
+                    if ("90".equals(don) || "270".equals(don)) { int x = w; w = h; h = x; }
+                    s.put("en", w);
+                    s.put("boy", h);
+                    Bitmap k = m.getFrameAtTime(1_000_000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
+                    if (k != null) {
+                        int gen = 360, yuk = Math.max(1, Math.round(k.getHeight() * 360f / k.getWidth()));
+                        Bitmap kk = Bitmap.createScaledBitmap(k, gen, yuk, true);
+                        ByteArrayOutputStream o = new ByteArrayOutputStream();
+                        kk.compress(Bitmap.CompressFormat.JPEG, 80, o);
+                        s.put("kare", "data:image/jpeg;base64," + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP));
+                    }
+                } finally {
+                    try { m.release(); } catch (Exception ignored) { }
+                }
+            } catch (Exception e) {
+                try { s.put("hata", String.valueOf(e.getMessage())); } catch (Exception ignored) { }
+            }
+            a.yanitla(no, s);
+        });
+    }
+
+    /** Videoyu Gemini Dosya API'sine yükler (ilerleme: window.__ilerleme(no, yüzde)). Sonuç: {durum, metin} */
+    @JavascriptInterface
+    public void geminiYukle(String no, String uriStr, String anahtar, String mime) {
+        if (!guvenli) return;
+        is.execute(() -> {
+            JSONObject s = new JSONObject();
+            File gecici = null;
+            try {
+                Uri u = Uri.parse(uriStr);
+                long boyut = -1;
+                try (android.content.res.AssetFileDescriptor fd = a.getContentResolver().openAssetFileDescriptor(u, "r")) {
+                    if (fd != null) boyut = fd.getLength();
+                } catch (Exception ignored) {
+                }
+                if (boyut <= 0) {
+                    // boyutu bilinmiyorsa önce geçici dosyaya kopyala
+                    gecici = new File(a.getCacheDir(), "yukleme.vid");
+                    try (InputStream in = a.getContentResolver().openInputStream(u); OutputStream o = new java.io.FileOutputStream(gecici)) {
+                        byte[] t = new byte[65536];
+                        int n;
+                        while ((n = in.read(t)) > 0) o.write(t, 0, n);
+                    }
+                    boyut = gecici.length();
+                }
+                String tur = (mime == null || mime.isEmpty() || "null".equals(mime)) ? "video/mp4" : mime;
+                HttpURLConnection c1 = (HttpURLConnection) new URL("https://generativelanguage.googleapis.com/upload/v1beta/files").openConnection();
+                c1.setRequestMethod("POST");
+                c1.setConnectTimeout(30000);
+                c1.setReadTimeout(60000);
+                c1.setRequestProperty("x-goog-api-key", anahtar);
+                c1.setRequestProperty("X-Goog-Upload-Protocol", "resumable");
+                c1.setRequestProperty("X-Goog-Upload-Command", "start");
+                c1.setRequestProperty("X-Goog-Upload-Header-Content-Length", String.valueOf(boyut));
+                c1.setRequestProperty("X-Goog-Upload-Header-Content-Type", tur);
+                c1.setRequestProperty("Content-Type", "application/json");
+                if (!Ag.imza.isEmpty()) {
+                    c1.setRequestProperty("X-Android-Package", Ag.paket);
+                    c1.setRequestProperty("X-Android-Cert", Ag.imza);
+                }
+                c1.setDoOutput(true);
+                try (OutputStream o = c1.getOutputStream()) {
+                    o.write("{\"file\":{\"display_name\":\"kanalkocu\"}}".getBytes(StandardCharsets.UTF_8));
+                }
+                int d1 = c1.getResponseCode();
+                String yer = c1.getHeaderField("x-goog-upload-url");
+                if (d1 >= 300 || yer == null) {
+                    s.put("durum", d1);
+                    s.put("metin", oku(d1 >= 400 ? c1.getErrorStream() : c1.getInputStream()));
+                    a.yanitla(no, s);
+                    return;
+                }
+                HttpURLConnection c2 = (HttpURLConnection) new URL(yer).openConnection();
+                c2.setRequestMethod("POST");
+                c2.setConnectTimeout(30000);
+                c2.setReadTimeout(300000);
+                c2.setFixedLengthStreamingMode(boyut);
+                c2.setRequestProperty("X-Goog-Upload-Offset", "0");
+                c2.setRequestProperty("X-Goog-Upload-Command", "upload, finalize");
+                c2.setDoOutput(true);
+                try (InputStream in = gecici != null ? new java.io.FileInputStream(gecici) : a.getContentResolver().openInputStream(u);
+                     OutputStream o = c2.getOutputStream()) {
+                    byte[] t = new byte[65536];
+                    long giden = 0;
+                    int n, son = -1;
+                    while ((n = in.read(t)) > 0) {
+                        o.write(t, 0, n);
+                        giden += n;
+                        int yz = (int) (giden * 100 / boyut);
+                        if (yz != son) {
+                            son = yz;
+                            a.js("window.__ilerleme && window.__ilerleme(" + JSONObject.quote(no) + "," + yz + ")");
+                        }
+                    }
+                }
+                int d2 = c2.getResponseCode();
+                s.put("durum", d2);
+                s.put("metin", oku(d2 >= 400 ? c2.getErrorStream() : c2.getInputStream()));
+            } catch (Exception e) {
+                try {
+                    s.put("durum", 0);
+                    s.put("metin", String.valueOf(e.getMessage()));
+                } catch (Exception ignored) {
+                }
+            } finally {
+                if (gecici != null) gecici.delete();
+            }
+            a.yanitla(no, s);
+        });
+    }
+
+    private static String oku(InputStream in) throws Exception {
+        if (in == null) return "";
+        ByteArrayOutputStream b = new ByteArrayOutputStream();
+        byte[] t = new byte[8192];
+        int n;
+        while ((n = in.read(t)) > 0) b.write(t, 0, n);
+        in.close();
+        return b.toString("UTF-8");
+    }
+
+    /** Videoyu YouTube uygulamasının yükleme ekranına gönderir. YouTube yoksa paylaş menüsü açılır. */
+    @JavascriptInterface
+    public boolean youtubeyeGonder(String uriStr, String mime, String baslik) {
+        if (!guvenli) return false;
+        Uri u = Uri.parse(uriStr);
+        Intent i = new Intent(Intent.ACTION_SEND);
+        i.setType(mime == null || mime.isEmpty() || "null".equals(mime) ? "video/*" : mime);
+        i.putExtra(Intent.EXTRA_STREAM, u);
+        i.putExtra(Intent.EXTRA_TITLE, baslik);
+        i.putExtra(Intent.EXTRA_SUBJECT, baslik);
+        i.setClipData(ClipData.newRawUri("", u));
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        i.setPackage("com.google.android.youtube");
+        try {
+            a.startActivity(i);
+            return true;
+        } catch (Exception e) {
+            i.setPackage(null);
+            try {
+                a.startActivity(Intent.createChooser(i, null).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+                return true;
+            } catch (Exception e2) {
+                return false;
+            }
+        }
     }
 
     /** Basit HTTP yardımcısı: hem köprü hem arka plan işçisi kullanır. */

@@ -47,6 +47,8 @@ EKRAN.panel = {
           <div class="istat"><div class="d">${tamSayi(kn.video)}</div><div class="e">${t('video')}</div></div>
           <div class="istat"><div class="d">${kisaSayi(med)}</div><div class="e">${t('ortalamaIzlenme')}</div></div>
         </div></div>
+      ${yIs() && yIs().asama !== 'bitti' ? `<div class="bilgi" data-git="yukle" style="cursor:pointer">⏳ ${t('y_bekleyenIs')}</div>` : ''}
+      <button class="btn ana tam" data-git="yukle" style="margin:4px 0 2px">${IK.ekle} ${t('yukle')}</button>
       <div id="bugun"></div>
       <div id="ypp"></div>
       <div id="analiz"></div>

@@ -40,7 +40,7 @@ public class AnaEkran extends Activity {
 
     static final String KOK = "https://appassets.androidplatform.net";
     static final String SAYFA = KOK + "/assets/www/index.html";
-    static final int ISTEK_DOSYA = 11, ISTEK_YETKI = 12;
+    static final int ISTEK_DOSYA = 11, ISTEK_YETKI = 12, ISTEK_VIDEO = 13;
     static final int ZEMIN = 0xFF0F0F12;
 
     WebView web;
@@ -217,6 +217,8 @@ public class AnaEkran extends Activity {
             }
         } else if (istek == ISTEK_YETKI) {
             kopru.yetkiSonucu(sonuc, veri);
+        } else if (istek == ISTEK_VIDEO) {
+            kopru.videoSonucu(sonuc, veri);
         }
     }
 
@@ -229,7 +231,11 @@ public class AnaEkran extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (web != null) web.onResume();
+        if (web != null) {
+            web.onResume();
+            // YouTube'dan dönünce bekleyen yüklemeyi aramaya başla
+            js("window.uygulamaDondu && window.uygulamaDondu()");
+        }
     }
 
     @Override
