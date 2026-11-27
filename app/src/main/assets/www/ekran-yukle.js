@@ -57,12 +57,18 @@ function yukleSecildi(k, is, canli) {
   $('#yNot', k).oninput = () => { is.not = $('#yNot', k).value; yIsKoy(is); };
   $('#yCeviri', k).onclick = () => { is.ceviri = !is.ceviri; yIsKoy(is); yenidenCiz(); };
   $('#yBaska', k).onclick = () => { yIsKoy(null); yenidenCiz(); };
+  if (is.dosya) $('#yAnaliz', k).insertAdjacentHTML('afterend', `<div class="kucuk soluk" style="margin-top:8px">✓ ${t('y_zatenYuklu')}</div>`);
   $('#yAnaliz', k).onclick = () => mesgul($('#yAnaliz', k), async () => {
     const d = $('#yDurum', k);
     const yaz = (m, yz) => { if (canli()) d.innerHTML = `<div class="satir" style="margin-top:12px"><span class="donen"></span><span class="kucuk">${esc(m)}</span></div>${yz != null ? `<div class="cubuk" style="margin-top:8px"><i style="width:${yz}%"></i></div>` : ''}`; };
     try {
-      yaz(t('y_yukleniyor', 0), 0);
-      const dosya = await geminiVideoYukle(is.video, yz => yaz(t('y_yukleniyor', yz), yz), () => yaz(t('y_isleniyor')));
+      // Gemini'ye yüklenen dosya 48 saat saklanır: analiz başarısız olursa video tekrar yüklenmez
+      let dosya = is.dosya && is.dosya.uri && Date.now() - is.dosya.z < 40 * 3600e3 ? is.dosya : null;
+      if (!dosya) {
+        yaz(t('y_yukleniyor', 0), 0);
+        dosya = await geminiVideoYukle(is.video, yz => yaz(t('y_yukleniyor', yz), yz), () => yaz(t('y_isleniyor')));
+        is.dosya = { uri: dosya.uri, mime: dosya.mime, z: Date.now() }; yIsKoy(is);
+      }
       yaz(t('y_dusunuyor'));
       const kisa = (is.video.sure || 0) <= 180000, dil = ay('icerikDili') || 'en';
       const r = await ai(t('aiVideoIstem', nisMetni(), dil, kisa ? 'YouTube Shorts (vertical, under 3 minutes)' : 'long-form YouTube video', is.not || '-', is.ceviri ? ceviriDilleri(dil).join(', ') : 'none'),

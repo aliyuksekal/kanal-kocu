@@ -87,12 +87,12 @@ function hataMetni(e) {
     anahtarYok: t('h_anahtarYok'), keyInvalid: t('h_anahtarGecersiz'), badRequest: t('h_anahtarGecersiz'),
     accessNotConfigured: t('h_apiKapali'), SERVICE_DISABLED: t('h_apiKapali'), quotaExceeded: t('h_kota'),
     dailyLimitExceeded: t('h_kota'), ag: t('h_ag'), yetki: t('h_yetki'), aiYok: t('h_aiYok'),
-    aiHata: t('h_ai'), bulunamadi: t('h_bulunamadi'), forbidden: t('h_yasak'), ipRefererBlocked: t('h_kisit'),
+    aiHata: t('h_ai'), aiKota: t('h_aiKota'), bulunamadi: t('h_bulunamadi'), forbidden: t('h_yasak'), ipRefererBlocked: t('h_kisit'),
     API_KEY_ANDROID_APP_BLOCKED: t('h_kisit'), API_KEY_INVALID: t('h_anahtarGecersiz'),
     API_KEY_SERVICE_BLOCKED: t('h_kisitApi'), API_KEY_HTTP_REFERRER_BLOCKED: t('h_kisit'), API_KEY_IP_ADDRESS_BLOCKED: t('h_kisit'),
     API_KEY_IOS_APP_BLOCKED: t('h_kisit'), commentsDisabled: t('h_yorumKapali'), PERMISSION_DENIED: t('h_yasak'), accessNotConfigured: t('h_apiKapali')
   };
-  if (m[k]) return m[k] + (['forbidden', 'PERMISSION_DENIED'].includes(k) && e.message ? ' — ' + String(e.message).slice(0, 180) : '');
+  if (m[k]) return m[k] + (['forbidden', 'PERMISSION_DENIED', 'aiHata', 'aiKota'].includes(k) && e.message ? ' — ' + String(e.message).slice(0, 180) : '');
   return (t('h_genel') + (e && e.message ? ' (' + String(e.message).slice(0, 160) + ')' : ''));
 }
 function apiHatasiCoz(durum, metin) {
@@ -342,24 +342,44 @@ async function ai(istem, { json = false, sistem = '', gecmis = null, sicaklik = 
   };
   if (sistem) govde.systemInstruction = { parts: [{ text: sistem }] };
   const modeller = [...new Set([ay('aiModel') || 'gemini-2.5-flash', 'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.0-flash'])];
+  const bekle = ms => new Promise(z => setTimeout(z, ms));
   let son = null;
   for (const m of modeller) {
-    const r = await http('POST', 'https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent',
-      { 'Content-Type': 'application/json', 'x-goog-api-key': anahtar }, JSON.stringify(govde));
-    if (r.durum === 200) {
-      const j = JSON.parse(r.metin);
-      const metin = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('');
-      if (m !== ay('aiModel')) ayKoy('aiModel', m);
-      if (!json) return metin;
-      try { return JSON.parse(metin); }
-      catch (e) { const a = metin.indexOf('{') >= 0 && (metin.indexOf('[') < 0 || metin.indexOf('{') < metin.indexOf('[')) ? '{' : '['; return JSON.parse(metin.slice(metin.indexOf(a), metin.lastIndexOf(a === '{' ? '}' : ']') + 1)); }
+    // 2.5 ve sonrası "düşünme" jetonlarını da çıktıdan sayar: yanıt yarıda kesilmesin
+    govde.generationConfig.maxOutputTokens = /2\.0/.test(m) ? 8192 : 32768;
+    for (let deneme = 0; deneme < 3; deneme++) {
+      const r = await http('POST', 'https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent',
+        { 'Content-Type': 'application/json', 'x-goog-api-key': anahtar }, JSON.stringify(govde));
+      if (r.durum === 200) {
+        let j = {}; try { j = JSON.parse(r.metin); } catch (e) {}
+        const aday = (j.candidates || [])[0] || {};
+        const metin = ((aday.content || {}).parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
+        if (!metin.trim()) {
+          son = new ApiHata('aiHata', 'boş yanıt (' + (aday.finishReason || (j.promptFeedback || {}).blockReason || '?') + ')');
+          break;   // sonraki modeli dene
+        }
+        if (m !== ay('aiModel')) ayKoy('aiModel', m);
+        if (!json) return metin;
+        try { return JSON.parse(metin); } catch (e) {}
+        try {
+          const a = metin.indexOf('{') >= 0 && (metin.indexOf('[') < 0 || metin.indexOf('{') < metin.indexOf('[')) ? '{' : '[';
+          return JSON.parse(metin.slice(metin.indexOf(a), metin.lastIndexOf(a === '{' ? '}' : ']') + 1));
+        } catch (e) { son = new ApiHata('aiHata', 'yanıt yarım kaldı (' + (aday.finishReason || '?') + ')'); break; }
+      }
+      son = apiHatasiCoz(r.durum, r.metin);
+      if (r.durum === 429 || r.durum === 503 || r.durum === 500) {
+        // ücretsiz dakika sınırı / yoğunluk: Google'ın söylediği süre kadar bekle, sonra tekrar
+        const g = /retry in ([\d.]+)s/i.exec(r.metin) || /"retryDelay":\s*"(\d+)s"/.exec(r.metin);
+        const sn = g ? Math.min(60, Math.ceil(+g[1]) + 1) : (r.durum === 429 ? 20 : 5);
+        if (deneme < 2 && !/per ?day|PerDay/i.test(r.metin)) { await bekle(sn * 1000); continue; }
+        break;
+      }
+      if (r.durum === 404 || r.durum === 400 && /model|max_?output/i.test(r.metin)) break;   // sonraki model
+      if (son && (son.kod === 'API_KEY_INVALID' || /API key/i.test(son.message || ''))) throw new ApiHata('API_KEY_INVALID');
+      throw new ApiHata('aiHata', (son && son.message) || ('HTTP ' + r.durum));
     }
-    son = apiHatasiCoz(r.durum, r.metin);
-    if (r.durum === 404 || r.durum === 400 && /model/i.test(r.metin)) continue;   // model adı değişmiş: sonrakini dene
-    if (r.durum === 429 || r.durum >= 500) continue;
-    break;
   }
-  if (son && (son.kod === 'API_KEY_INVALID' || son.kod === 'INVALID_ARGUMENT' && /key/i.test(son.message))) throw new ApiHata('API_KEY_INVALID');
+  if (son && son.durum === 429) throw new ApiHata('aiKota', son.message);
   throw new ApiHata('aiHata', son && son.message);
 }
 
@@ -407,13 +427,13 @@ async function geminiVideoYukle(video, ilerleme, durumYaz) {
   if (r.durum !== 200) throw apiHatasiCoz(r.durum, r.metin);
   let f = (JSON.parse(r.metin) || {}).file || {};
   // Gemini videoyu işleyene kadar bekle
-  for (let i = 0; i < 90 && f.state === 'PROCESSING'; i++) {
+  for (let i = 0; i < 200 && f.state === 'PROCESSING'; i++) {
     if (durumYaz) durumYaz();
     await new Promise(z => setTimeout(z, 3000));
     const g = await http('GET', 'https://generativelanguage.googleapis.com/v1beta/' + f.name, { 'x-goog-api-key': anahtar });
     if (g.durum === 200) f = JSON.parse(g.metin); else throw apiHatasiCoz(g.durum, g.metin);
   }
-  if (f.state !== 'ACTIVE') throw new ApiHata('aiHata', 'video işlenemedi: ' + f.state);
+  if (f.state !== 'ACTIVE') throw new ApiHata('aiHata', 'video işlenemedi: ' + f.state + (f.error ? ' ' + (f.error.message || '') : ''));
   return { uri: f.uri, mime: f.mimeType || video.mime || 'video/mp4' };
 }
 /* Videonun başlık/açıklama/etiket/çevirilerini yazar (Google izniyle) */
