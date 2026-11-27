@@ -42,12 +42,13 @@ EKRAN.kurulum = {
     if (adim === 1) {
       k.innerHTML = `${nokta}<div class="kart"><h2>1. ${t('apiAnahtari')}</h2><p class="soluk kucuk" style="margin-top:0">${t('apiNeden')}</p>${apiAdimlari()}
         <label class="et">${t('apiAnahtari')}</label><input class="giris" id="aGir" value="${esc(ay('anahtar'))}" placeholder="AIza…" autocomplete="off" spellcheck="false">
-        <button class="btn ana tam" id="aDene" style="margin-top:12px">${t('kaydetDene')}</button></div>`;
+        <button class="btn ana tam" id="aDene" style="margin-top:12px">${t('kaydetDene')}</button><div id="aHata"></div></div>`;
       $('#aDene', k).onclick = () => mesgul($('#aDene', k), async () => {
         const v = $('#aGir', k).value.trim().replace(/\s/g, '');
         if (!v) { tost(t('h_anahtarYok')); return; }
+        $('#aHata', k).innerHTML = '';
         try { await anahtarDene(v); ayKoy('anahtar', v); tost(t('anahtarCalisiyor')); ileri(2); }
-        catch (e) { tost(hataMetni(e)); }
+        catch (e) { $('#aHata', k).innerHTML = `<div class="hata">${esc(hataMetni(e))}<div class="kucuk soluk" style="margin-top:6px">${esc(e.kod || '')}</div></div>`; }
       });
     } else if (adim === 2) {
       k.innerHTML = `${nokta}<div class="kart"><h2>2. ${t('kanalin')}</h2><p class="soluk kucuk" style="margin-top:0">${t('kanalNeden')}</p>
@@ -160,10 +161,12 @@ EKRAN.ayarlar = {
       <div class="kart ortala"><div class="kalin">${t('app')}</div><div class="kucuk soluk">${t('surum')} ${esc(surum)} · matali</div><div class="kucuk soluk" style="margin-top:6px">${t('gizlilikNotu')}</div></div>`;
     const anahtarSor = (baslik, adimlar, mevcut, dene, kaydet) => {
       const s = altSayfa(`<h2 style="margin:0 0 6px">${baslik}</h2>${adimlar}<input class="giris" id="yGir" value="${esc(mevcut)}" placeholder="AIza…" autocomplete="off" spellcheck="false">
-        <button class="btn ana tam" id="yDene" style="margin-top:12px">${t('kaydetDene')}</button>${mevcut ? `<button class="btn tam cizgili" id="ySil" style="margin-top:8px">${t('kaldir')}</button>` : ''}`);
+        <button class="btn ana tam" id="yDene" style="margin-top:12px">${t('kaydetDene')}</button><div id="yHata"></div>${mevcut ? `<button class="btn tam cizgili" id="ySil" style="margin-top:8px">${t('kaldir')}</button>` : ''}`);
       $('#yDene', s).onclick = () => mesgul($('#yDene', s), async () => {
         const v = $('#yGir', s).value.trim().replace(/\s/g, ''); if (!v) return;
-        try { await dene(v); kaydet(v); tost(t('anahtarCalisiyor')); altKapat(); yenidenCiz(); } catch (e) { tost(hataMetni(e)); }
+        $('#yHata', s).innerHTML = '';
+        try { await dene(v); kaydet(v); tost(t('anahtarCalisiyor')); altKapat(); yenidenCiz(); }
+        catch (e) { $('#yHata', s).innerHTML = `<div class="hata">${esc(hataMetni(e))}<div class="kucuk soluk" style="margin-top:6px">${esc(e.kod || '')}</div></div>`; }
       });
       const sl = $('#ySil', s); if (sl) sl.onclick = () => { kaydet(''); altKapat(); yenidenCiz(); };
     };

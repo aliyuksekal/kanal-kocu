@@ -49,6 +49,7 @@ public class Kopru {
     Kopru(AnaEkran a) {
         this.a = a;
         this.ayar = a.getSharedPreferences(AYAR, Context.MODE_PRIVATE);
+        Ag.hazirla(a);
     }
 
     /* Yalnızca bu adreslere istek gidebilir */
@@ -242,12 +243,39 @@ public class Kopru {
 
     /** Basit HTTP yardımcısı: hem köprü hem arka plan işçisi kullanır. */
     static class Ag {
+        static volatile String paket = "", imza = "";
+
+        /** Anahtar "Android uygulaması" ile kısıtlandıysa Google bu iki başlığa bakar. */
+        static void hazirla(Context c) {
+            if (!imza.isEmpty()) return;
+            try {
+                paket = c.getPackageName();
+                android.content.pm.PackageManager pm = c.getPackageManager();
+                android.content.pm.Signature[] imzalar;
+                if (Build.VERSION.SDK_INT >= 28) {
+                    imzalar = pm.getPackageInfo(paket, android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES)
+                            .signingInfo.getApkContentsSigners();
+                } else {
+                    imzalar = pm.getPackageInfo(paket, android.content.pm.PackageManager.GET_SIGNATURES).signatures;
+                }
+                byte[] d = java.security.MessageDigest.getInstance("SHA-1").digest(imzalar[0].toByteArray());
+                StringBuilder sb = new StringBuilder();
+                for (byte x : d) sb.append(String.format(Locale.ROOT, "%02X", x));
+                imza = sb.toString();
+            } catch (Exception ignored) {
+            }
+        }
+
         static String[] gonder(String yontem, String adres, String basliklar, String govde) throws Exception {
             HttpURLConnection c = (HttpURLConnection) new URL(adres).openConnection();
             c.setConnectTimeout(20000);
             c.setReadTimeout(60000);
             c.setRequestMethod(yontem == null || yontem.isEmpty() ? "GET" : yontem);
             c.setRequestProperty("User-Agent", "KanalKocu/" + BuildConfig.VERSION_NAME + " (Android)");
+            if (c.getURL().getHost().endsWith("googleapis.com") && !imza.isEmpty()) {
+                c.setRequestProperty("X-Android-Package", paket);
+                c.setRequestProperty("X-Android-Cert", imza);
+            }
             if (basliklar != null && !basliklar.isEmpty()) {
                 JSONObject b = new JSONObject(basliklar);
                 Iterator<String> it = b.keys();

@@ -61,6 +61,7 @@ public class Bekci extends Worker {
     public Result doWork() {
         Context c = getApplicationContext();
         SharedPreferences ay = c.getSharedPreferences(Kopru.AYAR, Context.MODE_PRIVATE);
+        Kopru.Ag.hazirla(c);
         String anahtar = ay.getString("anahtar", "").trim();
         if (anahtar.isEmpty()) return Result.success();
         try {

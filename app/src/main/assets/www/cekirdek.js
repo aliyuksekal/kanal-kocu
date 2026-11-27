@@ -88,16 +88,21 @@ function hataMetni(e) {
     accessNotConfigured: t('h_apiKapali'), SERVICE_DISABLED: t('h_apiKapali'), quotaExceeded: t('h_kota'),
     dailyLimitExceeded: t('h_kota'), ag: t('h_ag'), yetki: t('h_yetki'), aiYok: t('h_aiYok'),
     aiHata: t('h_ai'), bulunamadi: t('h_bulunamadi'), forbidden: t('h_yasak'), ipRefererBlocked: t('h_kisit'),
-    API_KEY_ANDROID_APP_BLOCKED: t('h_kisit'), API_KEY_INVALID: t('h_anahtarGecersiz')
+    API_KEY_ANDROID_APP_BLOCKED: t('h_kisit'), API_KEY_INVALID: t('h_anahtarGecersiz'),
+    API_KEY_SERVICE_BLOCKED: t('h_kisitApi'), API_KEY_HTTP_REFERRER_BLOCKED: t('h_kisit'), API_KEY_IP_ADDRESS_BLOCKED: t('h_kisit'),
+    API_KEY_IOS_APP_BLOCKED: t('h_kisit'), commentsDisabled: t('h_yorumKapali'), PERMISSION_DENIED: t('h_yasak'), accessNotConfigured: t('h_apiKapali')
   };
-  return m[k] || (t('h_genel') + (e && e.message ? ' (' + String(e.message).slice(0, 160) + ')' : ''));
+  if (m[k]) return m[k] + (['forbidden', 'PERMISSION_DENIED'].includes(k) && e.message ? ' — ' + String(e.message).slice(0, 180) : '');
+  return (t('h_genel') + (e && e.message ? ' (' + String(e.message).slice(0, 160) + ')' : ''));
 }
 function apiHatasiCoz(durum, metin) {
   let j = null; try { j = JSON.parse(metin); } catch (e) {}
   const er = j && j.error;
   if (!er) return new ApiHata(durum === 0 ? 'ag' : 'genel', String(metin).slice(0, 200), durum);
-  const neden = (er.errors && er.errors[0] && er.errors[0].reason) ||
-    (er.details && er.details.find(d => d.reason) || {}).reason || er.status || 'genel';
+  // Ayrıntılı neden (API_KEY_SERVICE_BLOCKED vb.) genel nedenden (forbidden) daha açıklayıcıdır
+  const ayr = (er.details || []).find(d => d.reason);
+  const genel = er.errors && er.errors[0] && er.errors[0].reason;
+  const neden = (ayr && ayr.reason) || genel || er.status || 'genel';
   return new ApiHata(neden, er.message, durum);
 }
 

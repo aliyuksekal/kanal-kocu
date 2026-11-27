@@ -98,7 +98,7 @@ function bosDurum(simge, baslik, aciklama, dugme) {
 }
 function hataKutusu(e, yenidenId) {
   const k = e && e.kod;
-  const ayarGerek = ['anahtarYok', 'keyInvalid', 'badRequest', 'accessNotConfigured', 'SERVICE_DISABLED', 'aiYok', 'API_KEY_INVALID', 'ipRefererBlocked', 'API_KEY_ANDROID_APP_BLOCKED'].includes(k);
+  const ayarGerek = ['anahtarYok', 'keyInvalid', 'badRequest', 'accessNotConfigured', 'SERVICE_DISABLED', 'aiYok', 'API_KEY_INVALID', 'ipRefererBlocked', 'API_KEY_ANDROID_APP_BLOCKED', 'API_KEY_SERVICE_BLOCKED', 'forbidden', 'PERMISSION_DENIED'].includes(k);
   return `<div class="hata">${esc(hataMetni(e))}
     <div class="satir" style="margin-top:10px;gap:8px">${ayarGerek ? `<button class="btn kucuk ana" data-git="ayarlar">${t('ayarlaraGit')}</button>` : ''}
     ${yenidenId ? `<button class="btn kucuk" id="${yenidenId}">${t('yenidenDene')}</button>` : ''}</div></div>`;
