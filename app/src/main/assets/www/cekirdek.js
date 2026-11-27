@@ -331,6 +331,24 @@ async function oneriGenislet(q, secenek = {}, ekler) {
 }
 
 /* ---------- Gemini (yapay zekâ) ---------- */
+/* Anahtarın kullanabildiği metin modelleri, en yeni "flash" önce (1 gün önbellek) */
+async function aiModelleri(anahtar) {
+  const k = ay('aiModeller');
+  if (k && k.l && k.l.length && Date.now() - k.z < 864e5) return k.l;
+  try {
+    const r = await http('GET', 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { 'x-goog-api-key': anahtar });
+    if (r.durum !== 200) return [];
+    const l = (JSON.parse(r.metin).models || [])
+      .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+      .map(m => String(m.name || '').replace(/^models\//, ''))
+      .filter(n => /^gemini-/.test(n) && /flash/.test(n) && !/lite|image|tts|audio|live|embed|vision|thinking|exp|robotics|computer/.test(n));
+    // sürüm numarasına göre: 3.8 > 3 > 2.5; aynı sürümde kararlı olan önce
+    const surum = n => { const x = /gemini-(\d+(?:\.\d+)?)/.exec(n); return x ? +x[1] : 0; };
+    l.sort((a, b) => surum(b) - surum(a) || (/preview/.test(a) - /preview/.test(b)) || a.length - b.length);
+    if (l.length) ayKoy('aiModeller', { z: Date.now(), l });
+    return l;
+  } catch (e) { return []; }
+}
 async function ai(istem, { json = false, sistem = '', gecmis = null, sicaklik = 0.8, dosya = null } = {}) {
   const anahtar = (ay('aiAnahtar') || '').trim();
   if (!anahtar) throw new ApiHata('aiYok');
@@ -341,10 +359,13 @@ async function ai(istem, { json = false, sistem = '', gecmis = null, sicaklik = 
     generationConfig: Object.assign({ temperature: sicaklik, maxOutputTokens: 8192 }, json ? { responseMimeType: 'application/json' } : {})
   };
   if (sistem) govde.systemInstruction = { parts: [{ text: sistem }] };
-  const modeller = [...new Set([ay('aiModel') || 'gemini-2.5-flash', 'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.0-flash'])];
+  // Açık modelleri Google'a sor: model adları değişince uygulama bozulmasın
+  const liste = await aiModelleri(anahtar);
+  const modeller = [...new Set([...liste.slice(0, 3), 'gemini-flash-latest'])];
   const bekle = ms => new Promise(z => setTimeout(z, ms));
   let son = null;
-  for (const m of modeller) {
+  for (let mi = 0; mi < modeller.length && mi < 6; mi++) {
+    const m = modeller[mi];
     // 2.5 ve sonrası "düşünme" jetonlarını da çıktıdan sayar: yanıt yarıda kesilmesin
     govde.generationConfig.maxOutputTokens = /2\.0/.test(m) ? 8192 : 32768;
     for (let deneme = 0; deneme < 3; deneme++) {
@@ -374,12 +395,20 @@ async function ai(istem, { json = false, sistem = '', gecmis = null, sicaklik = 
         if (deneme < 2 && !/per ?day|PerDay/i.test(r.metin)) { await bekle(sn * 1000); continue; }
         break;
       }
-      if (r.durum === 404 || r.durum === 400 && /model|max_?output/i.test(r.metin)) break;   // sonraki model
+      if (r.durum === 404 || r.durum === 400 && /model|max_?output/i.test(r.metin)) {
+        // "no longer available ... use models/gemini-X" → önerilen modeli hemen dene
+        const o = /use (?:models\/)?(gemini-[\w.-]+)/i.exec(r.metin);
+        const onerilen = o && o[1].replace(/[.]+$/, '');
+        if (onerilen && !modeller.includes(onerilen)) modeller.splice(mi + 1, 0, onerilen);
+        ayKoy('aiModeller', null);   // liste eskimiş: bir sonrakinde yeniden sor
+        break;
+      }
       if (son && (son.kod === 'API_KEY_INVALID' || /API key/i.test(son.message || ''))) throw new ApiHata('API_KEY_INVALID');
       throw new ApiHata('aiHata', (son && son.message) || ('HTTP ' + r.durum));
     }
   }
   if (son && son.durum === 429) throw new ApiHata('aiKota', son.message);
+  ayKoy('aiModeller', null);
   throw new ApiHata('aiHata', son && son.message);
 }
 
