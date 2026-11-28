@@ -56,4 +56,11 @@
     <string name="h_kapakIzin">YouTube özel kapak iznini vermedi. youtube.com/verify adresinden hesabını telefonla doğrula, sonra tekrar dene.</string>
     <string name="sablonKapak">Hızlı şablon kapak (ücretsiz)</string>
     <string name="sablonKapakBilgi">Ücretsiz Gemini anahtarında görsel üretimi kapalı olduğu için kapak telefonda hazır şablonla çizildi (fotoğraf/kare + büyük yazı). AI çizimi için AI Studio\'da faturalandırmayı açabilirsin.</string>
+    <string name="yaziyiDuzenle">Yazıyı düzenle</string>
+    <string name="yaziKonumu">Yazının yeri</string>
+    <string name="ust">Üst</string>
+    <string name="orta2">Orta</string>
+    <string name="alt">Alt</string>
+    <string name="yaziBuyuklugu">Yazı büyüklüğü</string>
+    <string name="vurguRengi">Son satırın rengi</string>
 </resources>

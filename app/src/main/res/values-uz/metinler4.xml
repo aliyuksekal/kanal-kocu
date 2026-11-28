@@ -56,4 +56,11 @@
     <string name="h_kapakIzin">YouTube maxsus muqovaga ruxsat bermadi. youtube.com/verify orqali telefonda tasdiqlang.</string>
     <string name="sablonKapak">Tezkor shablon muqova (bepul)</string>
     <string name="sablonKapakBilgi">Bepul Gemini kalitida rasm yaratish yo\'q, shuning uchun muqova telefonda shablon bilan chizildi. AI chizishi uchun AI Studio\'da to\'lovni yoqing.</string>
+    <string name="yaziyiDuzenle">Matnni tahrirlash</string>
+    <string name="yaziKonumu">Matn joyi</string>
+    <string name="ust">Yuqori</string>
+    <string name="orta2">O\'rta</string>
+    <string name="alt">Past</string>
+    <string name="yaziBuyuklugu">Matn o\'lchami</string>
+    <string name="vurguRengi">Oxirgi qator rangi</string>
 </resources>

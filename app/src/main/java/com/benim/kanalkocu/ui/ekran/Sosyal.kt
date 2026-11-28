@@ -657,6 +657,30 @@ fun galeriyeKaydet(c: Context, veri: ByteArray, ad: String = "kapak_" + System.c
     }
 } catch (_: Exception) { null }
 
+/** Şablon kapak yazısı düzenleyici: konum (üst/orta/alt + ince ayar), büyüklük, vurgu rengi */
+@Composable
+fun SablonDuzenleyici(a: SablonKapak.Ayar, dikey: Boolean, degis: (SablonKapak.Ayar) -> Unit) {
+    val e = LocalEk.current
+    val varsayilan = if (dikey) 0.30f else 0.28f
+    var konum by remember(a) { mutableFloatStateOf(if (a.konum < 0) varsayilan else a.konum) }
+    var olcek by remember(a) { mutableFloatStateOf(a.olcek) }
+    KartBaslik(stringResource(R.string.yaziyiDuzenle), Icons.Rounded.TextFields)
+    Etiket(stringResource(R.string.yaziKonumu))
+    val hazir = listOf(stringResource(R.string.ust) to (if (dikey) 0.18f else 0.2f), stringResource(R.string.orta2) to 0.5f, stringResource(R.string.alt) to (if (dikey) 0.70f else 0.8f))
+    Sekmeler(hazir.map { it.first }, hazir.indexOfFirst { kotlin.math.abs(it.second - konum) < 0.08f }) { i -> konum = hazir[i].second; degis(a.copy(konum = konum)) }
+    Slider(konum, { konum = it }, valueRange = 0.08f..0.92f, onValueChangeFinished = { degis(a.copy(konum = konum)) },
+        colors = SliderDefaults.colors(thumbColor = Renk.vurgu, activeTrackColor = Renk.vurgu, inactiveTrackColor = e.kart2))
+    Etiket(stringResource(R.string.yaziBuyuklugu) + " · " + (olcek * 100).toInt() + "%")
+    Slider(olcek, { olcek = it }, valueRange = 0.6f..1.5f, onValueChangeFinished = { degis(a.copy(olcek = olcek)) },
+        colors = SliderDefaults.colors(thumbColor = Renk.vurgu, activeTrackColor = Renk.vurgu, inactiveTrackColor = e.kart2))
+    Etiket(stringResource(R.string.vurguRengi))
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        SablonKapak.VURGU.forEachIndexed { i, r ->
+            Box(Modifier.size(38.dp).clip(RoundedCornerShape(50)).background(Color(r)).border(if (a.renk == i) 3.dp else 1.dp, if (a.renk == i) Renk.vurgu else e.cizgi, RoundedCornerShape(50)).clickable { degis(a.copy(renk = i)) })
+        }
+    }
+}
+
 @Composable
 private fun VideoSecSayfasi(kapat: () -> Unit, sec: (com.benim.kanalkocu.veri.Video) -> Unit) {
     AltSayfa(kapat) {
@@ -689,6 +713,7 @@ fun KapakUretEkrani() {
     var referans by remember { mutableStateOf<Pair<String, String>?>(null) }
     var refBmp by remember { mutableStateOf<Bitmap?>(null) }
     var sablonla by remember { mutableStateOf(false) }
+    var sAyar by remember { mutableStateOf(SablonKapak.Ayar()) }
     var resim by remember { mutableStateOf<ByteArray?>(null) }
     var oneriler by remember { mutableStateOf<List<String>>(emptyList()) }
     var hata by remember { mutableStateOf<Throwable?>(null) }
@@ -716,7 +741,8 @@ fun KapakUretEkrani() {
             catch (_: Exception) { null } ?: konu.split(Regex("\\s+")).take(4).joinToString(" ")
         }
         if (yazi.isBlank()) yazi = y
-        return Kapak.jpeg(SablonKapak.ciz(refBmp, y, dikey, tarz))
+        sAyar = sAyar.copy(renk = tarz % SablonKapak.VURGU.size)
+        return Kapak.jpeg(SablonKapak.ciz(refBmp, y, dikey, ayar = sAyar))
     }
     Kart {
         KartBaslik(stringResource(R.string.kapakUretici), Icons.Rounded.AutoAwesome)
@@ -768,7 +794,14 @@ fun KapakUretEkrani() {
         if (konu.isBlank()) { bildir(c.getString(R.string.konuYaz)); return@IkinciButon }
         hata = null; is_ { try { resim = uret(true) } catch (e: Exception) { hata = e } }
     }
-    if (sablonla && resim != null) Bilgi("⚡ " + stringResource(R.string.sablonKapakBilgi))
+    if (sablonla && resim != null) {
+        Bilgi("⚡ " + stringResource(R.string.sablonKapakBilgi))
+        // Yazı / ayar değişince şablonu yeniden çiz
+        LaunchedEffect(sAyar, yazi, dikey, refBmp) {
+            if (yazi.isNotBlank()) resim = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { Kapak.jpeg(SablonKapak.ciz(refBmp, yazi, dikey, ayar = sAyar)) }
+        }
+        Kart { SablonDuzenleyici(sAyar, dikey) { sAyar = it } }
+    }
     if (mesgul) Calisiyor(stringResource(R.string.kapakCiziliyor))
     hata?.let { HataKutusu(it) }
     if (videoSec) VideoSecSayfasi({ videoSec = false }) { v ->

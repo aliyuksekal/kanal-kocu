@@ -56,4 +56,11 @@
     <string name="h_kapakIzin">YouTube 不允许自定义封面。请在 youtube.com/verify 完成手机验证后重试。</string>
     <string name="sablonKapak">快速模板封面（免费）</string>
     <string name="sablonKapakBilgi">免费 Gemini 密钥不支持生成图片，因此封面已在手机上用模板绘制（照片/画面 + 大字）。如需 AI 绘制，请在 AI Studio 开启结算。</string>
+    <string name="yaziyiDuzenle">编辑文字</string>
+    <string name="yaziKonumu">文字位置</string>
+    <string name="ust">上</string>
+    <string name="orta2">中</string>
+    <string name="alt">下</string>
+    <string name="yaziBuyuklugu">文字大小</string>
+    <string name="vurguRengi">最后一行颜色</string>
 </resources>

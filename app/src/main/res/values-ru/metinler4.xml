@@ -56,4 +56,11 @@
     <string name="h_kapakIzin">YouTube не разрешил свою обложку. Подтвердите аккаунт по телефону на youtube.com/verify и повторите.</string>
     <string name="sablonKapak">Быстрая обложка‑шаблон (бесплатно)</string>
     <string name="sablonKapakBilgi">На бесплатном ключе Gemini генерация изображений недоступна, поэтому обложка нарисована шаблоном на телефоне (фото/кадр + крупный текст). Для ИИ‑обложек включите оплату в AI Studio.</string>
+    <string name="yaziyiDuzenle">Изменить текст</string>
+    <string name="yaziKonumu">Положение текста</string>
+    <string name="ust">Сверху</string>
+    <string name="orta2">Посередине</string>
+    <string name="alt">Снизу</string>
+    <string name="yaziBuyuklugu">Размер текста</string>
+    <string name="vurguRengi">Цвет последней строки</string>
 </resources>

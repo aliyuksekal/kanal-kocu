@@ -56,4 +56,11 @@
     <string name="h_kapakIzin">YouTube가 맞춤 썸네일을 허용하지 않았습니다. youtube.com/verify에서 전화 인증 후 다시 시도하세요.</string>
     <string name="sablonKapak">빠른 템플릿 커버(무료)</string>
     <string name="sablonKapakBilgi">무료 Gemini 키는 이미지 생성을 지원하지 않아 휴대폰에서 템플릿(사진/장면 + 큰 글자)으로 커버를 만들었습니다. AI 커버는 AI Studio에서 결제를 켜세요.</string>
+    <string name="yaziyiDuzenle">문구 편집</string>
+    <string name="yaziKonumu">문구 위치</string>
+    <string name="ust">위</string>
+    <string name="orta2">가운데</string>
+    <string name="alt">아래</string>
+    <string name="yaziBuyuklugu">글자 크기</string>
+    <string name="vurguRengi">마지막 줄 색상</string>
 </resources>

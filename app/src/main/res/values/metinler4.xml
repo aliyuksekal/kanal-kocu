@@ -56,4 +56,11 @@
     <string name="h_kapakIzin">YouTube didn\'t allow a custom thumbnail. Verify your account by phone at youtube.com/verify and try again.</string>
     <string name="sablonKapak">Quick template cover (free)</string>
     <string name="sablonKapakBilgi">Image generation isn\'t available on the free Gemini key, so the cover was drawn on your phone with a template (photo/frame + big text). Enable billing in AI Studio for AI-drawn covers.</string>
+    <string name="yaziyiDuzenle">Edit the text</string>
+    <string name="yaziKonumu">Text position</string>
+    <string name="ust">Top</string>
+    <string name="orta2">Middle</string>
+    <string name="alt">Bottom</string>
+    <string name="yaziBuyuklugu">Text size</string>
+    <string name="vurguRengi">Last line colour</string>
 </resources>

@@ -442,6 +442,8 @@ private fun KapakKarti(is_: JSONObject, baslik: String) {
     var ai by remember { mutableStateOf<Bitmap?>(k0?.takeIf { it.optString("tur") == "ai" }?.let { BitmapFactory.decodeFile(it.optString("dosya")) }) }
     var yazi by remember { mutableStateOf("") }
     var hata by remember { mutableStateOf<Throwable?>(null) }
+    var sablon by remember { mutableStateOf(false) }
+    var sAyar by remember { mutableStateOf(SablonKapak.Ayar()) }
     val (mesgul, calistir) = rememberIs()
     val sure = remember { Kapak.videoSuresi(c, u) }
     val dikey = p.optBoolean("kisa", true)
@@ -491,12 +493,21 @@ private fun KapakKarti(is_: JSONObject, baslik: String) {
                             if (e.kod == "aiYok") throw e
                             // Ücretsiz anahtarda görsel modeli yoksa: kare + büyük yazı ile şablon kapak
                             bildir(c.getString(R.string.sablonKapakBilgi))
-                            SablonKapak.ciz(kare, yazi.ifBlank { baslik.split(Regex("\\s+")).take(4).joinToString(" ") }, dikey)
+                            if (yazi.isBlank()) yazi = baslik.split(Regex("\\s+")).take(4).joinToString(" ")
+                            sablon = true
+                            SablonKapak.ciz(kare, yazi, dikey, ayar = sAyar)
                         }
                         bmp?.let { ai = it; kaydet(it, "ai") }
                     } catch (e: Exception) { hata = e } }
                 }
                 Soluk(stringResource(R.string.aiKapakA), Modifier.padding(top = 6.dp))
+                if (sablon && ai != null) {
+                    LaunchedEffect(sAyar, yazi, ms) {
+                        if (yazi.isNotBlank()) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { SablonKapak.ciz(kare, yazi, dikey, ayar = sAyar) }.let { ai = it; kaydet(it, "ai") }
+                    }
+                    Spacer(Modifier.size(10.dp))
+                    SablonDuzenleyici(sAyar, dikey) { sAyar = it }
+                }
             }
             else -> Soluk(stringResource(R.string.kapakYokA))
         }
