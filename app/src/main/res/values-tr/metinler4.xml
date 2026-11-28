@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="amoled">AMOLED siyah</string>
+    <string name="anladim">Anladım</string>
+    <string name="geriBildirim">Geri bildirim gönder</string>
+    <string name="geriBildirimA">Hata, öneri ya da istek: doğrudan geliştiriciye</string>
+    <string name="gizlilikPolitikasi">Gizlilik politikası</string>
+    <string name="gizlilikPolitikasiA">Hangi veriler, nerede saklanır</string>
+    <string name="kilavuz">Kullanım kılavuzu</string>
+    <string name="kilavuzA">Kanal Koçu\'yu en iyi şekilde kullanmak için 11 kısa adım. Başlığa dokunarak aç.</string>
+    <string name="kilavuzBasla">Anladım, başlayalım</string>
+    <string name="kilavuzK">Tüm özellikler adım adım</string>
+    <string name="kullanimKosullari">Kullanım koşulları</string>
+    <string name="kullanimKosullariA">Uygulamayı kullanma şartları</string>
+    <string name="kv1">Paneldeki logoya dokun. Aynı kişiye/markaya ait YouTube, Instagram ve TikTok hesapların üstte, diğer hesapların altta görünür. \"Hesap ekle\" ile yenisini ekle; her hesabın rakipleri, notları ve grafiği ayrı tutulur.</string>
+    <string name="kv10">YouTube için Google ile bağlanman yeterli. Yapay zekâ özellikleri için Ayarlar\'dan ücretsiz bir Gemini anahtarı ekle (Google AI Studio). Instagram/TikTok istatistikleri için hesap ekleme ekranındaki adımları bir kez yap. Tüm anahtarlar sadece telefonunda kalır.</string>
+    <string name="kv10b">Anahtarlar ve bağlantılar</string>
+    <string name="kv11">İstatistik sayfalarında ekranı aşağı çekerek verileri yenile. Tema (koyu, AMOLED, açık) ve dil Ayarlar\'da. Hata ya da öneri için Ayarlar → Geri bildirim gönder.</string>
+    <string name="kv11b">Yenileme ve ipuçları</string>
+    <string name="kv1b">Hesap ekle ve geçiş yap</string>
+    <string name="kv2">Abone/takipçi, izlenme ve son 7 günün değişimi burada. \"Bugünün planı\" en iyi yükleme saatini ve son videonun kanal ortalamasına göre durumunu söyler. 🔥 2,4x gibi rozetler videonun ortalamanın kaç katı izlendiğini gösterir.</string>
+    <string name="kv2b">Panel</string>
+    <string name="kv3">YouTube\'da bir kelime yaz: talep, rekabet ve 0-100 puan görürsün; yeşil puanlı kelimelerle başlık kur. Instagram/TikTok hesabındayken bu sekme hashtag araştırmasına dönüşür ve platform sınırına uygun hazır set verir.</string>
+    <string name="kv3b">Kelime ve hashtag araştırması</string>
+    <string name="kv4">Nişindeki 3-10 kanalı ekle. Uygulama onların normalden çok izlenen (patlayan) videolarını bulur ve yeni video yüklediklerinde bildirim gönderir. Bunlar en güvenilir video fikri kaynağındır.</string>
+    <string name="kv4b">Rakipler</string>
+    <string name="kv5">Her gün yapay zekâ nişine göre yeni fikirler üretir. \"Viral &amp; trendler\" bu hafta yükselen ses, format ve konuları web\'de arar ve sana nasıl uyarlayacağını söyler. Beğendiğin fikri deftere ekle ya da senaryosunu yazdır.</string>
+    <string name="kv5b">Fikirler ve trendler</string>
+    <string name="kv6">Araçlar → Video yükle. Videoyu seç, Gemini izlesin; başlık, açıklama, etiket ve çevirileri hazırlasın, düzenle. Video YouTube uygulamasında gizli olarak yüklenir, bilgiler otomatik yazılır. 1-2 saat sonra Studio\'dan herkese açık yap.</string>
+    <string name="kv6b">YouTube\'a video yükle</string>
+    <string name="kv7">Instagram/TikTok hesabındayken \"Video paylaşımı hazırla\". Gemini videoyu izler; ilk saniye yazısı, açıklama ve hashtag\'leri yazar. \"Paylaş\"a basınca video ilgili uygulamada açılır, açıklama panodadır: yapıştır ve paylaş.</string>
+    <string name="kv7b">Reels ve TikTok paylaşımı</string>
+    <string name="kv8">Konuyu ve 2-5 kelimelik kapak yazısını gir, tarz seç, istersen kendi fotoğrafını ekle. Gemini 9:16 (Shorts/Reels/TikTok) ya da 16:9 kapak çizer; galeriye kaydedip kullan.</string>
+    <string name="kv8b">AI kapak üretici</string>
+    <string name="kv9">Kanalınla ilgili her şeyi sor. 📎 ile video ya da resim ekle, link yapıştır; koç analiz eder. Başka bir uygulamada Paylaş → Kanal Koçu dersen video veya link doğrudan koça gelir.</string>
+    <string name="kv9b">AI koç</string>
+    <string name="sorumlulukA">Önerilerin ve verilerin sınırları</string>
+    <string name="sorumlulukMetni">Kanal Koçu bağımsız bir uygulamadır; YouTube, Google, Instagram, Meta veya TikTok ile bağlantılı değildir ve onlar tarafından onaylanmamıştır.\n\nPuanlar, tahminler, trendler ve yapay zekâ çıktıları yardımcı önerilerdir; yanlış veya eksik olabilir. İzlenme, abone, gelir ya da para kazanma programına kabul garanti edilmez.\n\nPaylaştığın içerikten, telif haklarından ve platform kurallarına uymaktan yalnızca sen sorumlusun. Yapay zekânın ürettiği metin ve görselleri paylaşmadan önce kontrol et.\n\nUygulama \"olduğu gibi\" sunulur. Geliştirici, uygulamanın kullanımından doğabilecek hesap kısıtlaması, veri kaybı veya gelir kaybı gibi zararlardan sorumlu tutulamaz. Verilerin ve anahtarların yalnızca telefonunda saklanır.</string>
+    <string name="sorumlulukReddi">Sorumluluk reddi</string>
+    <string name="yardim">Yardım ve destek</string>
+</resources>

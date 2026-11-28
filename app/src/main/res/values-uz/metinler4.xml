@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="amoled">AMOLED qora</string>
+    <string name="anladim">Tushunarli</string>
+    <string name="geriBildirim">Fikr yuborish</string>
+    <string name="geriBildirimA">Xato, taklif yoki istak — to\'g\'ridan-to\'g\'ri dasturchiga</string>
+    <string name="gizlilikPolitikasi">Maxfiylik siyosati</string>
+    <string name="gizlilikPolitikasiA">Qaysi ma\'lumotlar, qayerda saqlanadi</string>
+    <string name="kilavuz">Foydalanish qo\'llanmasi</string>
+    <string name="kilavuzA">Kanal Koçu\'dan to\'liq foydalanish uchun 11 qisqa qadam. Sarlavhani bosing.</string>
+    <string name="kilavuzBasla">Tushunarli, boshlaymiz</string>
+    <string name="kilavuzK">Barcha imkoniyatlar bosqichma-bosqich</string>
+    <string name="kullanimKosullari">Foydalanish shartlari</string>
+    <string name="kullanimKosullariA">Ilovadan foydalanish shartlari</string>
+    <string name="kv1">Paneldagi logotipni bosing. Bir shaxs/brendga tegishli akkauntlar yuqorida, qolganlari pastda. Yangi qo\'shish uchun \"Akkaunt qo\'shish\"; har birining raqiblari va grafigi alohida.</string>
+    <string name="kv10">YouTube uchun Google bilan ulanish kifoya. AI uchun Sozlamalarda bepul Gemini kalitini qo\'shing. Instagram/TikTok statistikasi uchun bir marta qadamlarni bajaring. Kalitlar faqat telefonda.</string>
+    <string name="kv10b">Kalitlar va ulanishlar</string>
+    <string name="kv11">Statistika sahifalarida pastga torting — ma\'lumot yangilanadi. Mavzu va til Sozlamalarda. Xato yoki taklif uchun Sozlamalar → Fikr yuborish.</string>
+    <string name="kv11b">Yangilash va maslahatlar</string>
+    <string name="kv1b">Akkaunt qo\'shish va almashtirish</string>
+    <string name="kv2">Obunachilar, ko\'rishlar va 7 kunlik o\'zgarish shu yerda. \"Bugungi reja\" eng yaxshi vaqtni va oxirgi video natijasini aytadi. 🔥 2,4x kabi belgilar video o\'rtachadan necha barobar yaxshi ekanini ko\'rsatadi.</string>
+    <string name="kv2b">Panel</string>
+    <string name="kv3">YouTube\'da so\'z yozing: talab, raqobat va 0-100 ball chiqadi; yashil so\'zlardan sarlavha tuzing. Instagram/TikTok\'da bu bo\'lim heshteg izlashga aylanadi.</string>
+    <string name="kv3b">Kalit so\'z va heshteg izlash</string>
+    <string name="kv4">Nishingizdagi 3-10 kanalni qo\'shing. Ilova ularning portlagan videolarini topadi va yangi video yuklanganda xabar beradi.</string>
+    <string name="kv4b">Raqiblar</string>
+    <string name="kv5">Har kuni AI nishingiz uchun yangi g\'oyalar beradi. \"Viral va trendlar\" bu haftaning ovoz, format va mavzularini qidiradi. G\'oyani daftarga saqlang yoki ssenariy yozdiring.</string>
+    <string name="kv5b">G\'oyalar va trendlar</string>
+    <string name="kv6">Vositalar → Video yuklash. Videoni tanlang, Gemini sarlavha, tavsif, teg va tarjimalarni tayyorlaydi. Video YouTube ilovasi orqali yopiq yuklanadi. 1-2 soatdan keyin Studio\'da ochiq qiling.</string>
+    <string name="kv6b">YouTube\'ga yuklash</string>
+    <string name="kv7">Instagram/TikTok akkauntida \"Video post tayyorlash\". Gemini ilk soniya yozuvi, tavsif va heshteglarni yozadi. Ulashishni bosing: video ilovada ochiladi, tavsif buferda.</string>
+    <string name="kv7b">Reels va TikTok post</string>
+    <string name="kv8">Mavzu va 2-5 so\'zlik yozuvni kiriting, uslub tanlang, xohlasangiz rasm qo\'shing. Gemini 9:16 yoki 16:9 muqova chizadi.</string>
+    <string name="kv8b">AI muqova yaratuvchi</string>
+    <string name="kv9">Kanal haqida istalgan narsani so\'rang. 📎 bilan video yoki rasm qo\'shing, havola joylang. Boshqa ilovada Ulashish → Kanal Koçu ni bosing.</string>
+    <string name="kv9b">AI murabbiy</string>
+    <string name="sorumlulukA">Tavsiya va ma\'lumotlar chegarasi</string>
+    <string name="sorumlulukMetni">Kanal Koçu mustaqil ilova; YouTube, Google, Instagram, Meta yoki TikTok bilan bog\'liq emas va ular tomonidan tasdiqlanmagan.\n\nBallar, taxminlar, trendlar va AI javoblari yordamchi tavsiyalar bo\'lib, xato yoki to\'liq bo\'lmasligi mumkin. Ko\'rishlar, obunachilar, daromad yoki monetizatsiyaga qabul kafolatlanmaydi.\n\nUlashgan kontentingiz, mualliflik huquqi va platforma qoidalariga rioya qilish uchun faqat siz javobgarsiz. AI yaratgan matn va rasmlarni ulashishdan oldin tekshiring.\n\nIlova \"boricha\" taqdim etiladi. Dasturchi undan foydalanishdan kelib chiqadigan zararlar (akkaunt cheklovi, ma\'lumot yoki daromad yo\'qotish) uchun javobgar emas. Ma\'lumot va kalitlar faqat telefoningizda saqlanadi.</string>
+    <string name="sorumlulukReddi">Javobgarlikdan voz kechish</string>
+    <string name="yardim">Yordam va qo\'llab-quvvatlash</string>
+</resources>

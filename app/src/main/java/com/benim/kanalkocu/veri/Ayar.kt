@@ -26,7 +26,7 @@ object Ayar {
 
     /** Tüm hesaplar için ortak olan anahtarlar; geri kalanlar etkin hesaba özeldir. */
     private val GENEL = setOf("anahtar", "aiAnahtar", "aiModel", "aiModeller", "aiResimModel", "tema", "tanitimGoruldu", "uyari",
-        "hesaplar", "aktifHesap", "kota", "kurulumAcildi", "aiEkler", "ttIstemci", "ttGizli", "ttDurum", "dil")
+        "hesaplar", "aktifHesap", "kota", "kurulumAcildi", "aiEkler", "ttIstemci", "ttGizli", "ttDurum", "dil", "kilavuzGoruldu")
 
     /** Etkin hesabın kimliği. "ilk" ya da boşsa eski (öneksiz) anahtarlar kullanılır. */
     var hesapId: String = ""

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="amoled">AMOLED 纯黑</string>
+    <string name="anladim">知道了</string>
+    <string name="geriBildirim">发送反馈</string>
+    <string name="geriBildirimA">问题、建议或需求，直接发给开发者</string>
+    <string name="gizlilikPolitikasi">隐私政策</string>
+    <string name="gizlilikPolitikasiA">使用哪些数据、存放在哪里</string>
+    <string name="kilavuz">使用指南</string>
+    <string name="kilavuzA">11 个简短步骤，充分利用 Kanal Koçu。点按标题展开。</string>
+    <string name="kilavuzBasla">明白了，开始吧</string>
+    <string name="kilavuzK">逐步了解所有功能</string>
+    <string name="kullanimKosullari">使用条款</string>
+    <string name="kullanimKosullariA">使用本应用的条款</string>
+    <string name="kv1">点按首页标志：同一个人/品牌的 YouTube、Instagram、TikTok 账号显示在上方，其他账号在下方。用“添加账号”添加新账号，每个账号的竞品、笔记和图表分开保存。</string>
+    <string name="kv10">YouTube 只需用 Google 连接。AI 功能需在设置中添加免费的 Gemini 密钥（Google AI Studio）。Instagram/TikTok 统计需在添加账号页面按步骤操作一次。所有密钥仅保存在手机上。</string>
+    <string name="kv10b">密钥与连接</string>
+    <string name="kv11">在统计页面下拉即可刷新数据。主题（深色、AMOLED、浅色）和语言在设置中。问题或建议请在设置 → 发送反馈。</string>
+    <string name="kv11b">刷新与小技巧</string>
+    <string name="kv1b">添加与切换账号</string>
+    <string name="kv2">这里显示订阅/粉丝、播放量和近 7 天变化。“今日计划”告诉你最佳发布时间及最新视频与平均的对比。🔥 2.4x 这样的标记表示视频是平均水平的几倍。</string>
+    <string name="kv2b">首页</string>
+    <string name="kv3">在 YouTube 输入关键词，可看到需求、竞争和 0-100 分；用绿色高分词写标题。切到 Instagram/TikTok 时，此页变为话题标签研究，并给出符合平台限制的组合。</string>
+    <string name="kv3b">关键词与标签研究</string>
+    <string name="kv4">添加 3-10 个同领域频道。应用会找出他们表现远超平常的视频，并在其发布新视频时通知你。这是最可靠的选题来源。</string>
+    <string name="kv4b">竞品</string>
+    <string name="kv5">AI 每天根据你的领域生成新创意。“爆款与趋势”联网搜索本周上升的音频、形式和话题，并告诉你如何套用。可存入笔记本或生成脚本。</string>
+    <string name="kv5b">创意与趋势</string>
+    <string name="kv6">工具 → 上传视频。选择视频，Gemini 观看后生成标题、描述、标签和翻译供你编辑。视频通过 YouTube 应用以私享方式上传并自动填写信息。1-2 小时后在 Studio 设为公开。</string>
+    <string name="kv6b">上传到 YouTube</string>
+    <string name="kv7">在 Instagram/TikTok 账号下点“准备视频发布”。Gemini 观看视频并写出首秒文字、文案和标签。点“发布”后视频在对应应用打开，文案已在剪贴板，粘贴即可。</string>
+    <string name="kv7b">发布 Reels 和 TikTok</string>
+    <string name="kv8">输入主题和 2-5 个词的封面文字，选择风格，可添加自己的照片。Gemini 会画出 9:16 或 16:9 封面，可保存到相册。</string>
+    <string name="kv8b">AI 封面生成</string>
+    <string name="kv9">关于频道的任何问题都可以问。用 📎 附加视频或图片，或粘贴链接，教练会分析。在任意应用中点“分享 → Kanal Koçu”可直接发送。</string>
+    <string name="kv9b">AI 教练</string>
+    <string name="sorumlulukA">建议与数据的局限</string>
+    <string name="sorumlulukMetni">Kanal Koçu 是独立应用，与 YouTube、Google、Instagram、Meta 或 TikTok 无关，也未获其认可。\n\n评分、预估、趋势和 AI 输出仅为参考建议，可能有误或不完整。不保证播放量、订阅数、收入或通过任何变现计划。\n\n你需自行对发布的内容、版权及遵守平台规则负责。发布前请检查 AI 生成的文字和图片。\n\n本应用按“现状”提供。开发者不对使用本应用造成的损失（如账号受限、数据丢失或收入损失）承担责任。你的数据和密钥仅保存在手机上。</string>
+    <string name="sorumlulukReddi">免责声明</string>
+    <string name="yardim">帮助与支持</string>
+</resources>

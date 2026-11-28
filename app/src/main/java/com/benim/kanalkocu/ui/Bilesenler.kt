@@ -83,6 +83,9 @@ import com.benim.kanalkocu.veri.hataMetni
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
+/** Aşağı çekip yenileme: sayaç artınca açık ekranlardaki veriler yeniden yüklenir */
+object Yenileme { var sayac by mutableIntStateOf(0) }
+
 /* ---------- Gezinme ve bildirim ---------- */
 class Gezgin(val git: (String) -> Unit, val geri: () -> Unit, val sekme: (String) -> Unit)
 val LocalGezgin = staticCompositionLocalOf { Gezgin({}, {}, {}) }
@@ -409,7 +412,7 @@ sealed class Durum<out T> { data object Yukleniyor : Durum<Nothing>(); data clas
 fun <T> Yukle(vararg anahtar: Any?, iskelet: @Composable () -> Unit = { Iskelet(90.dp, 4) }, yukle: suspend () -> T, icerik: @Composable (T, () -> Unit) -> Unit) {
     var tur by remember { mutableIntStateOf(0) }
     var durum by remember(*anahtar) { mutableStateOf<Durum<T>>(Durum.Yukleniyor) }
-    LaunchedEffect(*anahtar, tur) {
+    LaunchedEffect(*anahtar, tur, Yenileme.sayac) {
         if (durum !is Durum.Tamam<*>) durum = Durum.Yukleniyor
         durum = try { Durum.Tamam(yukle()) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { Durum.Hata(e) }
     }

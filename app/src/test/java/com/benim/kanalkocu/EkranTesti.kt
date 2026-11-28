@@ -43,6 +43,7 @@ class EkranTesti {
     }
 
     @Test fun hesapEkle() = cek { HesapEkleEkrani() }
+    @Test fun kilavuz() = cek { KilavuzEkrani() }
     @Test fun tiktokBagla() = cek { SosyalBaglaEkrani("tt", "Scale Lab", false) }
     @Test fun instagramPanel() = cek {
         com.benim.kanalkocu.veri.Hesaplar.elleEkle("ig", "scalelab", "Scale Lab")

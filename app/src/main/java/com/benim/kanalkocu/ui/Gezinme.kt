@@ -117,6 +117,7 @@ private fun baslik(rota: String?, girdi: NavBackStackEntry?): String = when (rot
     "paylas" -> stringResource(R.string.videoPaylasHazirla)
     "trend" -> stringResource(R.string.viralTrend)
     "kapakUret" -> stringResource(R.string.kapakUretici)
+    "kilavuz" -> stringResource(R.string.kilavuz)
     else -> ""
 }
 
@@ -210,17 +211,20 @@ fun UygulamaKoku() {
                 popEnterTransition = { fadeIn() }, popExitTransition = { slideOutHorizontally { it / 6 } + fadeOut() }
             ) {
                 composable("panel") {
-                    LaunchedEffect(Unit) { if (!Ayar.hazir() && !Ayar.b("kurulumAcildi")) { Ayar.bKoy("kurulumAcildi", true); gezgin.git("kurulum") } }
-                    Sayfa { if (Hesaplar.platform == "yt") PanelEkrani() else SosyalPanel() }
+                    LaunchedEffect(Unit) {
+                        if (!Ayar.b("kilavuzGoruldu")) { Ayar.bKoy("kilavuzGoruldu", true); gezgin.git("kilavuz") }
+                        else if (!Ayar.hazir() && !Ayar.b("kurulumAcildi")) { Ayar.bKoy("kurulumAcildi", true); gezgin.git("kurulum") }
+                    }
+                    Sayfa(true) { if (Hesaplar.platform == "yt") PanelEkrani() else SosyalPanel() }
                 }
-                composable("kelime") { Sayfa { if (Hesaplar.platform == "yt") KelimeEkrani() else HashtagEkrani() } }
-                composable("rakipler") { Sayfa { if (Hesaplar.platform == "yt") RakiplerEkrani() else SosyalRakipler() } }
-                composable("fikirler") { Sayfa { if (Hesaplar.platform == "yt") FikirlerEkrani() else SosyalFikirler() } }
+                composable("kelime") { Sayfa(true) { if (Hesaplar.platform == "yt") KelimeEkrani() else HashtagEkrani() } }
+                composable("rakipler") { Sayfa(true) { if (Hesaplar.platform == "yt") RakiplerEkrani() else SosyalRakipler() } }
+                composable("fikirler") { Sayfa(true) { if (Hesaplar.platform == "yt") FikirlerEkrani() else SosyalFikirler() } }
                 composable("araclar") { Sayfa { AraclarEkrani() } }
-                composable("kelimeAnaliz/{k}", listOf(navArgument("k") { type = NavType.StringType })) { Sayfa { KelimeAnalizEkrani(it.arguments?.getString("k") ?: "") } }
-                composable("video/{id}") { Sayfa { VideoEkrani(it.arguments?.getString("id") ?: "") } }
+                composable("kelimeAnaliz/{k}", listOf(navArgument("k") { type = NavType.StringType })) { Sayfa(true) { KelimeAnalizEkrani(it.arguments?.getString("k") ?: "") } }
+                composable("video/{id}") { Sayfa(true) { VideoEkrani(it.arguments?.getString("id") ?: "") } }
                 composable("videoAnaliz") { Sayfa { VideoAnalizGiris() } }
-                composable("kanal/{id}") { Sayfa { KanalEkrani(it.arguments?.getString("id") ?: "") } }
+                composable("kanal/{id}") { Sayfa(true) { KanalEkrani(it.arguments?.getString("id") ?: "") } }
                 composable("seo?p={p}", listOf(navArgument("p") { defaultValue = "" })) { Sayfa { SeoEkrani(it.arguments?.getString("p") ?: "") } }
                 composable("kapak") { Sayfa { KapakEkrani() } }
                 composable("senaryo?k={k}", listOf(navArgument("k") { defaultValue = "" })) { Sayfa { SenaryoEkrani(it.arguments?.getString("k") ?: "") } }
@@ -234,6 +238,7 @@ fun UygulamaKoku() {
                 }
                 composable("paylas?u={u}&p={p}", listOf(navArgument("u") { defaultValue = "" }, navArgument("p") { defaultValue = "" })) { Sayfa { PaylasEkrani(it.arguments?.getString("u") ?: "", it.arguments?.getString("p") ?: "") } }
                 composable("trend") { Sayfa { TrendEkrani() } }
+                composable("kilavuz") { Sayfa { KilavuzEkrani() } }
                 composable("kapakUret") { Sayfa { KapakUretEkrani() } }
                 composable("defter") { Sayfa { DefterEkrani() } }
                 composable("ayarlar") { Sayfa { AyarlarEkrani() } }
@@ -259,9 +264,14 @@ fun UygulamaKoku() {
 }
 
 /** Kaydırılabilir sayfa: kenar boşlukları, gezinme çubuğu ve klavye boşluğu, geniş ekranda ortalı */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-fun Sayfa(icerik: @Composable ColumnScope.() -> Unit) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+fun Sayfa(yenile: Boolean = false, icerik: @Composable ColumnScope.() -> Unit) {
+    var yenileniyor by remember { mutableStateOf(false) }
+    val k = rememberCoroutineScope()
+    androidx.compose.material3.pulltorefresh.PullToRefreshBox(yenileniyor, {
+        if (yenile) k.launch { yenileniyor = true; com.benim.kanalkocu.veri.Onbellek.temizle(); Yenileme.sayac++; kotlinx.coroutines.delay(1200); yenileniyor = false }
+    }, Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
             Modifier.fillMaxSize().widthIn(max = 860.dp).imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 4.dp)
         ) {

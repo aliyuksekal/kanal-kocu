@@ -274,7 +274,7 @@ fun AyarlarEkrani() {
     Kart {
         KartBaslik(stringResource(R.string.gorunum))
         Etiket(stringResource(R.string.tema))
-        val temalar = listOf("koyu" to "🌙 " + stringResource(R.string.koyu), "acik" to "☀️ " + stringResource(R.string.acik), "sistem" to "📱 " + stringResource(R.string.sistem))
+        val temalar = listOf("koyu" to "🌙 " + stringResource(R.string.koyu), "acik" to "☀️ " + stringResource(R.string.acik), "amoled" to "⚫ " + stringResource(R.string.amoled), "sistem" to "📱 " + stringResource(R.string.sistem))
         CipSatiri(temalar, temalar.firstOrNull { it.first == Ayar.tema }, { it.second }) { Ayar.tema = it.first }
         Etiket(stringResource(R.string.arayuzDili))
         CipSatiri(Dil.DILLER, Dil.DILLER.firstOrNull { it.first == Dil.kod() }, { it.second }) { Dil.ayarla(it.first) }
@@ -300,6 +300,7 @@ fun AyarlarEkrani() {
             IkinciButon(stringResource(R.string.sifirla), kucuk = true, renk = Renk.kirmizi) { sifirla = true }
         }
     }
+    YardimKarti()
     Kart {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(stringResource(R.string.uyg_ad), fontWeight = FontWeight.Bold); Soluk(stringResource(R.string.surum) + " " + BuildConfig.VERSION_NAME + " · matali")

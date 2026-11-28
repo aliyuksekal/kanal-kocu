@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="amoled">AMOLED black</string>
+    <string name="anladim">Got it</string>
+    <string name="geriBildirim">Send feedback</string>
+    <string name="geriBildirimA">Bugs, ideas or requests straight to the developer</string>
+    <string name="gizlilikPolitikasi">Privacy policy</string>
+    <string name="gizlilikPolitikasiA">What data is used and where it is stored</string>
+    <string name="kilavuz">User guide</string>
+    <string name="kilavuzA">11 short steps to get the most out of Kanal Koçu. Tap a title to open it.</string>
+    <string name="kilavuzBasla">Got it, let\'s start</string>
+    <string name="kilavuzK">Every feature step by step</string>
+    <string name="kullanimKosullari">Terms of use</string>
+    <string name="kullanimKosullariA">Terms for using the app</string>
+    <string name="kv1">Tap the logo on the dashboard. Your YouTube, Instagram and TikTok accounts of the same person/brand appear on top, others below. Use \"Add account\" for new ones; each account keeps its own competitors, notes and chart.</string>
+    <string name="kv10">For YouTube just connect with Google. For AI features add a free Gemini key in Settings (Google AI Studio). For Instagram/TikTok stats follow the steps on the add-account screen once. All keys stay on your phone.</string>
+    <string name="kv10b">Keys &amp; connections</string>
+    <string name="kv11">Pull down on statistics pages to refresh the data. Theme (dark, AMOLED, light) and language are in Settings. For bugs or ideas use Settings → Send feedback.</string>
+    <string name="kv11b">Refreshing &amp; tips</string>
+    <string name="kv1b">Add and switch accounts</string>
+    <string name="kv2">Subscribers/followers, views and the last 7 days\' change live here. \"Today\'s plan\" tells you the best upload time and how your last video compares to your average. Badges like 🔥 2.4x show how many times above average a video performed.</string>
+    <string name="kv2b">Dashboard</string>
+    <string name="kv3">On YouTube type a keyword to see demand, competition and a 0-100 score; build titles around green-scored words. On Instagram/TikTok this tab becomes hashtag research with a ready set within the platform limit.</string>
+    <string name="kv3b">Keyword &amp; hashtag research</string>
+    <string name="kv4">Add 3-10 channels in your niche. The app finds their videos that perform far above normal and notifies you when they upload. These are your most reliable source of video ideas.</string>
+    <string name="kv4b">Competitors</string>
+    <string name="kv5">Every day the AI creates new ideas for your niche. \"Viral &amp; trends\" searches the web for this week\'s rising sounds, formats and topics and tells you how to adapt them. Save ideas to the notebook or turn them into a script.</string>
+    <string name="kv5b">Ideas &amp; trends</string>
+    <string name="kv6">Tools → Upload video. Pick the video, Gemini watches it and prepares title, description, tags and translations for you to edit. It uploads as private via the YouTube app and the details are filled in automatically. Make it public in Studio 1-2 hours later.</string>
+    <string name="kv6b">Upload to YouTube</string>
+    <string name="kv7">On an Instagram/TikTok account use \"Prepare a video post\". Gemini watches the video and writes the first-second text, caption and hashtags. Tap Post: the video opens in that app and the caption is on the clipboard — paste and post.</string>
+    <string name="kv7b">Reels &amp; TikTok posts</string>
+    <string name="kv8">Enter the topic and a 2-5 word cover text, pick a style and optionally add your own photo. Gemini draws a 9:16 (Shorts/Reels/TikTok) or 16:9 cover; save it to the gallery.</string>
+    <string name="kv8b">AI cover generator</string>
+    <string name="kv9">Ask anything about your channel. Attach a video or image with 📎 or paste a link and the coach analyses it. Use Share → Kanal Koçu in any app to send videos or links straight to the coach.</string>
+    <string name="kv9b">AI coach</string>
+    <string name="sorumlulukA">Limits of suggestions and data</string>
+    <string name="sorumlulukMetni">Kanal Koçu is an independent app; it is not affiliated with or endorsed by YouTube, Google, Instagram, Meta or TikTok.\n\nScores, estimates, trends and AI outputs are helpful suggestions and may be wrong or incomplete. Views, subscribers, income or acceptance into any monetisation programme are not guaranteed.\n\nYou alone are responsible for the content you post, for copyright and for following platform rules. Check AI-generated text and images before posting them.\n\nThe app is provided \"as is\". The developer cannot be held liable for damages arising from its use, such as account restrictions, data loss or lost income. Your data and keys are stored only on your phone.</string>
+    <string name="sorumlulukReddi">Disclaimer</string>
+    <string name="yardim">Help &amp; support</string>
+</resources>

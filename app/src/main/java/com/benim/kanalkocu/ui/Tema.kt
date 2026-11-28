@@ -39,6 +39,7 @@ object Renk {
 data class EkRenk(val zemin: Color, val kart: Color, val kart2: Color, val cizgi: Color, val yazi: Color, val soluk: Color, val soluk2: Color, val koyu: Boolean)
 
 private val KoyuEk = EkRenk(Color(0xFF0D0C14), Color(0xFF16151F), Color(0xFF201F2C), Color(0xFF2C2A3B), Color(0xFFF2F2F5), Color(0xFF9D9DAB), Color(0xFF6D6D7A), true)
+private val AmoledEk = EkRenk(Color(0xFF000000), Color(0xFF0E0E13), Color(0xFF18171F), Color(0xFF24232E), Color(0xFFF2F2F5), Color(0xFF9D9DAB), Color(0xFF6D6D7A), true)
 private val AcikEk = EkRenk(Color(0xFFF6F6F9), Color(0xFFFFFFFF), Color(0xFFF0F0F5), Color(0xFFE3E3EA), Color(0xFF15151A), Color(0xFF5F5F6E), Color(0xFF8B8B98), false)
 
 val LocalEk = staticCompositionLocalOf { KoyuEk }
@@ -49,7 +50,7 @@ fun koyuMu(): Boolean { Ayar.surum; return when (Ayar.tema) { "acik" -> false; "
 @Composable
 fun KanalTema(icerik: @Composable () -> Unit) {
     val koyu = koyuMu()
-    val e = if (koyu) KoyuEk else AcikEk
+    val e = if (koyu) (if (Ayar.tema == "amoled") AmoledEk else KoyuEk) else AcikEk
     val renkler = if (koyu) darkColorScheme(
         primary = Renk.vurgu, onPrimary = Color.White, secondary = Renk.vurgu2, background = e.zemin, onBackground = e.yazi,
         surface = e.kart, onSurface = e.yazi, surfaceVariant = e.kart2, onSurfaceVariant = e.soluk, outline = e.cizgi, outlineVariant = e.cizgi,
