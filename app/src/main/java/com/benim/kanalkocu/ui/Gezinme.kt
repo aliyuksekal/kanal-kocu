@@ -149,7 +149,8 @@ fun UygulamaKoku() {
         if (girdi == null) return@LaunchedEffect
         val h = hedef ?: return@LaunchedEffect
         Telefon.hedef.value = null
-        when {
+        // Uzun süren işler (TikTok kodu, kanal arama) ekran yeniden çizilince iptal olmasın
+        kapsam.launch { when {
             h.startsWith("video:") -> gezgin.git(Rota.video(h.removePrefix("video:")))
             h.startsWith("paylas:") -> {
                 val m = h.removePrefix("paylas:")
@@ -166,7 +167,7 @@ fun UygulamaKoku() {
                 gezgin.sekme("panel")
             }
             h == "panel" -> gezgin.sekme("panel")
-        }
+        } }
     }
 
     CompositionLocalProvider(LocalGezgin provides gezgin, LocalBildir provides bildir) {
