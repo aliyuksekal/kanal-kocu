@@ -39,4 +39,19 @@
     <string name="sorumlulukReddi">Sorumluluk reddi</string>
     <string name="yardim">Yardım ve destek</string>
     <string name="y_kucultuluyor">Video analiz için küçültülüyor… %%%1$s</string>
+    <string name="kapak">Kapak</string>
+    <string name="videodanKare">Videodan kare</string>
+    <string name="aiKapak">AI kapak</string>
+    <string name="kapakYok">Dokunma</string>
+    <string name="yenidenUret">Yeniden üret</string>
+    <string name="geminiKareOnerisi">Gemini\'nin önerdiği an: %1$s. İstersen ileri-geri al.</string>
+    <string name="aiKapakA">Gemini, videodaki seçili kareyi ve başlığı kullanarak tıklatan bir kapak çizer.</string>
+    <string name="kapakYokA">Kapak değiştirilmez, YouTube kendi seçtiği kareyi kullanır.</string>
+    <string name="kapakOtomatikNot">Bilgiler YouTube\'a yazılırken bu kapak da otomatik yüklenir. Özel kapak için YouTube hesabının telefonla doğrulanmış olması gerekir; Shorts\'ta YouTube bazı yerlerde yine kendi karesini gösterebilir.</string>
+    <string name="kapakUygulandi">Kapak YouTube\'a uygulandı.</string>
+    <string name="kapakUygulanamadi">Kapak uygulanamadı:</string>
+    <string name="tekrarDene">Tekrar dene</string>
+    <string name="videolarimdanSec">Videolarımdan seç</string>
+    <string name="buVideoyaUygula">Bu videoya kapak olarak uygula</string>
+    <string name="h_kapakIzin">YouTube özel kapak iznini vermedi. youtube.com/verify adresinden hesabını telefonla doğrula, sonra tekrar dene.</string>
 </resources>

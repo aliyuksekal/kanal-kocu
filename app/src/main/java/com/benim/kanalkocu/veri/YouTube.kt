@@ -308,6 +308,20 @@ object YT {
         throw ApiHata("yetki")
     }
 
+    /** Videoya özel kapak (thumbnail) yükler. Hesabın telefonla doğrulanmış olması gerekir. */
+    suspend fun kapakYukle(id: String, jpeg: ByteArray) {
+        for (deneme in 0..1) {
+            val r = Ag.istekBayt("https://www.googleapis.com/upload/youtube/v3/thumbnails/set?uploadType=media&videoId=" + Ag.k(id),
+                mapOf("Authorization" to "Bearer " + Yetki.al(bag), "Content-Type" to "image/jpeg"), jpeg)
+            if (r.durum == 200) { Kota.ekle(50); return }
+            if (r.durum == 401 && deneme == 0) { Yetki.unut(); continue }
+            val h = hataCoz(r.durum, r.metin)
+            if (r.durum == 403 && Regex("thumbnail|custom|permission", RegexOption.IGNORE_CASE).containsMatchIn(r.metin + h.message)) throw ApiHata("kapakIzin", h.message, 403)
+            throw h
+        }
+        throw ApiHata("yetki")
+    }
+
     /* ---------- Arama önerileri (ücretsiz) ---------- */
     suspend fun oneriler(q: String, dil: String? = null, bolge: String? = null): List<String> {
         val s = q.trim(); if (s.isEmpty()) return emptyList()

@@ -50,6 +50,22 @@ object Ag {
         return b.toString("UTF-8")
     }
 
+    /** Bayt gövdeli istek (resim yükleme) */
+    suspend fun istekBayt(adres: String, basliklar: Map<String, String>, govde: ByteArray): Yanit = withContext(Dispatchers.IO) {
+        try {
+            val c = URL(adres).openConnection() as HttpURLConnection
+            c.connectTimeout = 20000; c.readTimeout = 120000; c.requestMethod = "POST"; c.doOutput = true
+            c.setRequestProperty("User-Agent", "KanalKocu/" + BuildConfig.VERSION_NAME + " (Android)")
+            if (imza.isNotEmpty()) { c.setRequestProperty("X-Android-Package", paket); c.setRequestProperty("X-Android-Cert", imza) }
+            basliklar.forEach { (a, v) -> c.setRequestProperty(a, v) }
+            c.setFixedLengthStreamingMode(govde.size)
+            c.outputStream.use { it.write(govde) }
+            val d = c.responseCode
+            val m = oku(if (d >= 400) c.errorStream else c.inputStream)
+            c.disconnect(); Yanit(d, m)
+        } catch (e: Exception) { Yanit(0, e.message ?: "ağ hatası") }
+    }
+
     suspend fun istek(yontem: String, adres: String, basliklar: Map<String, String> = emptyMap(), govde: String? = null, zamanAsimi: Int = 90000): Yanit = withContext(Dispatchers.IO) {
         try {
             val c = URL(adres).openConnection() as HttpURLConnection

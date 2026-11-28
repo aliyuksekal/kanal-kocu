@@ -39,4 +39,19 @@
     <string name="sorumlulukReddi">Javobgarlikdan voz kechish</string>
     <string name="yardim">Yordam va qo\'llab-quvvatlash</string>
     <string name="y_kucultuluyor">Video tahlil uchun kichraytirilmoqda… %1$s%%</string>
+    <string name="kapak">Muqova</string>
+    <string name="videodanKare">Videodan kadr</string>
+    <string name="aiKapak">AI muqova</string>
+    <string name="kapakYok">Tegmaslik</string>
+    <string name="yenidenUret">Qayta yaratish</string>
+    <string name="geminiKareOnerisi">Gemini taklif qilgan lahza: %1$s. Xohlasangiz suring.</string>
+    <string name="aiKapakA">Gemini tanlangan kadr va sarlavhadan jozibali muqova chizadi.</string>
+    <string name="kapakYokA">Muqova o\'zgarmaydi, YouTube o\'zi kadr tanlaydi.</string>
+    <string name="kapakOtomatikNot">Ma\'lumotlar YouTube\'ga yozilganda muqova ham avtomatik yuklanadi. Buning uchun akkaunt telefon orqali tasdiqlangan bo\'lishi kerak; Shorts\'da YouTube ba\'zan o\'z kadrini ko\'rsatadi.</string>
+    <string name="kapakUygulandi">Muqova YouTube\'ga qo\'yildi.</string>
+    <string name="kapakUygulanamadi">Muqovani qo\'yib bo\'lmadi:</string>
+    <string name="tekrarDene">Qayta urinish</string>
+    <string name="videolarimdanSec">Videolarimdan tanlash</string>
+    <string name="buVideoyaUygula">Shu videoga muqova qilish</string>
+    <string name="h_kapakIzin">YouTube maxsus muqovaga ruxsat bermadi. youtube.com/verify orqali telefonda tasdiqlang.</string>
 </resources>

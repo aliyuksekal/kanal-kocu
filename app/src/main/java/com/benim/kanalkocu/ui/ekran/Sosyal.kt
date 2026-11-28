@@ -658,6 +658,26 @@ fun galeriyeKaydet(c: Context, veri: ByteArray, ad: String = "kapak_" + System.c
 } catch (_: Exception) { null }
 
 @Composable
+private fun VideoSecSayfasi(kapat: () -> Unit, sec: (com.benim.kanalkocu.veri.Video) -> Unit) {
+    AltSayfa(kapat) {
+        Text(stringResource(R.string.videolarimdanSec), fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        Yukle("kapakVideolar", iskelet = { Iskelet(64.dp, 4) }, yukle = {
+            val idler = if (Ayar.googleBagli) YT.sonYuklemelerim(20).map { it.id } else YT.kanalim(60)?.let { k -> YT.sonVideolar(k.y, 20, 30).map { it.id } } ?: emptyList()
+            YT.videolar(idler, 5).sortedByDescending { it.yayin }
+        }) { l, _ ->
+            if (l.isEmpty()) Soluk(stringResource(R.string.videoYok))
+            l.forEach { v ->
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { sec(v); kapat() }.padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                    AsyncImage(v.resim, null, Modifier.width(104.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp)).background(LocalEk.current.kart2), contentScale = ContentScale.Crop)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) { Text(v.baslik, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis); Soluk(Bicim.kisa(v.izl) + " " + stringResource(R.string.izlenme) + " · " + Bicim.goreli(v.yayin)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 fun KapakUretEkrani() {
     val c = LocalContext.current; val bildir = LocalBildir.current
     if (!aiVarMi()) return
@@ -672,6 +692,9 @@ fun KapakUretEkrani() {
     var hata by remember { mutableStateOf<Throwable?>(null) }
     val (mesgul, is_) = rememberIs()
     val (m2, is2) = rememberIs()
+    val (m3, is3) = rememberIs()
+    var secilen by remember { mutableStateOf<com.benim.kanalkocu.veri.Video?>(null) }
+    var videoSec by remember { mutableStateOf(false) }
     val tarzlar = listOf(
         R.string.tzCanli to "vivid, high-energy YouTube thumbnail look, glowing rim light",
         R.string.tzSinematik to "cinematic, dramatic lighting, film still, shallow depth of field",
@@ -682,6 +705,17 @@ fun KapakUretEkrani() {
     Kart {
         KartBaslik(stringResource(R.string.kapakUretici), Icons.Rounded.AutoAwesome)
         Soluk(stringResource(R.string.kapakUreticiA))
+        if (p == "yt") {
+            Spacer(Modifier.height(10.dp))
+            IkinciButon(stringResource(R.string.videolarimdanSec), Modifier.fillMaxWidth(), Icons.Rounded.VideoLibrary) { videoSec = true }
+            secilen?.let { v ->
+                Row(Modifier.padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(LocalEk.current.kart2).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    AsyncImage(v.resim, null, Modifier.width(72.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp)), contentScale = ContentScale.Crop)
+                    Spacer(Modifier.width(8.dp)); Text(v.baslik, Modifier.weight(1f), fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    SimgeButon(Icons.Rounded.Close) { secilen = null }
+                }
+            }
+        }
         Etiket(stringResource(R.string.videoKonusu))
         Girdi(konu, { konu = it }, ipucu = stringResource(R.string.videoNeAnlatiyor), satir = 2)
         Etiket(stringResource(R.string.kapakYazi))
@@ -716,6 +750,11 @@ fun KapakUretEkrani() {
     }
     if (mesgul) Calisiyor(stringResource(R.string.kapakCiziliyor))
     hata?.let { HataKutusu(it) }
+    if (videoSec) VideoSecSayfasi({ videoSec = false }) { v ->
+        secilen = v; dikey = v.kisa; yazi = ""; resim = null
+        konu = v.baslik + (v.aciklama.lineSequence().firstOrNull { it.isNotBlank() && !it.trim().startsWith("#") }?.let { ". " + it.take(200) } ?: "")
+        is_ { Kapak.indir(v.resim)?.let { referans = Kapak.referans(it) } }
+    }
     resim?.let { veri ->
         val bmp = remember(veri) { BitmapFactory.decodeByteArray(veri, 0, veri.size) }
         if (bmp != null) Kart {
@@ -730,6 +769,12 @@ fun KapakUretEkrani() {
                 }
                 IkinciButon("", simge = Icons.Rounded.Refresh, mesgul = mesgul) {
                     is_ { try { resim = Gemini.resimUret(Istem2.kapak(p, konu, yazi, tarzlar[tarz].second, dikey, referans != null), referans, if (dikey) "9:16" else "16:9") } catch (e: Exception) { hata = e } }
+                }
+            }
+            secilen?.let { v ->
+                Spacer(Modifier.height(8.dp))
+                AnaButon(stringResource(R.string.buVideoyaUygula), Modifier.fillMaxWidth(), Icons.Rounded.Upload, mesgul = m3) {
+                    is3 { try { YT.kapakYukle(v.id, Kapak.jpeg(veri)); bildir(c.getString(R.string.kapakUygulandi)) } catch (e: Exception) { hata = e } }
                 }
             }
         }

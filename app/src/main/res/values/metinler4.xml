@@ -39,4 +39,19 @@
     <string name="sorumlulukReddi">Disclaimer</string>
     <string name="yardim">Help &amp; support</string>
     <string name="y_kucultuluyor">Shrinking the video for analysis… %1$s%%</string>
+    <string name="kapak">Thumbnail</string>
+    <string name="videodanKare">Video frame</string>
+    <string name="aiKapak">AI cover</string>
+    <string name="kapakYok">Leave it</string>
+    <string name="yenidenUret">Generate again</string>
+    <string name="geminiKareOnerisi">Gemini\'s suggested moment: %1$s. Nudge it if you like.</string>
+    <string name="aiKapakA">Gemini draws a click-worthy cover using the selected frame and the title.</string>
+    <string name="kapakYokA">The thumbnail is not changed; YouTube uses its own frame.</string>
+    <string name="kapakOtomatikNot">This thumbnail is uploaded automatically when the details are written to YouTube. Custom thumbnails need a phone-verified YouTube account; for Shorts YouTube may still show its own frame in some places.</string>
+    <string name="kapakUygulandi">Thumbnail applied on YouTube.</string>
+    <string name="kapakUygulanamadi">Thumbnail could not be applied:</string>
+    <string name="tekrarDene">Try again</string>
+    <string name="videolarimdanSec">Pick from my videos</string>
+    <string name="buVideoyaUygula">Apply as this video\'s thumbnail</string>
+    <string name="h_kapakIzin">YouTube didn\'t allow a custom thumbnail. Verify your account by phone at youtube.com/verify and try again.</string>
 </resources>

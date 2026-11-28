@@ -28,6 +28,7 @@ fun hataMetni(c: Context, e: Throwable): String {
         "ttHata" -> R.string.h_ttHata
         "ttAnahtarYok" -> R.string.h_ttAnahtarYok
         "aiResimKota" -> R.string.h_aiResimKota
+        "kapakIzin" -> R.string.h_kapakIzin
         else -> 0
     }
     if (id == 0) return c.getString(R.string.h_genel) + (e.message?.takeIf { it != e.kod }?.let { " (${it.take(180)})" } ?: "")

@@ -1,5 +1,12 @@
 package com.benim.kanalkocu.ui.ekran
 
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Brush
+import com.benim.kanalkocu.ui.Sekmeler
+import com.benim.kanalkocu.veri.Istem2
+import com.benim.kanalkocu.veri.Kapak
+import androidx.compose.runtime.mutableLongStateOf
+import android.graphics.BitmapFactory
 import com.benim.kanalkocu.ui.KartBaslik
 import com.benim.kanalkocu.ui.Rota
 import com.benim.kanalkocu.ui.LocalGezgin
@@ -273,6 +280,7 @@ private fun Duzenle(is_: JSONObject) {
     }
     val ip = p.optJSONArray("ipuclari").metinler()
     if (ip.isNotEmpty()) Kart { KartBaslik("💡 " + stringResource(R.string.y_ipuclari)); ip.forEach { Text("• $it", fontSize = 13.5.sp, modifier = Modifier.padding(vertical = 3.dp)) } }
+    KapakKarti(is_, baslik)
     Bilgi(stringResource(R.string.y_youtubeA))
     AnaButon(stringResource(R.string.y_youtubeYukle), Modifier.fillMaxWidth(), Icons.Rounded.Upload) {
         if (!Ayar.googleBagli) { g.git("googleBagla"); return@AnaButon }
@@ -345,7 +353,8 @@ private fun Bekle(is_: JSONObject) {
                         p.optJSONArray("ceviriler").nesneler().map { Triple(it.optString("dil"), it.optString("baslik"), it.optString("aciklama")) })
                     val f = Ayar.nesneListesi("fikirler").map { if (it.optString("b").equals(p.optString("baslik"), true)) JSONObject(it.toString()).put("d", "yayinda") else it }
                     Ayar.nesneListesiKoy("fikirler", f)
-                    isKoy(JSONObject(is_.toString()).put("asama", "bitti").put("videoId", a.id).put("gizlilik", gz))
+                    val ks = kapakUygula(c, is_, a.id)
+                    isKoy(JSONObject(isAl().toString()).put("asama", "bitti").put("videoId", a.id).put("gizlilik", gz).put("kapakSonuc", ks))
                 } catch (e: Exception) { hata = e }
             }
         }
@@ -383,6 +392,15 @@ private fun Bitti(is_: JSONObject) {
             AnaButon(stringResource(R.string.y_studio), Modifier.fillMaxWidth(), Icons.AutoMirrored.Rounded.OpenInNew) { disariAc(c, "https://studio.youtube.com/video/${is_.optString("videoId")}/edit") }
         }
     }
+    val ks = is_.optString("kapakSonuc")
+    if (ks == "ok") Bilgi("🖼 ✓ " + stringResource(R.string.kapakUygulandi))
+    else if (ks.isNotBlank()) {
+        val (m, calistir) = rememberIs()
+        Bilgi("🖼 ⚠️ " + stringResource(R.string.kapakUygulanamadi) + " " + ks)
+        IkinciButon(stringResource(R.string.tekrarDene), Modifier.fillMaxWidth().padding(vertical = 4.dp), Icons.Rounded.Refresh, mesgul = m) {
+            calistir { isKoy(JSONObject(isAl().toString()).put("kapakSonuc", kapakUygula(c, is_, is_.optString("videoId")))) }
+        }
+    }
     Soluk(stringResource(R.string.y_sentetikNot))
     // Aynı videoyu Instagram Reels / TikTok için de hazırla
     val g = LocalGezgin.current
@@ -398,4 +416,81 @@ private fun Bitti(is_: JSONObject) {
     }
     Spacer(Modifier.size(12.dp))
     IkinciButon(stringResource(R.string.y_yeniIs), Modifier.fillMaxWidth(), Icons.Rounded.Add) { isKoy(null) }
+}
+
+/** Seçilen kapağı YouTube'a yükler; "ok", "" (kapak yok) ya da hata metni döner */
+private suspend fun kapakUygula(c: Context, is_: JSONObject, id: String): String {
+    val k = is_.optJSONObject("kapak") ?: return ""
+    if (k.optString("tur") !in listOf("kare", "ai")) return ""
+    val f = java.io.File(k.optString("dosya")); if (!f.exists() || id.isBlank()) return ""
+    return try { YT.kapakYukle(id, f.readBytes()); "ok" } catch (e: Exception) { hataMetni(c, e) }
+}
+
+/** Yükleme sırasında kapak: Gemini'nin önerdiği kare otomatik seçilir; istenirse yapay zekâ kapak çizer */
+@Composable
+private fun KapakKarti(is_: JSONObject, baslik: String) {
+    val c = LocalContext.current; val bildir = LocalBildir.current
+    val v = is_.optJSONObject("video") ?: JSONObject(); val u = Uri.parse(v.optString("uri"))
+    val p = is_.optJSONObject("paket") ?: JSONObject()
+    val k0 = is_.optJSONObject("kapak")
+    val oneri = remember { Kapak.sureOku(p.optString("kapakAni")) }
+    var ms by remember { mutableLongStateOf(k0?.optLong("ms", -1)?.takeIf { it >= 0 } ?: oneri ?: 1000L) }
+    var tur by remember { mutableStateOf(k0?.optString("tur") ?: "kare") }
+    var kare by remember { mutableStateOf<Bitmap?>(null) }
+    var ai by remember { mutableStateOf<Bitmap?>(k0?.takeIf { it.optString("tur") == "ai" }?.let { BitmapFactory.decodeFile(it.optString("dosya")) }) }
+    var yazi by remember { mutableStateOf("") }
+    var hata by remember { mutableStateOf<Throwable?>(null) }
+    val (mesgul, calistir) = rememberIs()
+    val sure = remember { Kapak.videoSuresi(c, u) }
+    val dikey = p.optBoolean("kisa", true)
+    fun kaydet(b: Bitmap, t: String) {
+        val f = Kapak.dosyaya(c, "kapak_is_" + t + ".jpg", Kapak.jpeg(b))
+        isKoy(JSONObject(isAl().toString()).put("kapak", JSONObject().put("tur", t).put("ms", ms).put("dosya", f.path)))
+    }
+    LaunchedEffect(ms) { kare = Kapak.kareAl(c, u, ms); kare?.let { if (tur == "kare") kaydet(it, "kare") } }
+    Kart {
+        KartBaslik(stringResource(R.string.kapak), Icons.Rounded.Image)
+        val sekmeler = listOf("kare" to stringResource(R.string.videodanKare), "ai" to stringResource(R.string.aiKapak), "yok" to stringResource(R.string.kapakYok))
+        Sekmeler(sekmeler.map { it.second }, sekmeler.indexOfFirst { it.first == tur }.coerceAtLeast(0)) { i ->
+            tur = sekmeler[i].first
+            when (tur) {
+                "kare" -> kare?.let { kaydet(it, "kare") }
+                "ai" -> ai?.let { kaydet(it, "ai") }
+                else -> isKoy(JSONObject(isAl().toString()).put("kapak", JSONObject().put("tur", "yok")))
+            }
+        }
+        val gorsel = if (tur == "ai") ai else if (tur == "kare") kare else null
+        gorsel?.let { b ->
+            Image(b.asImageBitmap(), null, Modifier.padding(vertical = 8.dp).fillMaxWidth(if (b.height > b.width) .55f else 1f).align(Alignment.CenterHorizontally)
+                .aspectRatio(b.width.toFloat() / b.height).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Fit)
+        }
+        when (tur) {
+            "kare" -> {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+                    IkinciButon("-1s", kucuk = true) { ms = (ms - 1000).coerceAtLeast(0) }
+                    IkinciButon("-0.2", kucuk = true) { ms = (ms - 200).coerceAtLeast(0) }
+                    Text(Kapak.sureYaz(ms), fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 6.dp))
+                    IkinciButon("+0.2", kucuk = true) { ms = if (sure > 0) minOf(sure - 100, ms + 200) else ms + 200 }
+                    IkinciButon("+1s", kucuk = true) { ms = if (sure > 0) minOf(sure - 100, ms + 1000) else ms + 1000 }
+                }
+                if (oneri != null) Soluk("✨ " + stringResource(R.string.geminiKareOnerisi, Kapak.sureYaz(oneri)), Modifier.padding(top = 6.dp).fillMaxWidth(), hiza = TextAlign.Center)
+            }
+            "ai" -> {
+                Etiket(stringResource(R.string.kapakYazi)); Girdi(yazi, { yazi = it }, ipucu = stringResource(R.string.kapakYazisiIpucu))
+                Spacer(Modifier.size(8.dp))
+                AnaButon(stringResource(if (ai == null) R.string.kapakUret else R.string.yenidenUret), Modifier.fillMaxWidth(), Icons.Rounded.Brush, mesgul = mesgul) {
+                    hata = null
+                    calistir { try {
+                        val ref = kare?.let { Kapak.referans(it) }
+                        val veri = Gemini.resimUret(Istem2.kapak("yt", baslik + ". " + p.optString("ozet"), yazi, "vivid, high-energy YouTube thumbnail look, glowing rim light", dikey, ref != null), ref, if (dikey) "9:16" else "16:9")
+                        BitmapFactory.decodeByteArray(veri, 0, veri.size)?.let { ai = it; kaydet(it, "ai") }
+                    } catch (e: Exception) { hata = e } }
+                }
+                Soluk(stringResource(R.string.aiKapakA), Modifier.padding(top = 6.dp))
+            }
+            else -> Soluk(stringResource(R.string.kapakYokA))
+        }
+        hata?.let { HataKutusu(it) }
+        if (tur != "yok") Soluk(stringResource(R.string.kapakOtomatikNot), Modifier.padding(top = 8.dp))
+    }
 }

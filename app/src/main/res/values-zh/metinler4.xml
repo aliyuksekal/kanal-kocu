@@ -39,4 +39,19 @@
     <string name="sorumlulukReddi">免责声明</string>
     <string name="yardim">帮助与支持</string>
     <string name="y_kucultuluyor">正在压缩视频以便分析… %1$s%%</string>
+    <string name="kapak">封面</string>
+    <string name="videodanKare">视频画面</string>
+    <string name="aiKapak">AI 封面</string>
+    <string name="kapakYok">不设置</string>
+    <string name="yenidenUret">重新生成</string>
+    <string name="geminiKareOnerisi">Gemini 推荐的时间点：%1$s，可前后微调。</string>
+    <string name="aiKapakA">Gemini 会根据所选画面和标题画出吸睛封面。</string>
+    <string name="kapakYokA">不更改封面，YouTube 将使用自动选择的画面。</string>
+    <string name="kapakOtomatikNot">写入 YouTube 信息时会自动上传此封面。自定义封面需 YouTube 账号完成手机验证；Shorts 在部分位置可能仍显示 YouTube 自选画面。</string>
+    <string name="kapakUygulandi">封面已应用到 YouTube。</string>
+    <string name="kapakUygulanamadi">封面应用失败：</string>
+    <string name="tekrarDene">重试</string>
+    <string name="videolarimdanSec">从我的视频中选择</string>
+    <string name="buVideoyaUygula">设为该视频封面</string>
+    <string name="h_kapakIzin">YouTube 不允许自定义封面。请在 youtube.com/verify 完成手机验证后重试。</string>
 </resources>

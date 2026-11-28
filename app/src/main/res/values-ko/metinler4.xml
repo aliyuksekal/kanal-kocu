@@ -39,4 +39,19 @@
     <string name="sorumlulukReddi">면책 조항</string>
     <string name="yardim">도움말 및 지원</string>
     <string name="y_kucultuluyor">분석용으로 영상 줄이는 중… %1$s%%</string>
+    <string name="kapak">썸네일</string>
+    <string name="videodanKare">영상 장면</string>
+    <string name="aiKapak">AI 커버</string>
+    <string name="kapakYok">그대로</string>
+    <string name="yenidenUret">다시 생성</string>
+    <string name="geminiKareOnerisi">Gemini 추천 장면: %1$s. 원하면 앞뒤로 조정하세요.</string>
+    <string name="aiKapakA">Gemini가 선택한 장면과 제목으로 클릭되는 커버를 그립니다.</string>
+    <string name="kapakYokA">썸네일을 바꾸지 않으며 YouTube가 자동으로 고릅니다.</string>
+    <string name="kapakOtomatikNot">정보를 YouTube에 쓸 때 이 썸네일도 자동 업로드됩니다. 맞춤 썸네일은 전화 인증된 계정이 필요하며, Shorts는 일부 위치에서 YouTube 장면이 보일 수 있습니다.</string>
+    <string name="kapakUygulandi">썸네일이 YouTube에 적용되었습니다.</string>
+    <string name="kapakUygulanamadi">썸네일 적용 실패:</string>
+    <string name="tekrarDene">다시 시도</string>
+    <string name="videolarimdanSec">내 영상에서 선택</string>
+    <string name="buVideoyaUygula">이 영상의 썸네일로 적용</string>
+    <string name="h_kapakIzin">YouTube가 맞춤 썸네일을 허용하지 않았습니다. youtube.com/verify에서 전화 인증 후 다시 시도하세요.</string>
 </resources>

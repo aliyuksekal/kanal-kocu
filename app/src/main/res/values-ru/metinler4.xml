@@ -39,4 +39,19 @@
     <string name="sorumlulukReddi">Отказ от ответственности</string>
     <string name="yardim">Помощь и поддержка</string>
     <string name="y_kucultuluyor">Сжимаем видео для анализа… %1$s%%</string>
+    <string name="kapak">Обложка</string>
+    <string name="videodanKare">Кадр из видео</string>
+    <string name="aiKapak">AI‑обложка</string>
+    <string name="kapakYok">Не менять</string>
+    <string name="yenidenUret">Создать заново</string>
+    <string name="geminiKareOnerisi">Момент, предложенный Gemini: %1$s. Можно сдвинуть.</string>
+    <string name="aiKapakA">Gemini нарисует кликабельную обложку на основе выбранного кадра и названия.</string>
+    <string name="kapakYokA">Обложка не меняется, YouTube выберет кадр сам.</string>
+    <string name="kapakOtomatikNot">Обложка загрузится автоматически вместе с данными. Для своей обложки аккаунт YouTube должен быть подтверждён по телефону; в Shorts YouTube иногда показывает свой кадр.</string>
+    <string name="kapakUygulandi">Обложка применена на YouTube.</string>
+    <string name="kapakUygulanamadi">Не удалось применить обложку:</string>
+    <string name="tekrarDene">Повторить</string>
+    <string name="videolarimdanSec">Выбрать из моих видео</string>
+    <string name="buVideoyaUygula">Сделать обложкой этого видео</string>
+    <string name="h_kapakIzin">YouTube не разрешил свою обложку. Подтвердите аккаунт по телефону на youtube.com/verify и повторите.</string>
 </resources>
