@@ -63,4 +63,14 @@
     <string name="alt">下</string>
     <string name="yaziBuyuklugu">文字大小</string>
     <string name="vurguRengi">最后一行颜色</string>
+    <string name="isBildirimKanal">进行中的任务</string>
+    <string name="isSuruyor">处理中…</string>
+    <string name="isYukleme">正在发送视频到 Gemini</string>
+    <string name="isIsleniyor">Gemini 正在处理视频</string>
+    <string name="isKucultme">正在压缩视频</string>
+    <string name="isAnaliz">Gemini 正在观看视频并准备 SEO</string>
+    <string name="isAnalizBitti">分析完成 ✅ 点按查看。</string>
+    <string name="isKapak">正在绘制封面</string>
+    <string name="isKapakBitti">封面已完成 ✅</string>
+    <string name="isHata">任务未完成，请打开应用重试。</string>
 </resources>

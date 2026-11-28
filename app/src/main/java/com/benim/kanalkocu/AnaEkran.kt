@@ -78,7 +78,8 @@ class AnaEkran : AppCompatActivity() {
 
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); hedefAl(i) }
 
-    override fun onResume() { super.onResume(); Telefon.donus.intValue++ }
+    override fun onResume() { super.onResume(); Telefon.donus.intValue++; com.benim.kanalkocu.veri.ArkaPlan.onde = true }
+    override fun onPause() { super.onPause(); com.benim.kanalkocu.veri.ArkaPlan.onde = false }
 
     private fun hedefAl(i: Intent?) {
         if (i == null) return

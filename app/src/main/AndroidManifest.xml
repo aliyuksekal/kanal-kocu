@@ -3,6 +3,9 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Uzun işler arka planda sürsün (video yükleme / yapay zekâ analizi) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <application
         android:name=".Uygulama"
@@ -49,6 +52,11 @@
                 <data android:scheme="kanalkocu" android:host="tiktok" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".veri.ArkaPlanServis"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <!-- Android 12 altı için uygulama dili seçimini saklar -->
         <service

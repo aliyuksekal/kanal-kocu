@@ -63,4 +63,14 @@
     <string name="alt">Снизу</string>
     <string name="yaziBuyuklugu">Размер текста</string>
     <string name="vurguRengi">Цвет последней строки</string>
+    <string name="isBildirimKanal">Текущие задачи</string>
+    <string name="isSuruyor">Выполняется…</string>
+    <string name="isYukleme">Видео отправляется в Gemini</string>
+    <string name="isIsleniyor">Gemini готовит видео</string>
+    <string name="isKucultme">Сжатие видео для анализа</string>
+    <string name="isAnaliz">Gemini смотрит видео и готовит SEO</string>
+    <string name="isAnalizBitti">Анализ готов ✅ Нажмите, чтобы проверить.</string>
+    <string name="isKapak">Рисуем обложку</string>
+    <string name="isKapakBitti">Обложка готова ✅</string>
+    <string name="isHata">Задача не завершена, откройте приложение и повторите.</string>
 </resources>

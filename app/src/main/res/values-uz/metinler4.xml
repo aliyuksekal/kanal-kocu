@@ -63,4 +63,14 @@
     <string name="alt">Past</string>
     <string name="yaziBuyuklugu">Matn o\'lchami</string>
     <string name="vurguRengi">Oxirgi qator rangi</string>
+    <string name="isBildirimKanal">Davom etayotgan ishlar</string>
+    <string name="isSuruyor">Bajarilmoqda…</string>
+    <string name="isYukleme">Video Gemini\'ga yuborilmoqda</string>
+    <string name="isIsleniyor">Gemini videoni tayyorlamoqda</string>
+    <string name="isKucultme">Video tahlil uchun kichraytirilmoqda</string>
+    <string name="isAnaliz">Gemini videoni ko\'rib SEO tayyorlamoqda</string>
+    <string name="isAnalizBitti">Tahlil tayyor ✅ Ko\'rish uchun bosing.</string>
+    <string name="isKapak">Muqova chizilmoqda</string>
+    <string name="isKapakBitti">Muqova tayyor ✅</string>
+    <string name="isHata">Ish tugamadi, ilovani ochib qayta urinib ko\'ring.</string>
 </resources>

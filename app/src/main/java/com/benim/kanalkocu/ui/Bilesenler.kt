@@ -83,6 +83,9 @@ import com.benim.kanalkocu.veri.hataMetni
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
+/** Ekran ömründen bağımsız işler için uygulama kapsamı */
+val UygulamaKapsami = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate)
+
 /** Aşağı çekip yenileme: sayaç artınca açık ekranlardaki veriler yeniden yüklenir */
 object Yenileme { var sayac by mutableIntStateOf(0) }
 
@@ -210,8 +213,8 @@ fun SimgeButon(simge: ImageVector, modifier: Modifier = Modifier, renk: Color? =
 @Composable
 fun rememberIs(): Pair<Boolean, (suspend () -> Unit) -> Unit> {
     var mesgul by remember { mutableStateOf(false) }
-    val kapsam = rememberCoroutineScope()
-    return mesgul to { is_: suspend () -> Unit -> if (!mesgul) kapsam.launch { mesgul = true; try { is_() } finally { mesgul = false } } }
+    // Uygulama düzeyinde kapsam: ekrandan çıkılsa ya da uygulama arka plana atılsa da iş yarıda kesilmez
+    return mesgul to { is_: suspend () -> Unit -> if (!mesgul) UygulamaKapsami.launch { mesgul = true; try { is_() } finally { mesgul = false } } }
 }
 
 /* ---------- Çipler, rozetler, etiketler ---------- */

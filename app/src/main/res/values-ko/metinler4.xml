@@ -63,4 +63,14 @@
     <string name="alt">아래</string>
     <string name="yaziBuyuklugu">글자 크기</string>
     <string name="vurguRengi">마지막 줄 색상</string>
+    <string name="isBildirimKanal">진행 중인 작업</string>
+    <string name="isSuruyor">작업 중…</string>
+    <string name="isYukleme">Gemini로 영상 전송 중</string>
+    <string name="isIsleniyor">Gemini가 영상 준비 중</string>
+    <string name="isKucultme">분석용 영상 축소 중</string>
+    <string name="isAnaliz">Gemini가 영상을 보고 SEO 준비 중</string>
+    <string name="isAnalizBitti">분석 완료 ✅ 눌러서 확인하세요.</string>
+    <string name="isKapak">커버 그리는 중</string>
+    <string name="isKapakBitti">커버 완료 ✅</string>
+    <string name="isHata">작업이 끝나지 않았습니다. 앱을 열고 다시 시도하세요.</string>
 </resources>

@@ -63,4 +63,14 @@
     <string name="alt">Alt</string>
     <string name="yaziBuyuklugu">Yazı büyüklüğü</string>
     <string name="vurguRengi">Son satırın rengi</string>
+    <string name="isBildirimKanal">Süren işler</string>
+    <string name="isSuruyor">İş sürüyor…</string>
+    <string name="isYukleme">Video Gemini\'ye gönderiliyor</string>
+    <string name="isIsleniyor">Gemini videoyu hazırlıyor</string>
+    <string name="isKucultme">Video analiz için küçültülüyor</string>
+    <string name="isAnaliz">Gemini videoyu izliyor ve SEO hazırlıyor</string>
+    <string name="isAnalizBitti">Analiz hazır ✅ Dokun ve kontrol et.</string>
+    <string name="isKapak">Kapak çiziliyor</string>
+    <string name="isKapakBitti">Kapak hazır ✅</string>
+    <string name="isHata">İş tamamlanamadı, uygulamayı açıp tekrar dene.</string>
 </resources>

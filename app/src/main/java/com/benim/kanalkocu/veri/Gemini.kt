@@ -45,7 +45,11 @@ object Gemini {
 
     /** Metin (ya da JSON) yanıt. JSON istenirse JSONObject/JSONArray metni döner. */
     suspend fun sor(istem: String, json: Boolean = false, sistem: String = "", gecmis: List<Mesaj> = emptyList(), sicaklik: Double = 0.8, dosya: Dosya? = null,
-                    ara: Boolean = false, resimler: List<Pair<String, String>> = emptyList()): String {
+                    ara: Boolean = false, resimler: List<Pair<String, String>> = emptyList()): String =
+        if (dosya == null && resimler.isEmpty()) sorIc(istem, json, sistem, gecmis, sicaklik, dosya, ara, resimler) else ArkaPlan.ile(YT.bag, YT.bag.getString(com.benim.kanalkocu.R.string.isAnaliz), YT.bag.getString(com.benim.kanalkocu.R.string.isAnalizBitti)) { sorIc(istem, json, sistem, gecmis, sicaklik, dosya, ara, resimler) }
+
+    private suspend fun sorIc(istem: String, json: Boolean, sistem: String, gecmis: List<Mesaj>, sicaklik: Double, dosya: Dosya?,
+                    ara: Boolean, resimler: List<Pair<String, String>>): String {
         val anahtar = Ayar.aiAnahtar
         if (anahtar.isBlank()) throw ApiHata("aiYok")
         val icerik = JSONArray()
@@ -122,7 +126,14 @@ object Gemini {
 
     /** Videoyu Gemini Dosya API'sine yükler, işlenmesini bekler */
     @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-    suspend fun videoYukle(c: Context, uri0: Uri, mime0: String, ilerleme: (Int) -> Unit, isleniyor: () -> Unit, kucultuluyor: (Int) -> Unit = {}): Dosya {
+    suspend fun videoYukle(c: Context, uri0: Uri, mime0: String, ilerleme: (Int) -> Unit, isleniyor: () -> Unit, kucultuluyor: (Int) -> Unit = {}): Dosya =
+        ArkaPlan.ile(c.applicationContext, c.getString(com.benim.kanalkocu.R.string.isYukleme)) {
+            videoYukleIc(c, uri0, mime0, { ilerleme(it); ArkaPlan.guncelle(c.applicationContext, c.getString(com.benim.kanalkocu.R.string.isYukleme), it) }, {
+                isleniyor(); ArkaPlan.guncelle(c.applicationContext, c.getString(com.benim.kanalkocu.R.string.isIsleniyor), -1) }, { kucultuluyor(it); ArkaPlan.guncelle(c.applicationContext, c.getString(com.benim.kanalkocu.R.string.isKucultme), it) })
+        }
+
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+    private suspend fun videoYukleIc(c: Context, uri0: Uri, mime0: String, ilerleme: (Int) -> Unit, isleniyor: () -> Unit, kucultuluyor: (Int) -> Unit): Dosya {
         val anahtar = Ayar.aiAnahtar
         if (anahtar.isBlank()) throw ApiHata("aiYok")
         // Büyük videoyu analiz için küçült (orijinal dosya değişmez)
@@ -192,7 +203,10 @@ object Gemini {
     }
 
     /** İstemden görsel üretir. referans: (mime, base64) isteğe bağlı fotoğraf. oran: "9:16" ya da "16:9". PNG/JPEG baytları döner. */
-    suspend fun resimUret(istem: String, referans: Pair<String, String>?, oran: String): ByteArray {
+    suspend fun resimUret(istem: String, referans: Pair<String, String>?, oran: String): ByteArray =
+        ArkaPlan.ile(YT.bag, YT.bag.getString(com.benim.kanalkocu.R.string.isKapak), YT.bag.getString(com.benim.kanalkocu.R.string.isKapakBitti)) { resimUretIc(istem, referans, oran) }
+
+    private suspend fun resimUretIc(istem: String, referans: Pair<String, String>?, oran: String): ByteArray {
         val anahtar = Ayar.aiAnahtar
         if (anahtar.isBlank()) throw ApiHata("aiYok")
         val parca = JSONArray()

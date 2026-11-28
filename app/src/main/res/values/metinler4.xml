@@ -63,4 +63,14 @@
     <string name="alt">Bottom</string>
     <string name="yaziBuyuklugu">Text size</string>
     <string name="vurguRengi">Last line colour</string>
+    <string name="isBildirimKanal">Running tasks</string>
+    <string name="isSuruyor">Working…</string>
+    <string name="isYukleme">Sending video to Gemini</string>
+    <string name="isIsleniyor">Gemini is preparing the video</string>
+    <string name="isKucultme">Shrinking video for analysis</string>
+    <string name="isAnaliz">Gemini is watching the video and preparing SEO</string>
+    <string name="isAnalizBitti">Analysis ready ✅ Tap to review.</string>
+    <string name="isKapak">Drawing the cover</string>
+    <string name="isKapakBitti">Cover ready ✅</string>
+    <string name="isHata">The task didn\'t finish; open the app and try again.</string>
 </resources>
