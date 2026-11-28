@@ -1,5 +1,10 @@
 package com.benim.kanalkocu.ui.ekran
 
+import androidx.compose.foundation.layout.offset
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.Devices
+import androidx.compose.material.icons.rounded.PlayArrow
+import com.benim.kanalkocu.veri.Hesaplar
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -110,10 +115,10 @@ fun GoogleAdimlari() {
 /** Google'a bağlanır, kanalı otomatik bulur. Hata metni döner (başarılıysa null). */
 suspend fun googleBaglan(c: android.content.Context): Pair<Kanal?, String?> {
     return try {
-        Yetki.unut(); Yetki.al(c, true); Onbellek.temizle()
+        Yetki.unut(); Hesaplar.googleBagla(c); Onbellek.temizle()
         val k = try { YT.al("channels", mapOf("part" to YT.PARCA_KANAL, "mine" to "true"), 0, true).optJSONArray("items").nesneler().firstOrNull()?.let { kanalDuzle(it) } }
                 catch (e: Exception) { return null to hataMetni(c, e) }
-        if (k != null) kanalimYap(k)
+        if (k != null) { kanalimYap(k); Hesaplar.kanaldanGuncelle(k) }
         k to null
     } catch (e: Exception) { null to googleHataMetni(c, e.message ?: "") }
 }
@@ -318,28 +323,57 @@ fun AyarlarEkrani() {
 }
 
 /* ---------- Tanıtım ---------- */
+/** Tanıtım görseli: parlayan zemin, yükselen çubuklar ve ok (kod ile çizilir) */
+@Composable
+private fun TanitimGorsel(simge: androidx.compose.ui.graphics.vector.ImageVector, ilk: Boolean) {
+    Box(Modifier.size(240.dp), contentAlignment = Alignment.Center) {
+        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+            drawCircle(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0xFF8B5CF6).copy(alpha = .45f), Color.Transparent)), size.minDimension / 2)
+            if (ilk) {
+                val w = size.width; val h = size.height
+                listOf(.18f, .30f, .44f, .60f).forEachIndexed { i, y ->
+                    val x = w * (.58f + i * .09f)
+                    drawRoundRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFB04DF5), Color(0xFF5B3CC4))), androidx.compose.ui.geometry.Offset(x, h * (.78f - y)),
+                        androidx.compose.ui.geometry.Size(w * .065f, h * y), androidx.compose.ui.geometry.CornerRadius(8f))
+                }
+                val p = androidx.compose.ui.graphics.Path().apply { moveTo(w * .12f, h * .72f); lineTo(w * .40f, h * .52f); lineTo(w * .55f, h * .58f); lineTo(w * .90f, h * .16f) }
+                drawPath(p, Color(0xFFE546C8), style = androidx.compose.ui.graphics.drawscope.Stroke(9f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                val u = androidx.compose.ui.graphics.Path().apply { moveTo(w * .93f, h * .10f); lineTo(w * .79f, h * .14f); lineTo(w * .89f, h * .25f); close() }
+                drawPath(u, Color(0xFFE546C8))
+            }
+        }
+        Box(Modifier.size(if (ilk) 108.dp else 120.dp).offset(x = if (ilk) (-28).dp else 0.dp).clip(RoundedCornerShape(32.dp)).background(Renk.gradyan), contentAlignment = Alignment.Center) {
+            Icon(simge, null, tint = Color.White, modifier = Modifier.size(62.dp))
+        }
+    }
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun Tanitim(bitti: () -> Unit) {
-    val s = listOf(Triple(Icons.Rounded.TrendingUp, R.string.tn1, R.string.tn1A), Triple(Icons.Rounded.Search, R.string.tn2, R.string.tn2A), Triple(Icons.Rounded.AutoAwesome, R.string.tn3, R.string.tn3A),
+    val s = listOf(Triple(Icons.Rounded.PlayArrow, R.string.tn1, R.string.tn1A), Triple(Icons.Rounded.Devices, R.string.tn6, R.string.tn6A), Triple(Icons.Rounded.Search, R.string.tn2, R.string.tn2A), Triple(Icons.Rounded.AutoAwesome, R.string.tn3, R.string.tn3A),
         Triple(Icons.Rounded.Tune, R.string.tn4, R.string.tn4A), Triple(Icons.Rounded.Lock, R.string.tn5, R.string.tn5A))
     val p = rememberPagerState { s.size }; val k = rememberCoroutineScope(); val e = LocalEk.current
-    Column(Modifier.fillMaxSize().background(e.zemin).statusBarsPadding().navigationBarsPadding().padding(22.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { IkinciButon(stringResource(R.string.atla), kucuk = true, cizgili = true, tikla = bitti) }
+    Column(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF1B1238), e.zemin, e.zemin))).statusBarsPadding().navigationBarsPadding().padding(22.dp)) {
         HorizontalPager(p, Modifier.weight(1f)) { i ->
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.size(112.dp).clip(RoundedCornerShape(32.dp)).background(Renk.gradyan), contentAlignment = Alignment.Center) { Icon(s[i].first, null, tint = Color.White, modifier = Modifier.size(60.dp)) }
-                Spacer(Modifier.size(22.dp))
-                Text(stringResource(s[i].second), fontSize = 25.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                TanitimGorsel(s[i].first, i == 0)
+                Spacer(Modifier.size(18.dp))
+                if (i == 0) Text(stringResource(R.string.uyg_ad), fontSize = 40.sp, fontWeight = FontWeight.ExtraBold, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+                    style = androidx.compose.ui.text.TextStyle(brush = androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.White, Color(0xFFD9B8FF), Color(0xFFE546C8)))))
+                Text(stringResource(s[i].second), fontSize = if (i == 0) 20.sp else 25.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 Spacer(Modifier.size(10.dp))
                 Text(stringResource(s[i].third), fontSize = 16.sp, color = e.soluk, textAlign = TextAlign.Center)
             }
         }
-        Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalArrangement = Arrangement.Center) {
-            s.indices.forEach { i -> Box(Modifier.padding(3.dp).height(8.dp).width(if (i == p.currentPage) 22.dp else 8.dp).clip(RoundedCornerShape(50)).background(if (i == p.currentPage) Renk.vurgu else e.cizgi)) }
-        }
-        AnaButon(stringResource(if (p.currentPage == s.size - 1) R.string.basla else R.string.ileri), Modifier.fillMaxWidth()) {
-            if (p.currentPage < s.size - 1) k.launch { p.animateScrollToPage(p.currentPage + 1) } else bitti()
+        Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            IkinciButon(stringResource(R.string.atla), Modifier.weight(1f), tikla = bitti)
+            Row(Modifier.padding(horizontal = 10.dp)) {
+                s.indices.forEach { i -> Box(Modifier.padding(3.dp).height(8.dp).width(if (i == p.currentPage) 20.dp else 8.dp).clip(RoundedCornerShape(50)).background(if (i == p.currentPage) Renk.vurgu else e.cizgi)) }
+            }
+            AnaButon(stringResource(if (p.currentPage == s.size - 1) R.string.basla else R.string.ileri), Modifier.weight(1f), Icons.AutoMirrored.Rounded.ArrowForward) {
+                if (p.currentPage < s.size - 1) k.launch { p.animateScrollToPage(p.currentPage + 1) } else bitti()
+            }
         }
     }
 }

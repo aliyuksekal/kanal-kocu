@@ -1,5 +1,12 @@
 package com.benim.kanalkocu.ui.ekran
 
+import com.benim.kanalkocu.ui.KartBaslik
+import com.benim.kanalkocu.ui.Rota
+import com.benim.kanalkocu.ui.LocalGezgin
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.material.icons.rounded.Share
+import com.benim.kanalkocu.ui.Adimlar
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -105,6 +112,8 @@ private suspend fun kare(c: Context, u: String): Bitmap? = withContext(Dispatche
 fun YukleEkrani() {
     Ayar.surum
     val is_ = isAl()
+    Adimlar(listOf(stringResource(R.string.adimSec), stringResource(R.string.adimAnaliz), stringResource(R.string.adimDuzenle), "YouTube"),
+        when (is_?.optString("asama")) { null -> 0; "secildi" -> 1; "hazir" -> 2; else -> 3 })
     when (is_?.optString("asama")) {
         null -> Baslangic()
         "secildi" -> Secildi(is_)
@@ -374,6 +383,18 @@ private fun Bitti(is_: JSONObject) {
         }
     }
     Soluk(stringResource(R.string.y_sentetikNot))
+    // Aynı videoyu Instagram Reels / TikTok için de hazırla
+    val g = LocalGezgin.current
+    val vUri = is_.optJSONObject("video")?.optString("uri") ?: is_.optString("uri")
+    if (vUri.isNotBlank()) Kart {
+        KartBaslik(stringResource(R.string.digerPlatformlar), Icons.Rounded.Share)
+        Soluk(stringResource(R.string.digerPlatformlarA))
+        Spacer(Modifier.size(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            IkinciButon("Reels", Modifier.weight(1f), Icons.Rounded.CameraAlt) { g.git("paylas?u=" + Rota.k(vUri) + "&p=ig") }
+            IkinciButon("TikTok", Modifier.weight(1f), Icons.Rounded.MusicNote) { g.git("paylas?u=" + Rota.k(vUri) + "&p=tt") }
+        }
+    }
     Spacer(Modifier.size(12.dp))
     IkinciButon(stringResource(R.string.y_yeniIs), Modifier.fillMaxWidth(), Icons.Rounded.Add) { isKoy(null) }
 }

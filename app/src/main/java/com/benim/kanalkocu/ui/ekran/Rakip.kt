@@ -1,5 +1,22 @@
 package com.benim.kanalkocu.ui.ekran
 
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.ShowChart
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.Bookmark
+import com.benim.kanalkocu.ui.Renk
+import com.benim.kanalkocu.ui.MiniGrafik
+import com.benim.kanalkocu.ui.Sekmeler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -161,19 +178,30 @@ fun KanalEkrani(id: String) {
         val (mesgul, is_) = rememberIs()
         Kart {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Avatar(k.resim, 60.dp); Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) { Text(k.ad, fontWeight = FontWeight.Bold, fontSize = 18.sp); Soluk(k.ozelAd + if (k.ulke.isNotBlank()) " · " + Bicim.ulke(k.ulke) else "") }
+                Avatar(k.resim, 64.dp); Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(k.ad, fontWeight = FontWeight.ExtraBold, fontSize = 19.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Soluk(k.ozelAd + if (k.ulke.isNotBlank()) " · " + Bicim.ulke(k.ulke) else "", maxSatir = 1)
+                    Text((if (k.aboneGizli) "—" else Bicim.kisa(k.abone)) + " " + stringResource(R.string.abone), fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp)
+                }
+                if (!benim) Box(Modifier.clip(RoundedCornerShape(50)).border(1.5.dp, Renk.vurgu, RoundedCornerShape(50)).background(if (rakipMi) Renk.vurgu.copy(alpha = .18f) else Color.Transparent)
+                    .clickable { val e = rakipDegistir(k); bildir(c.getString(if (rakipMi) R.string.rakiptenCikarildi else R.string.rakibeEklendi)); e }.padding(horizontal = 14.dp, vertical = 8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(if (rakipMi) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, null, tint = Renk.vurgu, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(4.dp))
+                        Text(stringResource(if (rakipMi) R.string.takipte else R.string.takipEt), color = Renk.vurgu, fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
+                    }
+                }
             }
-            Spacer(Modifier.size(10.dp))
+            Spacer(Modifier.size(12.dp))
             IstatIzgara(
-                { m -> Istat(if (k.aboneGizli) "—" else Bicim.kisa(k.abone), stringResource(R.string.abone), m) },
-                { m -> Istat(Bicim.kisa(k.izl), stringResource(R.string.toplamIzlenme), m) },
-                { m -> Istat(Bicim.kisa(med), stringResource(R.string.ortalamaIzlenme), m) },
-                { m -> Istat("$son30", stringResource(R.string.son30Video), m) }
+                { m -> Istat(Bicim.kisa(k.izl), stringResource(R.string.toplamIzlenme), m, simge = Icons.Rounded.Visibility, simgeRenk = Renk.vurgu) },
+                { m -> Istat(Bicim.tam(k.video), stringResource(R.string.video), m, simge = Icons.Rounded.PlayArrow, simgeRenk = Renk.kirmizi) },
+                { m -> Istat(Bicim.kisa(med), stringResource(R.string.ortalamaIzlenme), m, simge = Icons.Rounded.ShowChart, simgeRenk = Renk.pembe) },
+                { m -> Istat("$son30", stringResource(R.string.son30Video), m, simge = Icons.Rounded.CalendarMonth, simgeRenk = Renk.mavi) }
             )
+            val egri = vids.take(30).reversed().map { it.izl.toDouble() }
+            if (egri.size >= 3) { Soluk(stringResource(R.string.sonVideoIzlenmeleri), Modifier.padding(top = 10.dp)); MiniGrafik(egri, Modifier.fillMaxWidth().height(90.dp).padding(top = 6.dp), Renk.pembe) }
             FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!benim) { if (rakipMi) IkinciButon(stringResource(R.string.rakiptenCikar), kucuk = true) { rakipDegistir(k); bildir(c.getString(R.string.rakiptenCikarildi)) }
-                    else AnaButon(stringResource(R.string.rakipEkle)) { rakipDegistir(k); bildir(c.getString(R.string.rakibeEklendi)) } }
                 IkinciButon("YouTube", simge = Icons.AutoMirrored.Rounded.OpenInNew, kucuk = true) { disariAc(c, "https://www.youtube.com/channel/${k.id}") }
                 if (!benim) IkinciButon(stringResource(R.string.kiyasla), kucuk = true, mesgul = mesgul) {
                     is_ { try { val b = YT.kanalim() ?: throw ApiHata("bulunamadi"); kiyas = b to Puan.aykiriIsaretle(YT.sonVideolar(b.y, 30, 30)) } catch (e: Exception) { bildir(hataMetni(c, e)) } }
@@ -195,7 +223,7 @@ fun KanalEkrani(id: String) {
         }
         var sekme by remember { mutableStateOf("yeni") }
         val sk = listOf("yeni" to stringResource(R.string.enYeni), "patlayan" to "🔥 " + stringResource(R.string.patlayanlar), "populer" to stringResource(R.string.enCokIzlenen))
-        CipSatiri(sk, sk.first { it.first == sekme }, { it.second }) { sekme = it.first }
+        Sekmeler(sk.map { it.second }, sk.indexOfFirst { it.first == sekme }.coerceAtLeast(0)) { sekme = sk[it].first }
         val liste = when (sekme) { "patlayan" -> vids.filter { it.kat >= 1.5 }.sortedByDescending { it.kat }; "populer" -> vids.sortedByDescending { it.izl }; else -> vids }
         Kart { if (liste.isEmpty()) BosDurum(Icons.Rounded.VideoLibrary, stringResource(R.string.buradaVideoYok)) else liste.take(30).forEach { VideoSatir(it, kanal = false) } }
 

@@ -35,6 +35,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.PriorityHigh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -96,11 +100,11 @@ object Rota {
 
 /* ---------- Kartlar ve yazılar ---------- */
 @Composable
-fun Kart(modifier: Modifier = Modifier, dolgu: Dp = 14.dp, tikla: (() -> Unit)? = null, icerik: @Composable ColumnScope.() -> Unit) {
+fun Kart(modifier: Modifier = Modifier, dolgu: Dp = 16.dp, tikla: (() -> Unit)? = null, icerik: @Composable ColumnScope.() -> Unit) {
     val e = LocalEk.current
     Column(
-        modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(18.dp)).background(e.kart)
-            .border(1.dp, e.cizgi, RoundedCornerShape(18.dp)).let { if (tikla != null) it.clickable(onClick = tikla) else it }.padding(dolgu),
+        modifier.fillMaxWidth().padding(vertical = 6.dp).clip(RoundedCornerShape(20.dp)).background(e.kart)
+            .border(1.dp, e.cizgi, RoundedCornerShape(20.dp)).let { if (tikla != null) it.clickable(onClick = tikla) else it }.padding(dolgu),
         content = icerik
     )
 }
@@ -126,11 +130,19 @@ fun Soluk(metin: String, modifier: Modifier = Modifier, maxSatir: Int = Int.MAX_
     Text(metin, modifier, color = LocalEk.current.soluk, style = MaterialTheme.typography.bodySmall, maxLines = maxSatir, overflow = TextOverflow.Ellipsis, textAlign = hiza)
 
 @Composable
-fun Istat(deger: String, etiket: String, modifier: Modifier = Modifier, renk: Color? = null, alt: @Composable (() -> Unit)? = null) {
-    Column(modifier.clip(RoundedCornerShape(14.dp)).background(LocalEk.current.kart2).padding(12.dp)) {
-        Text(deger, style = BuyukSayi, color = renk ?: MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Soluk(etiket, maxSatir = 2)
-        alt?.invoke()
+fun Istat(deger: String, etiket: String, modifier: Modifier = Modifier, renk: Color? = null, simge: ImageVector? = null, simgeRenk: Color = Renk.vurgu, alt: @Composable (() -> Unit)? = null) {
+    Row(modifier.clip(RoundedCornerShape(16.dp)).background(LocalEk.current.kart2).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (simge != null) {
+            Box(Modifier.size(38.dp).clip(RoundedCornerShape(11.dp)).background(simgeRenk.copy(alpha = .18f)), contentAlignment = Alignment.Center) {
+                Icon(simge, null, tint = simgeRenk, modifier = Modifier.size(21.dp))
+            }
+            Spacer(Modifier.width(10.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(deger, style = BuyukSayi, color = renk ?: MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Soluk(etiket, maxSatir = 2)
+            alt?.invoke()
+        }
     }
 }
 
@@ -155,7 +167,7 @@ fun Degisim(oran: Double?, ek: String = "") {
 fun AnaButon(metin: String, modifier: Modifier = Modifier, simge: ImageVector? = null, mesgul: Boolean = false, etkin: Boolean = true, tikla: () -> Unit) {
     val h = LocalHapticFeedback.current
     Box(
-        modifier.height(50.dp).clip(RoundedCornerShape(14.dp)).background(if (etkin) Renk.gradyan else Brush.linearGradient(listOf(Color.Gray, Color.Gray)))
+        modifier.height(52.dp).clip(RoundedCornerShape(16.dp)).background(if (etkin) Renk.gradyan else Brush.linearGradient(listOf(Color.Gray, Color.Gray)))
             .clickable(enabled = etkin && !mesgul) { h.performHapticFeedback(HapticFeedbackType.TextHandleMove); tikla() }.padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -204,9 +216,9 @@ fun rememberIs(): Pair<Boolean, (suspend () -> Unit) -> Unit> {
 fun Cip(metin: String, secili: Boolean = false, modifier: Modifier = Modifier, tikla: () -> Unit) {
     val e = LocalEk.current
     Box(
-        modifier.clip(RoundedCornerShape(50)).background(if (secili) e.yazi else e.kart).border(1.dp, if (secili) e.yazi else e.cizgi, RoundedCornerShape(50))
-            .clickable(onClick = tikla).padding(horizontal = 13.dp, vertical = 7.dp)
-    ) { Text(metin, color = if (secili) e.zemin else e.yazi, fontSize = 13.5.sp, maxLines = 1) }
+        modifier.clip(RoundedCornerShape(50)).background(if (secili) Renk.vurgu else e.kart2).border(1.dp, if (secili) Renk.vurgu else e.cizgi, RoundedCornerShape(50))
+            .clickable(onClick = tikla).padding(horizontal = 14.dp, vertical = 8.dp)
+    ) { Text(metin, color = if (secili) Color.White else e.yazi, fontSize = 13.5.sp, maxLines = 1, fontWeight = if (secili) FontWeight.SemiBold else FontWeight.Normal) }
 }
 
 @Composable
@@ -447,3 +459,128 @@ fun CubukGrafik(degerler: List<Double>, vurgu: Set<Int> = emptySet(), acikVurgu:
 
 
 fun CoroutineScope.yut(is_: suspend () -> Unit) = launch { try { is_() } catch (_: Exception) {} }
+
+/* ---------- Yeni tasarım bileşenleri ---------- */
+
+/** Hap şeklinde sekme seçici */
+@Composable
+fun Sekmeler(liste: List<String>, secili: Int, modifier: Modifier = Modifier, sec: (Int) -> Unit) {
+    val e = LocalEk.current
+    Row(modifier.fillMaxWidth().padding(vertical = 6.dp).clip(RoundedCornerShape(16.dp)).background(e.kart2).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        liste.forEachIndexed { i, ad ->
+            val s = i == secili
+            Box(
+                Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(12.dp)).let { if (s) it.background(Renk.gradyan) else it }.clickable { sec(i) }.padding(horizontal = 6.dp),
+                contentAlignment = Alignment.Center
+            ) { Text(ad, color = if (s) Color.White else e.soluk, fontWeight = if (s) FontWeight.Bold else FontWeight.Medium, fontSize = 13.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
+        }
+    }
+}
+
+/** Numaralı adım göstergesi (yükleme sihirbazı) */
+@Composable
+fun Adimlar(adlar: List<String>, simdiki: Int) {
+    val e = LocalEk.current
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            adlar.forEachIndexed { i, _ ->
+                val tamam = i < simdiki; val aktif = i == simdiki
+                Box(
+                    Modifier.size(30.dp).clip(CircleShape).let { if (tamam || aktif) it.background(Renk.gradyan) else it.background(e.kart2).border(1.dp, e.cizgi, CircleShape) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (tamam) Icon(Icons.Rounded.Check, null, tint = Color.White, modifier = Modifier.size(17.dp))
+                    else Text("${i + 1}", color = if (aktif) Color.White else e.soluk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                }
+                if (i < adlar.lastIndex) Box(Modifier.weight(1f).height(2.dp).padding(horizontal = 4.dp).background(if (i < simdiki) Renk.vurgu else e.cizgi))
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+            adlar.forEachIndexed { i, ad ->
+                Text(ad, Modifier.weight(1f), fontSize = 11.5.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    color = if (i <= simdiki) e.yazi else e.soluk, fontWeight = if (i == simdiki) FontWeight.Bold else FontWeight.Normal,
+                    textAlign = when (i) { 0 -> TextAlign.Start; adlar.lastIndex -> TextAlign.End; else -> TextAlign.Center })
+            }
+        }
+    }
+}
+
+/** Küçük eğilim çizgisi (dolgulu) */
+@Composable
+fun MiniGrafik(degerler: List<Double>, modifier: Modifier = Modifier, renk: Color = Renk.vurgu) {
+    if (degerler.size < 2) return
+    Canvas(modifier) {
+        val mn = degerler.min(); val mx = degerler.max(); val ar = (mx - mn).takeIf { it > 0 } ?: 1.0
+        val n = degerler.size
+        val pt = degerler.mapIndexed { i, v -> Offset(size.width * i / (n - 1), (size.height * (1 - (v - mn) / ar)).toFloat() * .85f + size.height * .08f) }
+        val cizgi = Path().apply { moveTo(pt[0].x, pt[0].y); pt.drop(1).forEach { lineTo(it.x, it.y) } }
+        val dolgu = Path().apply { addPath(cizgi); lineTo(size.width, size.height); lineTo(0f, size.height); close() }
+        drawPath(dolgu, Brush.verticalGradient(listOf(renk.copy(alpha = .35f), Color.Transparent)))
+        drawPath(cizgi, renk, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round))
+    }
+}
+
+/** Platform simgesi (YouTube / Instagram / TikTok) */
+@Composable
+fun PlatformRozeti(platform: String, boyut: Dp = 18.dp) {
+    val m = Modifier.size(boyut).clip(CircleShape)
+    Box(
+        when (platform) { "ig" -> m.background(Renk.instagram); "tt" -> m.background(Renk.tiktok).border(1.dp, Color(0xFF25F4EE), CircleShape); else -> m.background(Renk.youtube) },
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            when (platform) { "ig" -> Icons.Rounded.CameraAlt; "tt" -> Icons.Rounded.MusicNote; else -> Icons.Rounded.PlayArrow },
+            null, tint = Color.White, modifier = Modifier.size(boyut * .64f)
+        )
+    }
+}
+
+fun platformAdi(p: String) = when (p) { "ig" -> "Instagram"; "tt" -> "TikTok"; else -> "YouTube" }
+
+/** Hesap resmi + köşede platform simgesi; resim yoksa baş harf */
+@Composable
+fun HesapAvatar(h: com.benim.kanalkocu.veri.Hesap?, boyut: Dp = 44.dp) {
+    val e = LocalEk.current
+    Box(Modifier.size(boyut + 4.dp)) {
+        Box(Modifier.size(boyut).clip(CircleShape).background(Renk.gradyan), contentAlignment = Alignment.Center) {
+            Text((h?.ad?.firstOrNull() ?: 'K').uppercase(), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = (boyut.value * .42f).sp)
+            if (!h?.resim.isNullOrBlank()) AsyncImage(h!!.resim, null, Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
+        }
+        if (h != null) Box(Modifier.align(Alignment.BottomEnd).clip(CircleShape).background(e.zemin).padding(2.dp)) { PlatformRozeti(h.platform, (boyut.value * .38f).coerceAtLeast(14f).dp) }
+    }
+}
+
+/** Uygulama logosu (kod ile çizilir) */
+@Composable
+fun Logo(boyut: Dp = 34.dp) {
+    Box(Modifier.size(boyut).clip(RoundedCornerShape(boyut * .3f)).background(Brush.linearGradient(listOf(Color(0xFF7C4DFF), Color(0xFFE546C8)))), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(boyut * .5f)) {
+            val p = Path().apply { moveTo(size.width * .18f, size.height * .08f); lineTo(size.width * .95f, size.height * .5f); lineTo(size.width * .18f, size.height * .92f); close() }
+            drawPath(p, Color.White)
+        }
+    }
+}
+
+/** Araç listesi satırı: renkli simge karesi, ad, açıklama, ok */
+@Composable
+fun AracSatiri(simge: ImageVector, renk: Color, ad: String, alt: String, modifier: Modifier = Modifier, yeni: Boolean = false, tikla: () -> Unit) {
+    val e = LocalEk.current
+    Row(
+        modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(18.dp)).background(e.kart).border(1.dp, e.cizgi, RoundedCornerShape(18.dp))
+            .clickable(onClick = tikla).padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(renk, renk.copy(alpha = .7f)))), contentAlignment = Alignment.Center) {
+            Icon(simge, null, tint = Color.White, modifier = Modifier.size(25.dp))
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(ad, fontWeight = FontWeight.Bold, fontSize = 15.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, false))
+                if (yeni) { Spacer(Modifier.width(6.dp)); Rozet(stringResource(R.string.yeniRozet), RozetTur.ATES) }
+            }
+            Soluk(alt, maxSatir = 2)
+        }
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = e.soluk)
+    }
+}

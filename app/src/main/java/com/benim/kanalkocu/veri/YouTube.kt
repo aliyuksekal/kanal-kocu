@@ -134,16 +134,17 @@ object YT {
     }
 
     /** YouTube Data API: anahtar varsa anahtarla, yoksa Google izniyle. */
-    suspend fun al(yol: String, p: Map<String, Any?>, ttl: Int = 60, jetonla: Boolean = false): JSONObject {
+    suspend fun al(yol: String, p: Map<String, Any?>, ttl: Int = 60, jetonla: Boolean = false, hesap: String? = null): JSONObject {
         val anahtar = Ayar.anahtar
-        val izin = jetonla || (anahtar.isBlank() && Ayar.googleBagli)
+        val izin = jetonla || hesap != null || (anahtar.isBlank() && Yetki.varMi())
         if (anahtar.isBlank() && !izin) throw ApiHata("anahtarYok")
-        val ok = yol + "?" + Ag.sorgu(p) + if (izin) "#j" else ""
+        val e = hesap ?: Yetki.eposta()
+        val ok = yol + "?" + Ag.sorgu(p) + if (izin) "#j" + (if (jetonla) e + Ayar.hesapId else "") else ""
         if (ttl > 0) Onbellek.al(ok, ttl)?.let { return JSONObject(it) }
         repeat(2) { deneme ->
             var adres = TABAN + yol + "?" + Ag.sorgu(p)
             val bas = HashMap<String, String>()
-            if (izin) bas["Authorization"] = "Bearer " + Yetki.al(bag) else adres += "&key=" + Ag.k(anahtar)
+            if (izin) bas["Authorization"] = "Bearer " + Yetki.al(bag, hesap = e) else adres += "&key=" + Ag.k(anahtar)
             val r = Ag.istek("GET", adres, bas)
             if (r.durum == 200) {
                 Kota.ekle(BIRIM[yol] ?: 1)
@@ -157,7 +158,7 @@ object YT {
     }
 
     suspend fun analitik(p: Map<String, Any?>, ttl: Int = 120): List<Map<String, Any?>> {
-        val ok = "an:" + Ag.sorgu(p)
+        val ok = "an:" + Ayar.hesapId + Yetki.eposta() + ":" + Ag.sorgu(p)
         val metin = Onbellek.al(ok, ttl) ?: run {
             var m: String? = null
             for (deneme in 0..1) {
@@ -340,11 +341,12 @@ object YT {
     /* ---------- Günlük anlık görüntü (büyüme grafiği) ---------- */
     data class Anlik(val g: String, val a: Long, val i: Long, val v: Long)
     fun anliklar(): List<Anlik> = Ayar.nesneListesi("anlik").map { Anlik(it.optString("g"), it.optLong("a"), it.optLong("i"), it.optLong("v")) }
-    fun anlikEkle(k: Kanal) {
+    fun anlikEkle(k: Kanal) = anlikEkle(k.abone, k.izl, k.video)
+    fun anlikEkle(abone: Long, izl: Long, video: Long) {
         val l = Ayar.nesneListesi("anlik").toMutableList()
         val g = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(System.currentTimeMillis())
         if (l.isNotEmpty() && l.last().optString("g") == g) l.removeAt(l.size - 1)
-        l.add(JSONObject().put("g", g).put("a", k.abone).put("i", k.izl).put("v", k.video))
+        l.add(JSONObject().put("g", g).put("a", abone).put("i", izl).put("v", video))
         Ayar.nesneListesiKoy("anlik", l.takeLast(730))
     }
 }

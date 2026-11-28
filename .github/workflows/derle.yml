@@ -3,7 +3,7 @@ name: APK derle
 on:
   push:
     branches: [main]
-    paths-ignore: ['README.md', 'magaza/**']
+    paths-ignore: ['README.md', 'magaza/**', 'docs/**']
   workflow_dispatch:
 
 permissions:

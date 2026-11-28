@@ -61,10 +61,10 @@ fun FikirlerEkrani() {
     Ayar.surum
     if (!Ayar.hazir()) { KurulumCagrisi(); return }
     var sekme by remember { mutableStateOf(Ayar.s("fikirSekme", "ai")) }
-    val sk = listOf("ai" to "✨ " + stringResource(R.string.gununFikirleri), "trend" to "📈 " + stringResource(R.string.trendler), "aranan" to "🔎 " + stringResource(R.string.arananlar),
+    val sk = listOf("ai" to "✨ " + stringResource(R.string.gununFikirleri), "viral" to "🔥 " + stringResource(R.string.viralTrend), "trend" to "📈 " + stringResource(R.string.trendler), "aranan" to "🔎 " + stringResource(R.string.arananlar),
         "defter" to "📒 " + stringResource(R.string.fikirDefteri) + " (${Ayar.nesneListesi("fikirler").size})")
     CipSatiri(sk, sk.firstOrNull { it.first == sekme }, { it.second }) { if (it.first == "defter") g.git("defter") else { sekme = it.first; Ayar.koy("fikirSekme", it.first) } }
-    when (sekme) { "trend" -> Trendler(); "aranan" -> Arananlar(); else -> GununFikirleri() }
+    when (sekme) { "trend" -> Trendler(); "aranan" -> Arananlar(); "viral" -> { if (aiVarMi()) TrendIcerik("yt") }; else -> GununFikirleri() }
 }
 
 private data class Fikir(val baslik: String, val neden: String, val kelime: String)

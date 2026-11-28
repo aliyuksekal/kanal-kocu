@@ -1,5 +1,11 @@
 package com.benim.kanalkocu.ui.ekran
 
+import com.benim.kanalkocu.ui.AracSatiri
+import com.benim.kanalkocu.veri.Hesaplar
+import androidx.compose.material.icons.rounded.Tag
+import androidx.compose.material.icons.rounded.Whatshot
+import androidx.compose.material.icons.rounded.Brush
+import androidx.compose.foundation.layout.BoxWithConstraints
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -67,33 +73,47 @@ import kotlin.math.sqrt
 @Composable
 fun AraclarEkrani() {
     val g = LocalGezgin.current
-    data class Arac(val rota: String, val simge: ImageVector, val renk: Color, val ad: Int, val alt: Int)
-    val l = listOf(
+    Ayar.surum
+    data class Arac(val rota: String, val simge: ImageVector, val renk: Color, val ad: Int, val alt: Int, val yeni: Boolean = false)
+    val yt = Hesaplar.platform == "yt"
+    val l = if (yt) listOf(
         Arac("yukle", Icons.Rounded.Upload, Color(0xFFFF4F7B), R.string.yukle, R.string.yukleK),
-        Arac("videoAnaliz", Icons.Rounded.OndemandVideo, Color(0xFFEF4444), R.string.videoAnaliz, R.string.videoAnalizK),
         Arac(Rota.seo(), Icons.Rounded.Edit, Color(0xFF8B5CF6), R.string.seoStudyo, R.string.seoStudyoK),
+        Arac("kapakUret", Icons.Rounded.Brush, Color(0xFFE546C8), R.string.kapakUretici, R.string.kapakUreticiK, true),
+        Arac("trend", Icons.Rounded.Whatshot, Color(0xFFFF5A1F), R.string.viralTrend, R.string.viralTrendK, true),
+        Arac("videoAnaliz", Icons.Rounded.OndemandVideo, Color(0xFFEF4444), R.string.videoAnaliz, R.string.videoAnalizK),
         Arac("kapak", Icons.Rounded.Image, Color(0xFFF97316), R.string.kapakTesti, R.string.kapakTestiK),
         Arac(Rota.senaryo(), Icons.Rounded.Description, Color(0xFF06B6D4), R.string.senaryo, R.string.senaryoK),
         Arac(Rota.yorumlar(), Icons.Rounded.ChatBubble, Color(0xFF22C55E), R.string.yorumlar, R.string.yorumlarK),
         Arac("saat", Icons.Rounded.Schedule, Color(0xFF3B82F6), R.string.enIyiSaat, R.string.enIyiSaatK),
         Arac("denetim", Icons.Rounded.FactCheck, Color(0xFFEAB308), R.string.kanalDenetimi, R.string.kanalDenetimiK),
-        Arac("koc", Icons.Rounded.AutoAwesome, Color(0xFFEC4899), R.string.aiKoc, R.string.aiKocK),
+        Arac("koc", Icons.Rounded.AutoAwesome, Color(0xFFEC4899), R.string.aiKoc, R.string.aiKocK2),
+        Arac("defter", Icons.Rounded.Book, Color(0xFF14B8A6), R.string.fikirDefteri, R.string.fikirDefteriK),
+        Arac("ayarlar", Icons.Rounded.Settings, Color(0xFF64748B), R.string.ayarlar, R.string.ayarlarK)
+    ) else listOf(
+        Arac("paylas", Icons.Rounded.Upload, Color(0xFFFF4F7B), R.string.videoPaylasHazirla, R.string.paylasK, true),
+        Arac("kelime", Icons.Rounded.Tag, Color(0xFF8B5CF6), R.string.hashtagArastirma, R.string.hashtagK, true),
+        Arac("kapakUret", Icons.Rounded.Brush, Color(0xFFE546C8), R.string.kapakUretici, R.string.kapakUreticiK, true),
+        Arac("trend", Icons.Rounded.Whatshot, Color(0xFFFF5A1F), R.string.viralTrend, R.string.viralTrendK, true),
+        Arac(Rota.senaryo(), Icons.Rounded.Description, Color(0xFF06B6D4), R.string.senaryo, R.string.senaryoK),
+        Arac("saat", Icons.Rounded.Schedule, Color(0xFF3B82F6), R.string.enIyiSaat, R.string.enIyiSaatK),
+        Arac("koc", Icons.Rounded.AutoAwesome, Color(0xFFEC4899), R.string.aiKoc, R.string.aiKocK2),
         Arac("defter", Icons.Rounded.Book, Color(0xFF14B8A6), R.string.fikirDefteri, R.string.fikirDefteriK),
         Arac("ayarlar", Icons.Rounded.Settings, Color(0xFF64748B), R.string.ayarlar, R.string.ayarlarK)
     )
-    Spacer(Modifier.size(6.dp))
-    l.chunked(2).forEach { s ->
-        Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            s.forEach { a ->
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(LocalEk.current.kart).border(1.dp, LocalEk.current.cizgi, RoundedCornerShape(18.dp)).clickable { g.git(a.rota) }.padding(14.dp)) {
-                    Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(a.renk), contentAlignment = Alignment.Center) { Icon(a.simge, null, tint = Color.White, modifier = Modifier.size(22.dp)) }
-                    Spacer(Modifier.size(10.dp)); Text(stringResource(a.ad), fontWeight = FontWeight.Bold); Soluk(stringResource(a.alt), maxSatir = 2)
+    Spacer(Modifier.size(4.dp))
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val sutun = if (maxWidth > 600.dp) 2 else 1
+        Column {
+            l.chunked(sutun).forEach { s ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    s.forEach { a -> AracSatiri(a.simge, a.renk, stringResource(a.ad), stringResource(a.alt), Modifier.weight(1f), a.yeni) { if (a.rota == "kelime") g.sekme("kelime") else g.git(a.rota) } }
+                    if (s.size < sutun) Spacer(Modifier.weight(1f))
                 }
             }
-            if (s.size == 1) Spacer(Modifier.weight(1f))
         }
     }
-    Kart {
+    if (yt) Kart {
         Row { Soluk(stringResource(R.string.kotaBugun), Modifier.weight(1f)); Text(Bicim.tam(Kota.kullanilan()) + " / 10.000", fontWeight = FontWeight.Bold, fontSize = 13.sp) }
         Spacer(Modifier.size(6.dp)); Cubuk(Kota.kullanilan() / 10000.0)
     }

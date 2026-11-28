@@ -1,5 +1,10 @@
 package com.benim.kanalkocu.ui.ekran
 
+import com.benim.kanalkocu.ui.Renk
+import androidx.compose.material.icons.rounded.ShowChart
+import androidx.compose.material.icons.rounded.TrendingUp
+import androidx.compose.material.icons.rounded.FormatListBulleted
+import com.benim.kanalkocu.ui.Sekmeler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -117,7 +122,7 @@ fun KelimeAnalizEkrani(kw: String) {
         val sorular = ilgili.filter { Regex("^(how|what|why|when|where|which|who|can|is|are|does|do|will|ne |nasıl|neden|niçin|kim|hangi)", RegexOption.IGNORE_CASE).containsMatchIn(it.first) }
         Kart {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                PuanHalkasi(kp.genel, stringResource(R.string.genel)); Spacer(Modifier.width(14.dp))
+                PuanHalkasi(kp.genel, "/100", 110.dp); Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) { Text(kw, fontWeight = FontWeight.Bold, fontSize = 17.sp); Soluk(bolgeAdi(bolge)); Spacer(Modifier.size(6.dp)); Rozet(puanEtiketi(kp.genel)) }
                 SimgeButon(if (kayitli) Icons.Rounded.Star else Icons.Rounded.StarBorder, renk = if (kayitli) Renk.sari else null) {
                     var l = Ayar.nesneListesi("kayitliKelimeler")
@@ -132,10 +137,10 @@ fun KelimeAnalizEkrani(kw: String) {
             Cubuk(kp.rekabet / 100.0, Modifier.padding(vertical = 5.dp), androidx.compose.ui.graphics.SolidColor(Renk.kirmizi))
             Spacer(Modifier.size(6.dp))
             IstatIzgara(
-                { m -> Istat("~" + Bicim.kisa(kp.tahmin), stringResource(R.string.tahminiArama), m) },
-                { m -> Istat(Bicim.kisa(v.arama.toplam), stringResource(R.string.toplamSonuc), m) },
-                { m -> if (v.sans != null) Istat("${v.sans}", stringResource(R.string.sansin), m, puanRengi(v.sans)) else Istat("—", stringResource(R.string.sansin), m) },
-                { m -> Istat(Bicim.kisa(kp.vpdMed), stringResource(R.string.gunlukIzlenmeMed), m) }
+                { m -> Istat("~" + Bicim.kisa(kp.tahmin), stringResource(R.string.tahminiArama), m, simge = Icons.Rounded.Search, simgeRenk = Renk.vurgu) },
+                { m -> Istat(Bicim.kisa(v.arama.toplam), stringResource(R.string.toplamSonuc), m, simge = Icons.Rounded.FormatListBulleted, simgeRenk = Renk.mavi) },
+                { m -> if (v.sans != null) Istat("${v.sans}", stringResource(R.string.sansin), m, puanRengi(v.sans), simge = Icons.Rounded.TrendingUp, simgeRenk = Renk.yesil) else Istat("—", stringResource(R.string.sansin), m, simge = Icons.Rounded.TrendingUp, simgeRenk = Renk.yesil) },
+                { m -> Istat(Bicim.kisa(kp.vpdMed), stringResource(R.string.gunlukIzlenmeMed), m, simge = Icons.Rounded.ShowChart, simgeRenk = Renk.pembe) }
             )
         }
         Kart {
@@ -161,7 +166,7 @@ fun KelimeAnalizEkrani(kw: String) {
             SimgeButon(Icons.Rounded.Book) { bildir(c.getString(if (Ayar.fikirEkle(kw, c.getString(R.string.kelimePuaniNot, kp.genel.toString()))) R.string.deftereEklendi else R.string.zatenDefterde)) }
         }
         val sekmeler = listOf("ilgili" to stringResource(R.string.ilgiliKelimeler) + " (${ilgili.size})", "videolar" to stringResource(R.string.enIyiVideolar), "etiket" to stringResource(R.string.etiketler), "soru" to stringResource(R.string.sorular) + " (${sorular.size})")
-        CipSatiri(sekmeler, sekmeler.first { it.first == sekme }, { it.second }) { sekme = it.first }
+        Sekmeler(sekmeler.map { it.second }, sekmeler.indexOfFirst { it.first == sekme }.coerceAtLeast(0)) { sekme = sekmeler[it].first }
         Kart {
             when (sekme) {
                 "ilgili", "soru" -> {

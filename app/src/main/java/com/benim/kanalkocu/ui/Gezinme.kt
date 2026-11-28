@@ -27,6 +27,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Upload
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.Groups
@@ -71,14 +75,15 @@ import com.benim.kanalkocu.R
 import com.benim.kanalkocu.Telefon
 import com.benim.kanalkocu.ui.ekran.*
 import com.benim.kanalkocu.veri.Ayar
+import com.benim.kanalkocu.veri.Hesaplar
 import com.benim.kanalkocu.veri.YT
 import kotlinx.coroutines.launch
 
-private data class Sekme(val rota: String, val ad: Int, val simge: androidx.compose.ui.graphics.vector.ImageVector)
+private data class Sekme(val rota: String, val ad: Int, val simge: androidx.compose.ui.graphics.vector.ImageVector, val sosyalAd: Int = ad)
 
 private val SEKMELER = listOf(
     Sekme("panel", R.string.panelKisa, Icons.Rounded.Dashboard),
-    Sekme("kelime", R.string.kelimeKisa, Icons.Rounded.Search),
+    Sekme("kelime", R.string.kelimeKisa, Icons.Rounded.Search, R.string.hashtagKisa),
     Sekme("rakipler", R.string.rakipler, Icons.Rounded.Groups),
     Sekme("fikirler", R.string.fikirler, Icons.Rounded.Lightbulb),
     Sekme("araclar", R.string.araclar, Icons.Rounded.Build)
@@ -88,7 +93,7 @@ private val SEKMELER = listOf(
 @Composable
 private fun baslik(rota: String?, girdi: NavBackStackEntry?): String = when (rota?.substringBefore("/")?.substringBefore("?")) {
     "panel", null -> stringResource(R.string.uyg_ad)
-    "kelime" -> stringResource(R.string.kelimeArastirma)
+    "kelime" -> stringResource(if (Hesaplar.platform == "yt") R.string.kelimeArastirma else R.string.hashtagArastirma)
     "kelimeAnaliz" -> girdi?.arguments?.getString("k") ?: ""
     "rakipler" -> stringResource(R.string.rakipler)
     "fikirler" -> stringResource(R.string.fikirler)
@@ -107,6 +112,11 @@ private fun baslik(rota: String?, girdi: NavBackStackEntry?): String = when (rot
     "kurulum" -> stringResource(R.string.kurulum)
     "googleBagla" -> stringResource(R.string.googleBagla)
     "yukle" -> stringResource(R.string.yukle)
+    "hesapEkle" -> stringResource(R.string.hesapEkle)
+    "sosyalBagla" -> stringResource(R.string.verileriBagla)
+    "paylas" -> stringResource(R.string.videoPaylasHazirla)
+    "trend" -> stringResource(R.string.viralTrend)
+    "kapakUret" -> stringResource(R.string.kapakUretici)
     else -> ""
 }
 
@@ -129,6 +139,9 @@ fun UygulamaKoku() {
         )
     }
     val bildir: (String) -> Unit = { m -> kapsam.launch { snack.currentSnackbarData?.dismiss(); snack.showSnackbar(m) } }
+    var hesapSayfasi by remember { mutableStateOf(false) }
+    var paylasilanDosya by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) { Hesaplar.esitle() }
 
     // Bildirim / paylaşım ile gelen hedef ekran
     val hedef by Telefon.hedef
@@ -143,6 +156,14 @@ fun UygulamaKoku() {
                 val id = YT.videoIdBul(m)
                 if (id != null) gezgin.git(Rota.video(id))
                 else if (Regex("youtube\\.com/(@|channel/)").containsMatchIn(m)) try { gezgin.git(Rota.kanal(YT.kanalBul(m).id)) } catch (_: Exception) {}
+                else gezgin.git("koc?m=" + Rota.k(m))
+            }
+            h.startsWith("dosya:") -> paylasilanDosya = h.removePrefix("dosya:")
+            h.startsWith("tiktok:") -> {
+                val p = h.removePrefix("tiktok:").split("|")
+                bildir(c.getString(R.string.baglaniyor))
+                bildir(tiktokDonusu(c, p.getOrElse(0) { "" }, p.getOrElse(1) { "" }, p.getOrElse(2) { "" }))
+                gezgin.sekme("panel")
             }
             h == "panel" -> gezgin.sekme("panel")
         }
@@ -158,7 +179,11 @@ fun UygulamaKoku() {
             topBar = {
                 Row(Modifier.fillMaxWidth().background(e.zemin).statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (!ustSekme) { SimgeButon(Icons.AutoMirrored.Rounded.ArrowBack) { nav.popBackStack() }; Spacer(Modifier.width(10.dp)) }
-                    Text(baslik(rota, girdi), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (rota == "panel" || rota == null) Box(Modifier.weight(1f)) { HesapDugmesi { hesapSayfasi = true } }
+                    else {
+                        if (ustSekme) { Box(Modifier.clip(androidx.compose.foundation.shape.CircleShape).clickable { hesapSayfasi = true }) { HesapAvatar(Hesaplar.aktif(), 32.dp) }; Spacer(Modifier.width(10.dp)) }
+                        Text(baslik(rota, girdi), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                     SimgeButon(if (e.koyu) Icons.Rounded.LightMode else Icons.Rounded.DarkMode) { Ayar.tema = if (e.koyu) "acik" else "koyu" }
                     Spacer(Modifier.width(8.dp))
                     SimgeButon(Icons.Rounded.Settings) { gezgin.git("ayarlar") }
@@ -171,7 +196,7 @@ fun UygulamaKoku() {
                             selected = rota == s.rota || (rota == null && s.rota == "panel"),
                             onClick = { gezgin.sekme(s.rota) },
                             icon = { Icon(s.simge, null) },
-                            label = { Text(stringResource(s.ad), fontSize = 11.sp, maxLines = 1, fontWeight = FontWeight.Medium) },
+                            label = { Text(stringResource(if (Hesaplar.platform == "yt") s.ad else s.sosyalAd), fontSize = 11.sp, maxLines = 1, fontWeight = FontWeight.Medium) },
                             colors = NavigationBarItemDefaults.colors(selectedIconColor = Renk.vurgu, selectedTextColor = e.yazi, indicatorColor = Renk.vurgu.copy(alpha = .14f), unselectedIconColor = e.soluk, unselectedTextColor = e.soluk)
                         )
                     }
@@ -185,11 +210,11 @@ fun UygulamaKoku() {
             ) {
                 composable("panel") {
                     LaunchedEffect(Unit) { if (!Ayar.hazir() && !Ayar.b("kurulumAcildi")) { Ayar.bKoy("kurulumAcildi", true); gezgin.git("kurulum") } }
-                    Sayfa { PanelEkrani() }
+                    Sayfa { if (Hesaplar.platform == "yt") PanelEkrani() else SosyalPanel() }
                 }
-                composable("kelime") { Sayfa { KelimeEkrani() } }
-                composable("rakipler") { Sayfa { RakiplerEkrani() } }
-                composable("fikirler") { Sayfa { FikirlerEkrani() } }
+                composable("kelime") { Sayfa { if (Hesaplar.platform == "yt") KelimeEkrani() else HashtagEkrani() } }
+                composable("rakipler") { Sayfa { if (Hesaplar.platform == "yt") RakiplerEkrani() else SosyalRakipler() } }
+                composable("fikirler") { Sayfa { if (Hesaplar.platform == "yt") FikirlerEkrani() else SosyalFikirler() } }
                 composable("araclar") { Sayfa { AraclarEkrani() } }
                 composable("kelimeAnaliz/{k}", listOf(navArgument("k") { type = NavType.StringType })) { Sayfa { KelimeAnalizEkrani(it.arguments?.getString("k") ?: "") } }
                 composable("video/{id}") { Sayfa { VideoEkrani(it.arguments?.getString("id") ?: "") } }
@@ -201,12 +226,32 @@ fun UygulamaKoku() {
                 composable("yorumlar?v={v}", listOf(navArgument("v") { defaultValue = "" })) { Sayfa { YorumlarEkrani(it.arguments?.getString("v") ?: "") } }
                 composable("saat") { Sayfa { SaatEkrani() } }
                 composable("denetim") { Sayfa { DenetimEkrani() } }
-                composable("koc") { KocEkrani() }
+                composable("koc?ek={ek}&m={m}", listOf(navArgument("ek") { defaultValue = "" }, navArgument("m") { defaultValue = "" })) { KocEkrani(it.arguments?.getString("ek") ?: "", it.arguments?.getString("m") ?: "") }
+                composable("hesapEkle") { Sayfa { HesapEkleEkrani() } }
+                composable("sosyalBagla/{p}?g={g}&m={m}", listOf(navArgument("g") { defaultValue = "" }, navArgument("m") { defaultValue = "" })) {
+                    Sayfa { SosyalBaglaEkrani(it.arguments?.getString("p") ?: "ig", it.arguments?.getString("g") ?: "", it.arguments?.getString("m") == "1") }
+                }
+                composable("paylas?u={u}&p={p}", listOf(navArgument("u") { defaultValue = "" }, navArgument("p") { defaultValue = "" })) { Sayfa { PaylasEkrani(it.arguments?.getString("u") ?: "", it.arguments?.getString("p") ?: "") } }
+                composable("trend") { Sayfa { TrendEkrani() } }
+                composable("kapakUret") { Sayfa { KapakUretEkrani() } }
                 composable("defter") { Sayfa { DefterEkrani() } }
                 composable("ayarlar") { Sayfa { AyarlarEkrani() } }
                 composable("kurulum") { Sayfa { KurulumEkrani() } }
                 composable("googleBagla") { Sayfa { GoogleBaglaEkrani() } }
                 composable("yukle") { Sayfa { YukleEkrani() } }
+            }
+        }
+        if (hesapSayfasi) HesapSayfasi { hesapSayfasi = false }
+        paylasilanDosya?.let { d ->
+            val video = d.startsWith("video")
+            AltSayfa({ paylasilanDosya = null }) {
+                Text(stringResource(R.string.paylasilanNeYapilsin), fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Spacer(Modifier.height(10.dp))
+                AnaButon(stringResource(R.string.aiKocaSor), Modifier.fillMaxWidth(), Icons.Rounded.AutoAwesome) { paylasilanDosya = null; gezgin.git("koc?ek=" + Rota.k(d)) }
+                if (video) {
+                    Spacer(Modifier.height(8.dp))
+                    IkinciButon(stringResource(R.string.reelsTiktokHazirla), Modifier.fillMaxWidth(), Icons.Rounded.Upload) { paylasilanDosya = null; gezgin.git("paylas?u=" + Rota.k(d.substringAfter("|"))) }
+                }
             }
         }
     }

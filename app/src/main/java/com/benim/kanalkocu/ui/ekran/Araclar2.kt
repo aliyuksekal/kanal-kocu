@@ -1,5 +1,17 @@
 package com.benim.kanalkocu.ui.ekran
 
+import androidx.compose.material3.Icon
+import com.benim.kanalkocu.ui.Bicim
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.AttachFile
+import com.benim.kanalkocu.veri.Istem2
+import com.benim.kanalkocu.veri.Hesaplar
+import com.benim.kanalkocu.Telefon
+import androidx.compose.foundation.clickable
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -209,45 +221,124 @@ private suspend fun kocBaglami(): String {
 }
 
 @Composable
-fun KocEkrani() {
+fun KocEkrani(ek0: String = "", metin0: String = "") {
     val c = LocalContext.current; val g = LocalGezgin.current
     Ayar.surum
     if (Ayar.aiAnahtar.isBlank()) { Sayfa { Kart { BosDurum(Icons.Rounded.AutoAwesome, stringResource(R.string.aiGerekli), stringResource(R.string.aiGerekliA)) { AnaButon(stringResource(R.string.aiAnahtarEkle)) { g.git("ayarlar") } } } }; return }
     val mesajlar = remember { mutableStateListOf<Pair<Boolean, String>>().apply { addAll(Ayar.nesneListesi("sohbet").map { (it.optString("r") == "k") to it.optString("m") }) } }
-    var girdi by remember { mutableStateOf("") }
+    var girdi by remember { mutableStateOf(metin0) }
     var bekliyor by remember { mutableStateOf(false) }
+    var durum by remember { mutableStateOf("") }
+    // Ek: "mime|uri"
+    var ek by remember { mutableStateOf(ek0.takeIf { it.contains("|") }) }
+    var ekSayfa by remember { mutableStateOf(false) }
     val kapsam = rememberCoroutineScope(); val liste = rememberLazyListState(); val e = LocalEk.current
     LaunchedEffect(mesajlar.size, bekliyor) { if (mesajlar.isNotEmpty()) liste.animateScrollToItem(mesajlar.size + 1) }
+    LaunchedEffect(ek0) { ek0.takeIf { it.contains("|") }?.let { ekKaydet(c, it) } }
+    val ekAdi = { x: String -> val u = Uri.parse(x.substringAfter("|")); (if (x.startsWith("video")) "🎬 " else "🖼 ") + (dosyaAdi(c, u) ?: u.lastPathSegment ?: "dosya") }
     val gonder = { m: String ->
         val metin = m.trim()
-        if (metin.isNotEmpty() && !bekliyor) {
+        val ekx = ek
+        if ((metin.isNotEmpty() || ekx != null) && !bekliyor) {
             val gecmis = mesajlar.takeLast(16).map { Gemini.Mesaj(it.first, it.second) }
-            mesajlar.add(true to metin); girdi = ""; bekliyor = true
+            val soru = metin.ifBlank { c.getString(R.string.kocEkVarsayilan) }
+            mesajlar.add(true to ((if (ekx != null) "📎 " + ekAdi(ekx) + "\n" else "") + soru)); girdi = ""; ek = null; bekliyor = true
             kapsam.launch {
                 try {
-                    val y = Gemini.sor(metin, sistem = Gemini.istem(Istem.kocSistem) + "\n\n" + kocBaglami(), gecmis = gecmis, sicaklik = .7).trim()
+                    var dosya: Gemini.Dosya? = null
+                    var resimler = emptyList<Pair<String, String>>()
+                    if (ekx != null) {
+                        val mime = ekx.substringBefore("|"); val u = Uri.parse(ekx.substringAfter("|"))
+                        if (mime.startsWith("image")) resimler = listOfNotNull(resimKucult(c, u))
+                        else {
+                            val k = Ayar.nesneListesi("aiEkler").firstOrNull { it.optString("u") == u.toString() }
+                            val onb = k?.optString("d")?.takeIf { it.isNotBlank() && System.currentTimeMillis() - k.optLong("dz") < 40 * 3_600_000L }
+                            dosya = if (onb != null) Gemini.Dosya(onb, k.optString("dm", "video/mp4")) else Gemini.videoYukle(c, u, mime.replace("video/*", "video/mp4"),
+                                { durum = c.getString(R.string.y_yukleniyor, it.toString()) }, { durum = c.getString(R.string.y_izliyor) })
+                            durum = ""
+                            ekKaydet(c, ekx, dosya)
+                        }
+                    }
+                    val h = Hesaplar.aktif()
+                    val sistem = Gemini.istem(Istem.kocSistem) + Istem2.kocEk(Hesaplar.platform, h?.ad ?: "") + "\n\n" + kocBaglami()
+                    val link = Regex("https?://").containsMatchIn(soru)
+                    val y = try { Gemini.sor(soru, sistem = sistem, gecmis = gecmis, sicaklik = .7, dosya = dosya, ara = link, resimler = resimler).trim() }
+                        catch (x: ApiHata) { if (link && x.durum == 400) Gemini.sor(soru, sistem = sistem, gecmis = gecmis, sicaklik = .7, dosya = dosya, resimler = resimler).trim() else throw x }
                     mesajlar.add(false to y)
                     Ayar.nesneListesiKoy("sohbet", mesajlar.takeLast(40).map { JSONObject().put("r", if (it.first) "k" else "a").put("m", it.second) })
-                } catch (ex: Exception) { mesajlar.add(false to "⚠ " + hataMetni(c, ex)) } finally { bekliyor = false }
+                } catch (ex: Exception) { mesajlar.add(false to "⚠ " + hataMetni(c, ex)) } finally { bekliyor = false; durum = "" }
             }
         }
     }
     Column(Modifier.fillMaxSize().imePadding()) {
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = liste, contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (mesajlar.isEmpty()) item { Balon(false, stringResource(R.string.kocMerhaba)) }
+            if (mesajlar.isEmpty()) item { Balon(false, stringResource(R.string.kocMerhaba) + "\n\n" + stringResource(R.string.kocEkIpucu)) }
             items(mesajlar) { Balon(it.first, it.second) }
-            if (bekliyor) item { Box(Modifier.clip(RoundedCornerShape(16.dp)).background(e.kart).padding(14.dp)) { CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) } }
+            if (bekliyor) item {
+                Row(Modifier.clip(RoundedCornerShape(16.dp)).background(e.kart).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                    if (durum.isNotBlank()) { Spacer(Modifier.width(10.dp)); Text(durum, fontSize = 13.sp, color = e.soluk) }
+                }
+            }
             item {
                 val oneri = listOf("koc_s1", "koc_s2", "koc_s3", "koc_s4", "koc_s5").map { metin(c, it) }
                 CipSatiri(oneri, null, { it }) { gonder(it) }
                 if (mesajlar.isNotEmpty()) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) { IkinciButon(stringResource(R.string.sohbetTemizle), kucuk = true, cizgili = true) { mesajlar.clear(); Ayar.nesneListesiKoy("sohbet", emptyList()) } }
             }
         }
+        ek?.let { x ->
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(12.dp)).background(e.kart2).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("📎 " + ekAdi(x), Modifier.weight(1f), fontSize = 13.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Icon(Icons.Rounded.Close, null, Modifier.size(18.dp).clickable { ek = null })
+            }
+        }
         Row(Modifier.fillMaxWidth().background(e.zemin).padding(horizontal = 12.dp, vertical = 8.dp).navigationBarsPadding(), verticalAlignment = Alignment.CenterVertically) {
+            SimgeButon(Icons.Rounded.AttachFile) { ekSayfa = true }; Spacer(Modifier.width(8.dp))
             Girdi(girdi, { girdi = it }, Modifier.weight(1f), stringResource(R.string.kocSor), satir = 1); Spacer(Modifier.width(8.dp))
             AnaButon("", simge = Icons.AutoMirrored.Rounded.Send, mesgul = bekliyor) { gonder(girdi) }
         }
     }
+    if (ekSayfa) AltSayfa({ ekSayfa = false }) {
+        Text(stringResource(R.string.ekle), fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            IkinciButon(stringResource(R.string.video), Modifier.weight(1f), Icons.Rounded.Movie) {
+                ekSayfa = false; kapsam.launch { Telefon.dosyaSec(arrayOf("video/*"))?.let { u -> ek = (c.contentResolver.getType(u) ?: "video/mp4") + "|" + u; ekKaydet(c, ek!!) } }
+            }
+            IkinciButon(stringResource(R.string.resim), Modifier.weight(1f), Icons.Rounded.Image) {
+                ekSayfa = false; kapsam.launch { Telefon.dosyaSec(arrayOf("image/*"))?.let { u -> ek = (c.contentResolver.getType(u) ?: "image/jpeg") + "|" + u; ekKaydet(c, ek!!) } }
+            }
+        }
+        val son = Ayar.nesneListesi("aiEkler")
+        if (son.isNotEmpty()) {
+            Etiket(stringResource(R.string.sonEkler))
+            son.forEach { o ->
+                val x = o.optString("m") + "|" + o.optString("u")
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { ek = x; ekSayfa = false }.padding(vertical = 10.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(ekAdi(x), Modifier.weight(1f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    Soluk(Bicim.goreli(o.optLong("z")))
+                }
+            }
+        }
+        Soluk(stringResource(R.string.kocPaylasIpucu), Modifier.padding(top = 8.dp))
+    }
+}
+
+private fun dosyaAdi(c: android.content.Context, u: Uri): String? = try {
+    c.contentResolver.query(u, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
+} catch (_: Exception) { null }
+
+/** Son ekler listesine yazar (en fazla 8); video Gemini'ye yüklendiyse dosya adresini de saklar */
+private fun ekKaydet(c: android.content.Context, x: String, d: Gemini.Dosya? = null) {
+    val u = x.substringAfter("|"); val m = x.substringBefore("|")
+    val l = Ayar.nesneListesi("aiEkler").toMutableList()
+    val eski = l.firstOrNull { it.optString("u") == u }
+    l.removeAll { it.optString("u") == u }
+    val o = JSONObject().put("u", u).put("m", m).put("z", System.currentTimeMillis())
+    if (d != null) o.put("d", d.uri).put("dm", d.mime).put("dz", System.currentTimeMillis())
+    else if (eski != null && eski.has("d")) o.put("d", eski.optString("d")).put("dm", eski.optString("dm")).put("dz", eski.optLong("dz"))
+    l.add(0, o)
+    Ayar.nesneListesiKoy("aiEkler", l.take(8))
 }
 
 @Composable

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanal Koçu · TikTok</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0D0C14; color: #F2F2F5; font-family: system-ui, sans-serif; text-align: center; }
+  a { display: inline-block; margin-top: 18px; padding: 14px 22px; border-radius: 16px; color: #fff; text-decoration: none; font-weight: 700; background: linear-gradient(90deg, #7C4DFF, #E546C8); }
+  p { color: #9D9DAB; max-width: 320px; }
+</style>
+</head>
+<body>
+<main>
+  <h2>Kanal Koçu</h2>
+  <p id="m">Uygulamaya dönülüyor…</p>
+  <a id="d" href="#">Uygulamayı aç</a>
+</main>
+<script>
+  // TikTok girişinden gelen kodu (code, state, error) uygulamaya aktarır.
+  var hedef = "kanalkocu://tiktok" + window.location.search;
+  document.getElementById("d").href = hedef;
+  window.location.replace(hedef);
+  setTimeout(function () { document.getElementById("m").textContent = "Uygulama açılmadıysa aşağıdaki düğmeye dokun."; }, 1500);
+</script>
+</body>
+</html>

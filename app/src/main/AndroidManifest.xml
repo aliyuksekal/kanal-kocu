@@ -34,6 +34,20 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
+            <!-- Herhangi bir uygulamadan video / resim paylaşınca AI koça ya da paylaşım hazırlığına gider -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="video/*" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <!-- TikTok girişinden dönüş -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="kanalkocu" android:host="tiktok" />
+            </intent-filter>
         </activity>
 
         <!-- Android 12 altı için uygulama dili seçimini saklar -->
@@ -44,4 +58,16 @@
             <meta-data android:name="autoStoreLocales" android:value="true" />
         </service>
     </application>
+
+    <!-- Instagram / TikTok uygulamalarına paylaşım için (Android 11+ paket görünürlüğü) -->
+    <queries>
+        <package android:name="com.instagram.android" />
+        <package android:name="com.zhiliaoapp.musically" />
+        <package android:name="com.ss.android.ugc.trill" />
+        <package android:name="com.google.android.youtube" />
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="video/*" />
+        </intent>
+    </queries>
 </manifest>

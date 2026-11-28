@@ -11,6 +11,9 @@ import com.benim.kanalkocu.ui.ekran.*
 import com.benim.kanalkocu.veri.Ayar
 import com.benim.kanalkocu.veri.Onbellek
 import com.benim.kanalkocu.veri.YT
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.ui.unit.dp
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -37,5 +40,32 @@ class EkranTesti {
         Kart { CizgiGrafik(listOf(1.0, 3.0, 2.0, 5.0, 4.0, 8.0, 7.0, 9.0), sol = "10-30", sag = "11-26"); CubukGrafik((0..23).map { (it % 7 + 1).toDouble() }, setOf(20), setOf(21, 22)) }
         AnaButon("Video Yükle") {}; IkinciButon("Yeniden dene", kucuk = true) {}
         Bilgi("Bilgi kutusu metni burada")
+    }
+
+    @Test fun hesapEkle() = cek { HesapEkleEkrani() }
+    @Test fun tiktokBagla() = cek { SosyalBaglaEkrani("tt", "Scale Lab", false) }
+    @Test fun instagramPanel() = cek {
+        com.benim.kanalkocu.veri.Hesaplar.elleEkle("ig", "scalelab", "Scale Lab")
+        Ayar.aiAnahtar = "x"
+        SosyalPanel()
+    }
+    @Test fun paylas() = cek { Ayar.aiAnahtar = "x"; Ayar.nesneKoy("paylasIsi", null); PaylasEkrani("", "tt") }
+    @Test fun kapakUret() = cek { Ayar.aiAnahtar = "x"; KapakUretEkrani() }
+    @Test fun yeniBilesenler() = cek {
+        val h = com.benim.kanalkocu.veri.Hesap("a", "yt", "Scale Lab", "@ScaleLab")
+        androidx.compose.foundation.layout.Row { HesapDugmesi {} }
+        ProfilKarti(h, "Scale Lab", "@ScaleLab", listOf(1.0, 2.0, 1.5, 3.0, 2.8, 4.0, 5.5, 5.0, 7.0), {}) {
+            IstatIzgara(
+                { m -> Istat("1,24 Mn", "Abone", m, simge = androidx.compose.material.icons.Icons.Rounded.Groups, simgeRenk = Renk.vurgu) { Degisim(.042) } },
+                { m -> Istat("287,6 Mn", "Toplam izlenme", m, simge = androidx.compose.material.icons.Icons.Rounded.Visibility, simgeRenk = Renk.mavi) },
+                { m -> Istat("432", "Video", m, simge = androidx.compose.material.icons.Icons.Rounded.VideoLibrary, simgeRenk = Renk.kirmizi) },
+                { m -> Istat("664,8 B", "Ortalama", m, simge = androidx.compose.material.icons.Icons.Rounded.Schedule, simgeRenk = Renk.pembe) }
+            )
+        }
+        AnaButon("Video Yükle", androidx.compose.ui.Modifier.fillMaxWidth()) {}
+        Adimlar(listOf("Seç", "Analiz", "Düzenle", "YouTube"), 1)
+        Sekmeler(listOf("İlgili kelimeler", "Sorular", "En iyi videolar"), 0) {}
+        AracSatiri(androidx.compose.material.icons.Icons.Rounded.Brush, Renk.pembe, "AI kapak üretici", "Yapay zekâ ile tıklatan kapak çiz", yeni = true) {}
+        androidx.compose.foundation.layout.Row { PlatformRozeti("yt", 30.dp); PlatformRozeti("ig", 30.dp); PlatformRozeti("tt", 30.dp); HesapAvatar(h, 44.dp) }
     }
 }

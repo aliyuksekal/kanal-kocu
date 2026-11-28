@@ -28,3 +28,18 @@ APK her zaman `imza/deneme.p12` ile imzalanır (Google girişi bu SHA-1 ile eşl
 
 ## Ekran görüntüsü testleri
 `gradle recordPaparazziDebug -Pekran` → `app/src/test/snapshots/images/`
+
+## Çoklu hesap: YouTube + Instagram + TikTok (v1.1)
+
+- **Hesap değiştirici:** Paneldeki logoya dokununca aynı gruptaki (aynı kişi/marka) YouTube, Instagram ve TikTok hesapları üstte, diğer hesaplar altta görünür. Her hesabın rakipleri, notları ve grafiği ayrı tutulur. Hepsi yalnızca telefonda saklanır.
+- **YouTube:** Her Gmail ayrı bir hesap olur ("Başka bir Gmail hesabı ekle"). Kanal linkiyle, yalnızca herkese açık verilerle de eklenebilir.
+- **Instagram:** Profesyonel hesap ve Meta geliştirici panelinden alınan erişim anahtarı (Instagram girişli API) gerekir. Takipçi, Reels izlenmesi, kaydetme ve paylaşım verileri gelir.
+- **TikTok:** TikTok for Developers'ta Login Kit uygulaması açılır. Yönlendirme adresi: `https://aliyuksekal.github.io/kanal-kocu/tiktok.html` (`docs/` klasörü, GitHub Pages'te açık olmalı).
+- **Bağlamadan:** Instagram ve TikTok hesapları istatistik olmadan da eklenebilir. Yapay zekâ araçlarının hepsi çalışır.
+- **Yeni araçlar:**
+  - AI kapak üretici (Gemini görsel modeli)
+  - Viral ve trendler (web aramalı Gemini)
+  - Hashtag araştırması (Instagram'da en fazla 5 hashtag)
+  - Reels/TikTok paylaşım hazırlığı (Gemini videoyu izler, açıklama ve hashtag yazar, video Instagram/TikTok uygulamasına gönderilir)
+  - AI koça video, resim ve link gönderme (başka uygulamalardan "Paylaş → Kanal Koçu" ile de olur)
+- Gizlilik politikası: `docs/gizlilik.html`

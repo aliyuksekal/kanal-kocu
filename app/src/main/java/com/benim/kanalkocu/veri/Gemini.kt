@@ -44,18 +44,22 @@ object Gemini {
     }
 
     /** Metin (ya da JSON) yanıt. JSON istenirse JSONObject/JSONArray metni döner. */
-    suspend fun sor(istem: String, json: Boolean = false, sistem: String = "", gecmis: List<Mesaj> = emptyList(), sicaklik: Double = 0.8, dosya: Dosya? = null): String {
+    suspend fun sor(istem: String, json: Boolean = false, sistem: String = "", gecmis: List<Mesaj> = emptyList(), sicaklik: Double = 0.8, dosya: Dosya? = null,
+                    ara: Boolean = false, resimler: List<Pair<String, String>> = emptyList()): String {
         val anahtar = Ayar.aiAnahtar
         if (anahtar.isBlank()) throw ApiHata("aiYok")
         val icerik = JSONArray()
         gecmis.forEach { icerik.put(JSONObject().put("role", if (it.kullanici) "user" else "model").put("parts", JSONArray().put(JSONObject().put("text", it.metin)))) }
         val parca = JSONArray()
         if (dosya != null) parca.put(JSONObject().put("file_data", JSONObject().put("mime_type", dosya.mime).put("file_uri", dosya.uri)))
+        resimler.forEach { (mime, veri) -> parca.put(JSONObject().put("inline_data", JSONObject().put("mime_type", mime).put("data", veri))) }
         parca.put(JSONObject().put("text", istem))
         icerik.put(JSONObject().put("role", "user").put("parts", parca))
         val ayar = JSONObject().put("temperature", sicaklik).put("maxOutputTokens", 32768)
-        if (json) ayar.put("responseMimeType", "application/json")
+        if (json && !ara) ayar.put("responseMimeType", "application/json")
         val govde = JSONObject().put("contents", icerik).put("generationConfig", ayar)
+        // Güncel bilgi: Google araması ve bağlantı okuma
+        if (ara) govde.put("tools", JSONArray().put(JSONObject().put("google_search", JSONObject())).put(JSONObject().put("url_context", JSONObject())))
         if (sistem.isNotBlank()) govde.put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", sistem))))
 
         val sira = (modeller(anahtar).take(3) + "gemini-flash-latest").distinct().toMutableList()
@@ -101,8 +105,9 @@ object Gemini {
         throw ApiHata("aiHata", son?.message)
     }
 
-    suspend fun json(istem: String, sicaklik: Double = 0.8, dosya: Dosya? = null): JSONObject {
-        val m = sor(istem, json = true, sicaklik = sicaklik, dosya = dosya)
+    suspend fun json(istem: String, sicaklik: Double = 0.8, dosya: Dosya? = null, ara: Boolean = false): JSONObject {
+        val m = try { sor(istem, json = true, sicaklik = sicaklik, dosya = dosya, ara = ara) }
+            catch (e: ApiHata) { if (ara && e.kod == "aiHata" && e.durum == 400) sor(istem, json = true, sicaklik = sicaklik, dosya = dosya) else throw e }
         return if (m.trim().startsWith("[")) JSONObject().put("liste", JSONArray(m)) else JSONObject(m)
     }
 
@@ -156,5 +161,54 @@ object Gemini {
         }
         if (f.optString("state") != "ACTIVE") throw ApiHata("aiHata", "video işlenemedi: " + f.optString("state") + " " + (f.optJSONObject("error")?.optString("message") ?: ""))
         return Dosya(f.optString("uri"), f.optString("mimeType").ifBlank { mime })
+    }
+
+    /* ---------- Görsel üretimi (kapak) ---------- */
+    private suspend fun resimModelleri(anahtar: String): List<String> {
+        Ayar.nesne("aiResimModel")?.let { o -> if (System.currentTimeMillis() - o.optLong("z") < 86_400_000) o.optJSONArray("l").metinler().let { if (it.isNotEmpty()) return it } }
+        val r = Ag.istek("GET", TABAN + "v1beta/models?pageSize=200", mapOf("x-goog-api-key" to anahtar))
+        if (r.durum != 200) return emptyList()
+        val surum = { n: String -> Regex("gemini-(\\d+(?:\\.\\d+)?)").find(n)?.groupValues?.get(1)?.toDoubleOrNull() ?: 0.0 }
+        val l = try {
+            JSONObject(r.metin).optJSONArray("models").nesneler()
+                .filter { it.optJSONArray("supportedGenerationMethods").metinler().contains("generateContent") }
+                .map { it.optString("name").removePrefix("models/") }
+                .filter { it.startsWith("gemini-") && it.contains("image") && !it.contains("tts") }
+                .sortedWith(compareBy<String> { if (it.contains("flash")) 0 else 1 }.thenByDescending { surum(it) }.thenBy { if (it.contains("preview")) 1 else 0 })
+        } catch (_: Exception) { emptyList() }
+        if (l.isNotEmpty()) Ayar.nesneKoy("aiResimModel", JSONObject().put("z", System.currentTimeMillis()).put("l", JSONArray(l)))
+        return l
+    }
+
+    /** İstemden görsel üretir. referans: (mime, base64) isteğe bağlı fotoğraf. oran: "9:16" ya da "16:9". PNG/JPEG baytları döner. */
+    suspend fun resimUret(istem: String, referans: Pair<String, String>?, oran: String): ByteArray {
+        val anahtar = Ayar.aiAnahtar
+        if (anahtar.isBlank()) throw ApiHata("aiYok")
+        val parca = JSONArray()
+        referans?.let { parca.put(JSONObject().put("inline_data", JSONObject().put("mime_type", it.first).put("data", it.second))) }
+        parca.put(JSONObject().put("text", istem))
+        val sira = (resimModelleri(anahtar).take(3) + "gemini-2.5-flash-image").distinct()
+        var son: ApiHata? = null
+        for (m in sira) {
+            for (oranli in listOf(true, false)) {
+                val ayar = JSONObject().put("responseModalities", JSONArray().put("TEXT").put("IMAGE"))
+                if (oranli) ayar.put("imageConfig", JSONObject().put("aspectRatio", oran))
+                val govde = JSONObject().put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", parca))).put("generationConfig", ayar)
+                val r = Ag.istek("POST", TABAN + "v1beta/models/$m:generateContent", mapOf("Content-Type" to "application/json", "x-goog-api-key" to anahtar), govde.toString())
+                if (r.durum == 200) {
+                    val p = JSONObject(r.metin).optJSONArray("candidates").nesneler().firstOrNull()?.optJSONObject("content")?.optJSONArray("parts").nesneler()
+                    val veri = p.firstNotNullOfOrNull { (it.optJSONObject("inlineData") ?: it.optJSONObject("inline_data"))?.optString("data")?.takeIf { d -> d.isNotBlank() } }
+                    if (veri != null) return android.util.Base64.decode(veri, android.util.Base64.DEFAULT)
+                    son = ApiHata("aiHata", p.joinToString(" ") { it.optString("text") }.take(200).ifBlank { "görsel dönmedi" }); break
+                }
+                son = YT.hataCoz(r.durum, r.metin)
+                if (r.durum == 400 && oranli && Regex("aspect|imageConfig|image_config", RegexOption.IGNORE_CASE).containsMatchIn(r.metin)) continue
+                break
+            }
+            if (son?.durum == 429) break
+        }
+        Ayar.nesneKoy("aiResimModel", null)
+        if (son?.durum == 429) throw ApiHata("aiResimKota", son.message)
+        throw ApiHata("aiHata", son?.message)
     }
 }

@@ -21,11 +21,34 @@ object Ayar {
 
     fun baslat(c: Context) {
         sp = c.getSharedPreferences("kanal", Context.MODE_PRIVATE)
+        hesapId = sp.getString("aktifHesap", "") ?: ""
     }
 
-    fun s(k: String, d: String = ""): String = sp.getString(k, d) ?: d
+    /** Tüm hesaplar için ortak olan anahtarlar; geri kalanlar etkin hesaba özeldir. */
+    private val GENEL = setOf("anahtar", "aiAnahtar", "aiModel", "aiModeller", "aiResimModel", "tema", "tanitimGoruldu", "uyari",
+        "hesaplar", "aktifHesap", "kota", "kurulumAcildi", "aiEkler", "ttIstemci", "ttGizli", "ttDurum", "dil")
+
+    /** Etkin hesabın kimliği. "ilk" ya da boşsa eski (öneksiz) anahtarlar kullanılır. */
+    var hesapId: String = ""
+        private set
+
+    private fun ad(k: String) = if (k in GENEL || hesapId.isBlank() || hesapId == "ilk") k else "h:$hesapId:$k"
+
+    fun s(k: String, d: String = ""): String = sp.getString(ad(k), d) ?: d
     fun koy(k: String, v: String?) {
-        val e = sp.edit(); e?.putString(k, v ?: ""); e?.apply(); surum++
+        val e = sp.edit(); e?.putString(ad(k), v ?: ""); e?.apply(); surum++
+    }
+
+    /** Belirli bir hesabın kaydını okur (etkin hesap değiştirmeden) */
+    fun hesaptan(id: String, k: String, d: String = ""): String = sp.getString(if (id.isBlank() || id == "ilk") k else "h:$id:$k", d) ?: d
+
+    fun hesapSec(id: String) { hesapId = id; val e = sp.edit(); e?.putString("aktifHesap", id); e?.apply(); surum++ }
+
+    /** Bir hesabın tüm özel kayıtlarını siler */
+    fun hesapSil(id: String) {
+        if (id.isBlank() || id == "ilk") return
+        val e = sp.edit() ?: return
+        sp.all.keys.filter { it.startsWith("h:$id:") }.forEach { e.remove(it) }; e.apply(); surum++
     }
 
     fun b(k: String, d: Boolean = false) = s(k, if (d) "1" else "0") == "1"
@@ -55,7 +78,7 @@ object Ayar {
     var saatKaynak: String get() = s("saatKaynak", "hedef"); set(v) = koy("saatKaynak", v)
 
     /** Veri çekmeye hazır mı: Google bağlı ya da API anahtarı var */
-    fun hazir() = googleBagli || anahtar.isNotBlank()
+    fun hazir() = googleBagli || anahtar.isNotBlank() || Yetki.varMi()
 
     fun nisMetni() = nis.ifBlank { kanalAd }
 

@@ -1,5 +1,10 @@
 package com.benim.kanalkocu.ui.ekran
 
+import com.benim.kanalkocu.ui.LocalEk
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Upload
+import androidx.compose.material.icons.rounded.Visibility
+import com.benim.kanalkocu.veri.Hesaplar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -97,9 +102,10 @@ fun PanelEkrani() {
     Ayar.surum
     if (!Ayar.hazir()) { KurulumCagrisi(); return }
     if (Ayar.kanal.isBlank() && !Ayar.googleBagli) { var t by remember { mutableStateOf(0) }; KanalSecKarti { t++ }; return }
-    Yukle(Ayar.kanal, iskelet = { Iskelet(150.dp); Iskelet(90.dp, 4) }, yukle = {
+    Yukle(Ayar.kanal, Ayar.hesapId, iskelet = { Iskelet(150.dp); Iskelet(90.dp, 4) }, yukle = {
+        Hesaplar.esitle()
         val kn = YT.kanalim(20) ?: throw ApiHata("bulunamadi")
-        YT.anlikEkle(kn)
+        YT.anlikEkle(kn); Hesaplar.kanaldanGuncelle(kn)
         PanelVeri(kn, Puan.aykiriIsaretle(YT.sonVideolar(kn.y, 30, 15)))
     }) { (kn, vids), _ ->
         val an = YT.anliklar()
@@ -107,28 +113,23 @@ fun PanelEkrani() {
         val f7 = an.firstOrNull { it.g >= gun.format(System.currentTimeMillis() - 7 * 864e5.toLong()) && it.g < gun.format(System.currentTimeMillis()) }
         val med = Puan.medyan(vids.filter { it.saat > 72 }.map { it.izl.toDouble() })
 
-        Kart(tikla = { g.git(Rota.kanal(kn.id)) }) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Avatar(kn.resim, 60.dp); Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) { Text(kn.ad, fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis); Soluk(kn.ozelAd) }
-            }
-            Spacer(Modifier.size(10.dp))
+        ProfilKarti(Hesaplar.aktif(), kn.ad, kn.ozelAd, an.takeLast(30).map { it.a.toDouble() }, { g.git(Rota.kanal(kn.id)) }) {
             val fark = { s: Long, o: Long? -> if (o == null) null else s - o }
             IstatIzgara(
-                { m -> Istat(Bicim.kisa(kn.abone), stringResource(R.string.abone), m) { fark(kn.abone, f7?.a)?.let { Text((if (it >= 0) "+" else "") + Bicim.kisa(it) + " · 7" + stringResource(R.string.gunKisa), color = if (it >= 0) Renk.yesil else Renk.kirmizi, fontSize = 12.sp, fontWeight = FontWeight.Bold) } } },
-                { m -> Istat(Bicim.kisa(kn.izl), stringResource(R.string.toplamIzlenme), m) { fark(kn.izl, f7?.i)?.let { Text("+" + Bicim.kisa(it) + " · 7" + stringResource(R.string.gunKisa), color = Renk.yesil, fontSize = 12.sp, fontWeight = FontWeight.Bold) } } },
-                { m -> Istat(Bicim.tam(kn.video), stringResource(R.string.video), m) },
-                { m -> Istat(Bicim.kisa(med), stringResource(R.string.ortalamaIzlenme), m) }
+                { m -> Istat(Bicim.kisa(kn.abone), stringResource(R.string.abone), m, simge = Icons.Rounded.Groups, simgeRenk = Renk.vurgu) { fark(kn.abone, f7?.a)?.let { Text((if (it >= 0) "+" else "") + Bicim.kisa(it) + " · 7" + stringResource(R.string.gunKisa), color = if (it >= 0) Renk.yesil else Renk.kirmizi, fontSize = 12.sp, fontWeight = FontWeight.Bold) } } },
+                { m -> Istat(Bicim.kisa(kn.izl), stringResource(R.string.toplamIzlenme), m, simge = Icons.Rounded.Visibility, simgeRenk = Renk.mavi) { fark(kn.izl, f7?.i)?.let { Text("+" + Bicim.kisa(it) + " · 7" + stringResource(R.string.gunKisa), color = Renk.yesil, fontSize = 12.sp, fontWeight = FontWeight.Bold) } } },
+                { m -> Istat(Bicim.tam(kn.video), stringResource(R.string.video), m, simge = Icons.Rounded.VideoLibrary, simgeRenk = Renk.kirmizi) },
+                { m -> Istat(Bicim.kisa(med), stringResource(R.string.ortalamaIzlenme), m, simge = Icons.Rounded.Schedule, simgeRenk = Renk.pembe) }
             )
         }
         val is_ = Ayar.nesne("yuklemeIsi")
         if (is_ != null && is_.optString("asama") != "bitti") Bilgi("⏳ " + stringResource(R.string.y_bekleyenIs)) { g.git("yukle") }
-        AnaButon(stringResource(R.string.yukle), Modifier.fillMaxWidth().padding(vertical = 4.dp), Icons.Rounded.Add) { g.git("yukle") }
+        AnaButon(stringResource(R.string.yukle), Modifier.fillMaxWidth().padding(vertical = 4.dp), Icons.Rounded.Upload) { g.git("yukle") }
 
         // Günün planı
         Kart {
             KartBaslik(stringResource(R.string.bugunPlan), Icons.Rounded.TrackChanges)
-            enIyiSaatHesapla(c)?.let { (s, k) -> PlanSatir(Icons.Rounded.Schedule, stringResource(R.string.bugunSaat, Bicim.saat(s.oneri)), k) }
+            enIyiSaatHesapla(c)?.let { (s, k) -> PlanSatir(Icons.Rounded.Schedule, stringResource(R.string.bugunSaat, Bicim.saat(s.oneri)), k) { g.git("saat") } }
             vids.firstOrNull()?.let { v ->
                 PlanSatir(Icons.Rounded.TrendingUp, when { v.kat >= 1.5 -> stringResource(R.string.sonVideoIyi, "%.1f".format(v.kat)); v.kat < .7 -> stringResource(R.string.sonVideoZayif); else -> stringResource(R.string.sonVideoNormal) }, v.baslik)
                 val gn = (v.saat / 24).toInt(); if (gn > 1) PlanSatir(Icons.Rounded.VideoLibrary, stringResource(R.string.yuklemeHatirlat, gn.toString()))
@@ -175,9 +176,12 @@ fun PanelEkrani() {
 
 @Composable
 private fun PlanSatir(simge: androidx.compose.ui.graphics.vector.ImageVector, metin: String, alt: String = "", tikla: (() -> Unit)? = null) {
-    Row(Modifier.fillMaxWidth().let { if (tikla != null) it.clickable(onClick = tikla) else it }.padding(vertical = 8.dp), verticalAlignment = Alignment.Top) {
-        Icon(simge, null, tint = Renk.vurgu, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f)) { Text(metin, fontSize = 14.sp); if (alt.isNotBlank()) Soluk(alt, maxSatir = 1) }
+    val renk = when (simge) { Icons.Rounded.Schedule -> Renk.mavi; Icons.Rounded.Lightbulb -> Renk.sari; Icons.Rounded.Groups -> Renk.turkuaz; Icons.Rounded.VideoLibrary -> Renk.turuncu; else -> Renk.vurgu }
+    Row(Modifier.fillMaxWidth().let { if (tikla != null) it.clickable(onClick = tikla) else it }.padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)).background(renk.copy(alpha = .16f)), contentAlignment = Alignment.Center) { Icon(simge, null, tint = renk, modifier = Modifier.size(18.dp)) }
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) { Text(metin, fontSize = 14.sp, fontWeight = FontWeight.Medium); if (alt.isNotBlank()) Soluk(alt, maxSatir = 1) }
+        if (tikla != null) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = LocalEk.current.soluk)
     }
 }
 

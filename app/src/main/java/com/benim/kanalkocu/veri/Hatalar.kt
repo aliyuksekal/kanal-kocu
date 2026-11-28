@@ -21,10 +21,17 @@ fun hataMetni(c: Context, e: Throwable): String {
         "ipRefererBlocked", "API_KEY_ANDROID_APP_BLOCKED", "API_KEY_HTTP_REFERRER_BLOCKED", "API_KEY_IP_ADDRESS_BLOCKED", "API_KEY_IOS_APP_BLOCKED" -> R.string.h_kisit
         "API_KEY_SERVICE_BLOCKED" -> R.string.h_kisitApi
         "commentsDisabled" -> R.string.h_yorumKapali
+        "igJeton" -> R.string.h_igJeton
+        "igHata" -> R.string.h_igHata
+        "igBagliDegil", "ttBagliDegil" -> R.string.h_sosyalBagliDegil
+        "ttJeton" -> R.string.h_ttJeton
+        "ttHata" -> R.string.h_ttHata
+        "ttAnahtarYok" -> R.string.h_ttAnahtarYok
+        "aiResimKota" -> R.string.h_aiResimKota
         else -> 0
     }
     if (id == 0) return c.getString(R.string.h_genel) + (e.message?.takeIf { it != e.kod }?.let { " (${it.take(180)})" } ?: "")
-    val ek = if (e.kod in listOf("forbidden", "PERMISSION_DENIED", "aiHata", "aiKota") && !e.message.isNullOrBlank() && e.message != e.kod) " — " + e.message!!.take(200) else ""
+    val ek = if (e.kod in listOf("forbidden", "PERMISSION_DENIED", "aiHata", "aiKota", "igHata", "ttHata", "aiResimKota") && !e.message.isNullOrBlank() && e.message != e.kod) " — " + e.message!!.take(200) else ""
     return c.getString(id) + ek
 }
 
