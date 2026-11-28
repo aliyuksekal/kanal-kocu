@@ -54,4 +54,6 @@
     <string name="videolarimdanSec">从我的视频中选择</string>
     <string name="buVideoyaUygula">设为该视频封面</string>
     <string name="h_kapakIzin">YouTube 不允许自定义封面。请在 youtube.com/verify 完成手机验证后重试。</string>
+    <string name="sablonKapak">快速模板封面（免费）</string>
+    <string name="sablonKapakBilgi">免费 Gemini 密钥不支持生成图片，因此封面已在手机上用模板绘制（照片/画面 + 大字）。如需 AI 绘制，请在 AI Studio 开启结算。</string>
 </resources>

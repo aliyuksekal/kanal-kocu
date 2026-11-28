@@ -1,5 +1,7 @@
 package com.benim.kanalkocu.ui.ekran
 
+import com.benim.kanalkocu.veri.ApiHata
+import com.benim.kanalkocu.veri.SablonKapak
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Brush
 import com.benim.kanalkocu.ui.Sekmeler
@@ -482,8 +484,16 @@ private fun KapakKarti(is_: JSONObject, baslik: String) {
                     hata = null
                     calistir { try {
                         val ref = kare?.let { Kapak.referans(it) }
-                        val veri = Gemini.resimUret(Istem2.kapak("yt", baslik + ". " + p.optString("ozet"), yazi, "vivid, high-energy YouTube thumbnail look, glowing rim light", dikey, ref != null), ref, if (dikey) "9:16" else "16:9")
-                        BitmapFactory.decodeByteArray(veri, 0, veri.size)?.let { ai = it; kaydet(it, "ai") }
+                        val bmp = try {
+                            val veri = Gemini.resimUret(Istem2.kapak("yt", baslik + ". " + p.optString("ozet"), yazi, "vivid, high-energy YouTube thumbnail look, glowing rim light", dikey, ref != null), ref, if (dikey) "9:16" else "16:9")
+                            BitmapFactory.decodeByteArray(veri, 0, veri.size)
+                        } catch (e: ApiHata) {
+                            if (e.kod == "aiYok") throw e
+                            // Ücretsiz anahtarda görsel modeli yoksa: kare + büyük yazı ile şablon kapak
+                            bildir(c.getString(R.string.sablonKapakBilgi))
+                            SablonKapak.ciz(kare, yazi.ifBlank { baslik.split(Regex("\\s+")).take(4).joinToString(" ") }, dikey)
+                        }
+                        bmp?.let { ai = it; kaydet(it, "ai") }
                     } catch (e: Exception) { hata = e } }
                 }
                 Soluk(stringResource(R.string.aiKapakA), Modifier.padding(top = 6.dp))

@@ -54,4 +54,6 @@
     <string name="videolarimdanSec">Videolarimdan tanlash</string>
     <string name="buVideoyaUygula">Shu videoga muqova qilish</string>
     <string name="h_kapakIzin">YouTube maxsus muqovaga ruxsat bermadi. youtube.com/verify orqali telefonda tasdiqlang.</string>
+    <string name="sablonKapak">Tezkor shablon muqova (bepul)</string>
+    <string name="sablonKapakBilgi">Bepul Gemini kalitida rasm yaratish yo\'q, shuning uchun muqova telefonda shablon bilan chizildi. AI chizishi uchun AI Studio\'da to\'lovni yoqing.</string>
 </resources>

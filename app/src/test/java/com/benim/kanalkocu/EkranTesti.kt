@@ -14,6 +14,7 @@ import com.benim.kanalkocu.veri.YT
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.asImageBitmap
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -44,6 +45,7 @@ class EkranTesti {
 
     @Test fun hesapEkle() = cek { HesapEkleEkrani() }
     @Test fun kilavuz() = cek { KilavuzEkrani() }
+    @Test fun sablon() = cek { val b = com.benim.kanalkocu.veri.SablonKapak.ciz(null, "This Will Shock You", true, 0); androidx.compose.foundation.Image(b.asImageBitmap(), null) }
     @Test fun tiktokBagla() = cek { SosyalBaglaEkrani("tt", "Scale Lab", false) }
     @Test fun instagramPanel() = cek {
         com.benim.kanalkocu.veri.Hesaplar.elleEkle("ig", "scalelab", "Scale Lab")

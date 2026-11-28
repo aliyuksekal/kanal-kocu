@@ -687,6 +687,8 @@ fun KapakUretEkrani() {
     var yazi by remember { mutableStateOf("") }
     var tarz by remember { mutableIntStateOf(0) }
     var referans by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var refBmp by remember { mutableStateOf<Bitmap?>(null) }
+    var sablonla by remember { mutableStateOf(false) }
     var resim by remember { mutableStateOf<ByteArray?>(null) }
     var oneriler by remember { mutableStateOf<List<String>>(emptyList()) }
     var hata by remember { mutableStateOf<Throwable?>(null) }
@@ -702,6 +704,20 @@ fun KapakUretEkrani() {
         R.string.tzBilim to "futuristic science / tech, neon accents, 3D render",
         R.string.tzKomik to "funny, exaggerated expressions, meme energy, bold outlines"
     )
+    /** Önce yapay zekâ görseli; kota yoksa (ücretsiz anahtar) telefonda şablon kapak çizilir */
+    suspend fun uret(sablon: Boolean): ByteArray {
+        if (!sablon) try {
+            sablonla = false
+            return Gemini.resimUret(Istem2.kapak(p, konu, yazi, tarzlar[tarz].second, dikey, referans != null), referans, if (dikey) "9:16" else "16:9")
+        } catch (e: ApiHata) { if (e.kod == "aiYok") throw e }
+        sablonla = true
+        val y = yazi.ifBlank {
+            try { Gemini.dizi(Gemini.json("Write 6 ultra-short, curiosity-driven cover texts (2-4 words, no hashtags, no emojis) for a video about: $konu. Language: ${Ayar.icerikDili}. Return ONLY JSON {\"liste\":[\"...\"]}", 1.0), "liste").yazi().also { oneriler = it }.firstOrNull() }
+            catch (_: Exception) { null } ?: konu.split(Regex("\\s+")).take(4).joinToString(" ")
+        }
+        if (yazi.isBlank()) yazi = y
+        return Kapak.jpeg(SablonKapak.ciz(refBmp, y, dikey, tarz))
+    }
     Kart {
         KartBaslik(stringResource(R.string.kapakUretici), Icons.Rounded.AutoAwesome)
         Soluk(stringResource(R.string.kapakUreticiA))
@@ -736,24 +752,29 @@ fun KapakUretEkrani() {
         Sekmeler(listOf("9:16 Shorts · Reels · TikTok", "16:9 YouTube"), if (dikey) 0 else 1) { dikey = it == 0 }
         Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             IkinciButon(stringResource(if (referans == null) R.string.fotoEkle else R.string.fotoEklendi), kucuk = true, simge = Icons.Rounded.AddPhotoAlternate) {
-                is_ { Telefon.resimSec()?.let { referans = resimKucult(c, it) } }
+                is_ { Telefon.resimSec()?.let { u -> referans = resimKucult(c, u); refBmp = try { c.contentResolver.openInputStream(u)?.use { BitmapFactory.decodeStream(it) } } catch (_: Exception) { null } } }
             }
-            if (referans != null) { Spacer(Modifier.width(6.dp)); SimgeButon(Icons.Rounded.Close) { referans = null } }
+            if (referans != null) { Spacer(Modifier.width(6.dp)); SimgeButon(Icons.Rounded.Close) { referans = null; refBmp = null } }
         }
         Soluk(stringResource(R.string.fotoEkleA), Modifier.padding(top = 4.dp))
         Spacer(Modifier.height(12.dp))
         AnaButon(stringResource(R.string.kapakUret), Modifier.fillMaxWidth(), Icons.Rounded.Brush, mesgul = mesgul) {
             if (konu.isBlank()) { bildir(c.getString(R.string.konuYaz)); return@AnaButon }
             hata = null; Ayar.koy("kpKonu", konu)
-            is_ { try { resim = Gemini.resimUret(Istem2.kapak(p, konu, yazi, tarzlar[tarz].second, dikey, referans != null), referans, if (dikey) "9:16" else "16:9") } catch (e: Exception) { hata = e } }
+            is_ { try { resim = uret(false) } catch (e: Exception) { hata = e } }
         }
     }
+    if (!mesgul && resim == null) IkinciButon(stringResource(R.string.sablonKapak), Modifier.fillMaxWidth().padding(vertical = 4.dp), Icons.Rounded.Bolt) {
+        if (konu.isBlank()) { bildir(c.getString(R.string.konuYaz)); return@IkinciButon }
+        hata = null; is_ { try { resim = uret(true) } catch (e: Exception) { hata = e } }
+    }
+    if (sablonla && resim != null) Bilgi("⚡ " + stringResource(R.string.sablonKapakBilgi))
     if (mesgul) Calisiyor(stringResource(R.string.kapakCiziliyor))
     hata?.let { HataKutusu(it) }
     if (videoSec) VideoSecSayfasi({ videoSec = false }) { v ->
         secilen = v; dikey = v.kisa; yazi = ""; resim = null
         konu = v.baslik + (v.aciklama.lineSequence().firstOrNull { it.isNotBlank() && !it.trim().startsWith("#") }?.let { ". " + it.take(200) } ?: "")
-        is_ { Kapak.indir(v.resim)?.let { referans = Kapak.referans(it) } }
+        is_ { Kapak.indir(v.resim)?.let { refBmp = it; referans = Kapak.referans(it) } }
     }
     resim?.let { veri ->
         val bmp = remember(veri) { BitmapFactory.decodeByteArray(veri, 0, veri.size) }
@@ -768,7 +789,7 @@ fun KapakUretEkrani() {
                     galeriyeKaydet(c, veri)?.let { u -> try { c.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null)) } catch (_: Exception) {} }
                 }
                 IkinciButon("", simge = Icons.Rounded.Refresh, mesgul = mesgul) {
-                    is_ { try { resim = Gemini.resimUret(Istem2.kapak(p, konu, yazi, tarzlar[tarz].second, dikey, referans != null), referans, if (dikey) "9:16" else "16:9") } catch (e: Exception) { hata = e } }
+                    is_ { try { resim = uret(false) } catch (e: Exception) { hata = e } }
                 }
             }
             secilen?.let { v ->

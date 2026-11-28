@@ -54,4 +54,6 @@
     <string name="videolarimdanSec">Выбрать из моих видео</string>
     <string name="buVideoyaUygula">Сделать обложкой этого видео</string>
     <string name="h_kapakIzin">YouTube не разрешил свою обложку. Подтвердите аккаунт по телефону на youtube.com/verify и повторите.</string>
+    <string name="sablonKapak">Быстрая обложка‑шаблон (бесплатно)</string>
+    <string name="sablonKapakBilgi">На бесплатном ключе Gemini генерация изображений недоступна, поэтому обложка нарисована шаблоном на телефоне (фото/кадр + крупный текст). Для ИИ‑обложек включите оплату в AI Studio.</string>
 </resources>

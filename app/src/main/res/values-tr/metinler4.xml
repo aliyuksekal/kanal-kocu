@@ -54,4 +54,6 @@
     <string name="videolarimdanSec">Videolarımdan seç</string>
     <string name="buVideoyaUygula">Bu videoya kapak olarak uygula</string>
     <string name="h_kapakIzin">YouTube özel kapak iznini vermedi. youtube.com/verify adresinden hesabını telefonla doğrula, sonra tekrar dene.</string>
+    <string name="sablonKapak">Hızlı şablon kapak (ücretsiz)</string>
+    <string name="sablonKapakBilgi">Ücretsiz Gemini anahtarında görsel üretimi kapalı olduğu için kapak telefonda hazır şablonla çizildi (fotoğraf/kare + büyük yazı). AI çizimi için AI Studio\'da faturalandırmayı açabilirsin.</string>
 </resources>
