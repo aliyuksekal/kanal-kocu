@@ -73,7 +73,9 @@ object Gemini {
             while (deneme < 3) {
                 val r = Ag.istek("POST", TABAN + "v1beta/models/$m:generateContent", mapOf("Content-Type" to "application/json", "x-goog-api-key" to anahtar), govde.toString(), 300_000)
                 if (r.durum == 400 && ayar.has("mediaResolution") && Regex("media_?resolution", RegexOption.IGNORE_CASE).containsMatchIn(r.metin)) { ayar.remove("mediaResolution"); continue }
-                if (r.durum == 0 && deneme < 1) { deneme++; continue }
+                if (r.durum == 0 && deneme < 1) { deneme++; delay(3000); continue }
+                // İnternet yok / alan adı çözülemedi: yapay zekâ hatası değil, bağlantı hatası
+                if (r.durum == 0 && Regex("resolve host|No address|Network is unreachable|failed to connect|timed out|Connection reset", RegexOption.IGNORE_CASE).containsMatchIn(r.metin)) throw ApiHata("ag", r.metin)
                 if (r.durum == 200) {
                     val j = try { JSONObject(r.metin) } catch (_: Exception) { JSONObject() }
                     val aday = j.optJSONArray("candidates").nesneler().firstOrNull() ?: JSONObject()
