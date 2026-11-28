@@ -38,4 +38,5 @@
     <string name="sorumlulukMetni">Kanal Koçu is an independent app; it is not affiliated with or endorsed by YouTube, Google, Instagram, Meta or TikTok.\n\nScores, estimates, trends and AI outputs are helpful suggestions and may be wrong or incomplete. Views, subscribers, income or acceptance into any monetisation programme are not guaranteed.\n\nYou alone are responsible for the content you post, for copyright and for following platform rules. Check AI-generated text and images before posting them.\n\nThe app is provided \"as is\". The developer cannot be held liable for damages arising from its use, such as account restrictions, data loss or lost income. Your data and keys are stored only on your phone.</string>
     <string name="sorumlulukReddi">Disclaimer</string>
     <string name="yardim">Help &amp; support</string>
+    <string name="y_kucultuluyor">Shrinking the video for analysis… %1$s%%</string>
 </resources>

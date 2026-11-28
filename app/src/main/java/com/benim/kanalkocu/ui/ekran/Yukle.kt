@@ -209,7 +209,8 @@ private fun Secildi(is_: JSONObject) {
                 try {
                     val d = dosya?.let { Gemini.Dosya(it.optString("uri"), it.optString("mime")) } ?: run {
                         durum = c.getString(R.string.y_yukleniyor, "0"); ilerleme = 0
-                        val x = Gemini.videoYukle(c, Uri.parse(v.optString("uri")), v.optString("mime", "video/mp4"), { ilerleme = it; durum = c.getString(R.string.y_yukleniyor, it.toString()) }, { ilerleme = null; durum = c.getString(R.string.y_isleniyor) })
+                        val x = Gemini.videoYukle(c, Uri.parse(v.optString("uri")), v.optString("mime", "video/mp4"), { ilerleme = it; durum = c.getString(R.string.y_yukleniyor, it.toString()) }, { ilerleme = null; durum = c.getString(R.string.y_isleniyor) },
+                            { ilerleme = it; durum = c.getString(R.string.y_kucultuluyor, it.toString()) })
                         isKoy(JSONObject(isAl().toString()).put("dosya", JSONObject().put("uri", x.uri).put("mime", x.mime).put("z", System.currentTimeMillis()))); x
                     }
                     ilerleme = null; durum = c.getString(R.string.y_dusunuyor)

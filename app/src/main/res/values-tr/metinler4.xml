@@ -38,4 +38,5 @@
     <string name="sorumlulukMetni">Kanal Koçu bağımsız bir uygulamadır; YouTube, Google, Instagram, Meta veya TikTok ile bağlantılı değildir ve onlar tarafından onaylanmamıştır.\n\nPuanlar, tahminler, trendler ve yapay zekâ çıktıları yardımcı önerilerdir; yanlış veya eksik olabilir. İzlenme, abone, gelir ya da para kazanma programına kabul garanti edilmez.\n\nPaylaştığın içerikten, telif haklarından ve platform kurallarına uymaktan yalnızca sen sorumlusun. Yapay zekânın ürettiği metin ve görselleri paylaşmadan önce kontrol et.\n\nUygulama \"olduğu gibi\" sunulur. Geliştirici, uygulamanın kullanımından doğabilecek hesap kısıtlaması, veri kaybı veya gelir kaybı gibi zararlardan sorumlu tutulamaz. Verilerin ve anahtarların yalnızca telefonunda saklanır.</string>
     <string name="sorumlulukReddi">Sorumluluk reddi</string>
     <string name="yardim">Yardım ve destek</string>
+    <string name="y_kucultuluyor">Video analiz için küçültülüyor… %%%1$s</string>
 </resources>

@@ -546,6 +546,7 @@ fun PaylasEkrani(gelenUri: String, platform0: String) {
     if (!aiVarMi()) return
     val (mesgul, is_) = rememberIs()
     var yuzde by remember { mutableIntStateOf(-1) }
+    var kucult by remember { mutableStateOf(false) }
     var hata by remember { mutableStateOf<Throwable?>(null) }
     var konu by remember { mutableStateOf("") }
 
@@ -580,13 +581,13 @@ fun PaylasEkrani(gelenUri: String, platform0: String) {
             }
             Spacer(Modifier.height(12.dp))
             if (mesgul) {
-                Text(if (yuzde in 0..99) stringResource(R.string.y_yukleniyor, yuzde.toString()) else stringResource(R.string.y_izliyor), fontWeight = FontWeight.SemiBold)
+                Text(if (kucult && yuzde in 0..99) stringResource(R.string.y_kucultuluyor, yuzde.toString()) else if (yuzde in 0..99) stringResource(R.string.y_yukleniyor, yuzde.toString()) else stringResource(R.string.y_izliyor), fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(8.dp)); Cubuk(if (yuzde in 0..99) yuzde / 100.0 else 1.0)
             } else AnaButon(stringResource(R.string.geminiAnalizEt), Modifier.fillMaxWidth(), Icons.Rounded.AutoAwesome) {
                 hata = null; is_ { try {
                     val u = Uri.parse(o.optString("uri"))
                     val onb = o.optString("dosyaUri").takeIf { it.isNotBlank() && System.currentTimeMillis() - o.optLong("dosyaZaman") < 40 * 3_600_000L }
-                    val d = if (onb != null) Gemini.Dosya(onb, o.optString("dosyaMime", "video/mp4")) else Gemini.videoYukle(c, u, o.optString("mime").ifBlank { "video/mp4" }.replace("video/*", "video/mp4"), { yuzde = it }, { yuzde = 100 })
+                    val d = if (onb != null) Gemini.Dosya(onb, o.optString("dosyaMime", "video/mp4")) else Gemini.videoYukle(c, u, o.optString("mime").ifBlank { "video/mp4" }.replace("video/*", "video/mp4"), { yuzde = it; kucult = false }, { yuzde = 100 }, { yuzde = it; kucult = true })
                     o.put("dosyaUri", d.uri).put("dosyaMime", d.mime).put("dosyaZaman", System.currentTimeMillis())
                     val r = Gemini.json(Gemini.istem(Istem2.video, Istem2.platformAdi(p), Ayar.nisMetni(), Ayar.icerikDili, Istem2.kurallar(p)), .7, d)
                     kaydet(JSONObject(o.toString()).put("sonuc", r).put("p", p))

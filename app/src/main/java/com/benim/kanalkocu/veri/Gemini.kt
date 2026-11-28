@@ -57,6 +57,8 @@ object Gemini {
         icerik.put(JSONObject().put("role", "user").put("parts", parca))
         val ayar = JSONObject().put("temperature", sicaklik).put("maxOutputTokens", 32768)
         if (json && !ara) ayar.put("responseMimeType", "application/json")
+        // Video: düşük çözünürlükte izlet (daha az jeton, daha hızlı, büyük videolarda sınır aşılmaz)
+        if (dosya != null && dosya.mime.startsWith("video")) ayar.put("mediaResolution", "MEDIA_RESOLUTION_LOW")
         val govde = JSONObject().put("contents", icerik).put("generationConfig", ayar)
         // Güncel bilgi: Google araması ve bağlantı okuma
         if (ara) govde.put("tools", JSONArray().put(JSONObject().put("google_search", JSONObject())).put(JSONObject().put("url_context", JSONObject())))
@@ -69,7 +71,9 @@ object Gemini {
             val m = sira[mi]
             var deneme = 0
             while (deneme < 3) {
-                val r = Ag.istek("POST", TABAN + "v1beta/models/$m:generateContent", mapOf("Content-Type" to "application/json", "x-goog-api-key" to anahtar), govde.toString())
+                val r = Ag.istek("POST", TABAN + "v1beta/models/$m:generateContent", mapOf("Content-Type" to "application/json", "x-goog-api-key" to anahtar), govde.toString(), 300_000)
+                if (r.durum == 400 && ayar.has("mediaResolution") && Regex("media_?resolution", RegexOption.IGNORE_CASE).containsMatchIn(r.metin)) { ayar.remove("mediaResolution"); continue }
+                if (r.durum == 0 && deneme < 1) { deneme++; continue }
                 if (r.durum == 200) {
                     val j = try { JSONObject(r.metin) } catch (_: Exception) { JSONObject() }
                     val aday = j.optJSONArray("candidates").nesneler().firstOrNull() ?: JSONObject()
@@ -115,9 +119,14 @@ object Gemini {
     fun dizi(o: JSONObject, vararg adlar: String): JSONArray = adlar.firstNotNullOfOrNull { o.optJSONArray(it) } ?: o.optJSONArray("liste") ?: JSONArray()
 
     /** Videoyu Gemini Dosya API'sine yükler, işlenmesini bekler */
-    suspend fun videoYukle(c: Context, uri: Uri, mime: String, ilerleme: (Int) -> Unit, isleniyor: () -> Unit): Dosya {
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+    suspend fun videoYukle(c: Context, uri0: Uri, mime0: String, ilerleme: (Int) -> Unit, isleniyor: () -> Unit, kucultuluyor: (Int) -> Unit = {}): Dosya {
         val anahtar = Ayar.aiAnahtar
         if (anahtar.isBlank()) throw ApiHata("aiYok")
+        // Büyük videoyu analiz için küçült (orijinal dosya değişmez)
+        var uri = uri0; var mime = mime0
+        val kucuk = if (Kucult.boyut(c, uri0).let { it < 0 || it > Kucult.SINIR }) { kucultuluyor(0); try { Kucult.yap(c, uri0, kucultuluyor) } catch (_: Exception) { null } } else null
+        if (kucuk != null) { uri = Uri.fromFile(kucuk); mime = "video/mp4" }
         val dosya = withContext(Dispatchers.IO) {
             var gecici: File? = null
             try {
@@ -150,7 +159,7 @@ object Gemini {
                 val d2 = c2.responseCode; val m = Ag.oku(if (d2 >= 400) c2.errorStream else c2.inputStream)
                 if (d2 != 200) throw YT.hataCoz(d2, m)
                 JSONObject(m).optJSONObject("file") ?: JSONObject()
-            } finally { gecici?.delete() }
+            } finally { gecici?.delete(); kucuk?.delete() }
         }
         var f = dosya
         var i = 0

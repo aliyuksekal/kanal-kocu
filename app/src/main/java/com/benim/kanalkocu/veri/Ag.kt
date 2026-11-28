@@ -50,10 +50,10 @@ object Ag {
         return b.toString("UTF-8")
     }
 
-    suspend fun istek(yontem: String, adres: String, basliklar: Map<String, String> = emptyMap(), govde: String? = null): Yanit = withContext(Dispatchers.IO) {
+    suspend fun istek(yontem: String, adres: String, basliklar: Map<String, String> = emptyMap(), govde: String? = null, zamanAsimi: Int = 90000): Yanit = withContext(Dispatchers.IO) {
         try {
             val c = URL(adres).openConnection() as HttpURLConnection
-            c.connectTimeout = 20000; c.readTimeout = 90000
+            c.connectTimeout = 20000; c.readTimeout = zamanAsimi
             c.requestMethod = yontem
             c.setRequestProperty("User-Agent", "KanalKocu/" + BuildConfig.VERSION_NAME + " (Android)")
             if (c.url.host.endsWith("googleapis.com") && imza.isNotEmpty()) {

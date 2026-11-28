@@ -38,4 +38,5 @@
     <string name="sorumlulukMetni">Kanal Koçu 是独立应用，与 YouTube、Google、Instagram、Meta 或 TikTok 无关，也未获其认可。\n\n评分、预估、趋势和 AI 输出仅为参考建议，可能有误或不完整。不保证播放量、订阅数、收入或通过任何变现计划。\n\n你需自行对发布的内容、版权及遵守平台规则负责。发布前请检查 AI 生成的文字和图片。\n\n本应用按“现状”提供。开发者不对使用本应用造成的损失（如账号受限、数据丢失或收入损失）承担责任。你的数据和密钥仅保存在手机上。</string>
     <string name="sorumlulukReddi">免责声明</string>
     <string name="yardim">帮助与支持</string>
+    <string name="y_kucultuluyor">正在压缩视频以便分析… %1$s%%</string>
 </resources>

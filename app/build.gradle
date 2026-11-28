@@ -97,4 +97,8 @@ dependencies {
     // Arka planda rakip videoları ve günlük anlık görüntü
     implementation 'androidx.work:work-runtime-ktx:2.10.1'
     implementation 'androidx.core:core-ktx:1.16.0'
+    // Videoyu yapay zekâ analizi için küçültme (YouTube'a orijinali gider)
+    implementation 'androidx.media3:media3-transformer:1.5.1'
+    implementation 'androidx.media3:media3-effect:1.5.1'
+    implementation 'androidx.media3:media3-common:1.5.1'
 }

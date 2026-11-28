@@ -38,4 +38,5 @@
     <string name="sorumlulukMetni">Kanal Koçu mustaqil ilova; YouTube, Google, Instagram, Meta yoki TikTok bilan bog\'liq emas va ular tomonidan tasdiqlanmagan.\n\nBallar, taxminlar, trendlar va AI javoblari yordamchi tavsiyalar bo\'lib, xato yoki to\'liq bo\'lmasligi mumkin. Ko\'rishlar, obunachilar, daromad yoki monetizatsiyaga qabul kafolatlanmaydi.\n\nUlashgan kontentingiz, mualliflik huquqi va platforma qoidalariga rioya qilish uchun faqat siz javobgarsiz. AI yaratgan matn va rasmlarni ulashishdan oldin tekshiring.\n\nIlova \"boricha\" taqdim etiladi. Dasturchi undan foydalanishdan kelib chiqadigan zararlar (akkaunt cheklovi, ma\'lumot yoki daromad yo\'qotish) uchun javobgar emas. Ma\'lumot va kalitlar faqat telefoningizda saqlanadi.</string>
     <string name="sorumlulukReddi">Javobgarlikdan voz kechish</string>
     <string name="yardim">Yordam va qo\'llab-quvvatlash</string>
+    <string name="y_kucultuluyor">Video tahlil uchun kichraytirilmoqda… %1$s%%</string>
 </resources>

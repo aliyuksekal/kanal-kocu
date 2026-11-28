@@ -254,7 +254,7 @@ fun KocEkrani(ek0: String = "", metin0: String = "") {
                             val k = Ayar.nesneListesi("aiEkler").firstOrNull { it.optString("u") == u.toString() }
                             val onb = k?.optString("d")?.takeIf { it.isNotBlank() && System.currentTimeMillis() - k.optLong("dz") < 40 * 3_600_000L }
                             dosya = if (onb != null) Gemini.Dosya(onb, k.optString("dm", "video/mp4")) else Gemini.videoYukle(c, u, mime.replace("video/*", "video/mp4"),
-                                { durum = c.getString(R.string.y_yukleniyor, it.toString()) }, { durum = c.getString(R.string.y_izliyor) })
+                                { durum = c.getString(R.string.y_yukleniyor, it.toString()) }, { durum = c.getString(R.string.y_izliyor) }, { durum = c.getString(R.string.y_kucultuluyor, it.toString()) })
                             durum = ""
                             ekKaydet(c, ekx, dosya)
                         }
