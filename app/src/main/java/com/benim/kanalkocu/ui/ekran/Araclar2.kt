@@ -256,7 +256,7 @@ fun KocEkrani(ek0: String = "", metin0: String = "") {
                             dosya = if (onb != null) Gemini.Dosya(onb, k.optString("dm", "video/mp4")) else Gemini.videoYukle(c, u, mime.replace("video/*", "video/mp4"),
                                 { durum = c.getString(R.string.y_yukleniyor, it.toString()) }, { durum = c.getString(R.string.y_izliyor) }, { durum = c.getString(R.string.y_kucultuluyor, it.toString()) })
                             durum = ""
-                            ekKaydet(c, ekx, dosya)
+                            ekKaydet(c, ekx, dosya.takeIf { it?.dogrudan == false })
                         }
                     }
                     val h = Hesaplar.aktif()

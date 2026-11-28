@@ -24,7 +24,8 @@ object Gemini {
         return s
     }
 
-    data class Dosya(val uri: String, val mime: String)
+    /** uri: Gemini dosya adresi; veri: küçük videolar için doğrudan gönderilen base64 (yükleme/bekleme yok) */
+    data class Dosya(val uri: String, val mime: String, val veri: String? = null) { val dogrudan get() = veri != null }
     data class Mesaj(val kullanici: Boolean, val metin: String)
 
     private suspend fun modeller(anahtar: String): List<String> {
@@ -55,7 +56,10 @@ object Gemini {
         val icerik = JSONArray()
         gecmis.forEach { icerik.put(JSONObject().put("role", if (it.kullanici) "user" else "model").put("parts", JSONArray().put(JSONObject().put("text", it.metin)))) }
         val parca = JSONArray()
-        if (dosya != null) parca.put(JSONObject().put("file_data", JSONObject().put("mime_type", dosya.mime).put("file_uri", dosya.uri)))
+        if (dosya != null) {
+            if (dosya.veri != null) parca.put(JSONObject().put("inline_data", JSONObject().put("mime_type", dosya.mime).put("data", dosya.veri)))
+            else parca.put(JSONObject().put("file_data", JSONObject().put("mime_type", dosya.mime).put("file_uri", dosya.uri)))
+        }
         resimler.forEach { (mime, veri) -> parca.put(JSONObject().put("inline_data", JSONObject().put("mime_type", mime).put("data", veri))) }
         parca.put(JSONObject().put("text", istem))
         icerik.put(JSONObject().put("role", "user").put("parts", parca))
@@ -71,12 +75,20 @@ object Gemini {
         val sira = (modeller(anahtar).take(3) + "gemini-flash-latest").distinct().toMutableList()
         var son: ApiHata? = null
         var mi = 0
+        var dusunmeAyari = true
         while (mi < sira.size && mi < 6) {
             val m = sira[mi]
             var deneme = 0
             while (deneme < 3) {
+                // Hız: uzun "düşünme" kapalı/az (SEO ve metin işleri için yeterli)
+                ayar.remove("thinkingConfig")
+                if (dusunmeAyari) when {
+                    Regex("gemini-([3-9]|\\d{2})").containsMatchIn(m) -> ayar.put("thinkingConfig", JSONObject().put("thinkingLevel", "low"))
+                    m.contains("2.5") && m.contains("flash") -> ayar.put("thinkingConfig", JSONObject().put("thinkingBudget", 0))
+                }
                 val r = Ag.istek("POST", TABAN + "v1beta/models/$m:generateContent", mapOf("Content-Type" to "application/json", "x-goog-api-key" to anahtar), govde.toString(), 300_000)
                 if (r.durum == 400 && ayar.has("mediaResolution") && Regex("media_?resolution", RegexOption.IGNORE_CASE).containsMatchIn(r.metin)) { ayar.remove("mediaResolution"); continue }
+                if (r.durum == 400 && ayar.has("thinkingConfig") && Regex("thinking", RegexOption.IGNORE_CASE).containsMatchIn(r.metin)) { dusunmeAyari = false; continue }
                 if (r.durum == 0 && deneme < 1) { deneme++; delay(3000); continue }
                 // İnternet yok / alan adı çözülemedi: yapay zekâ hatası değil, bağlantı hatası
                 if (r.durum == 0 && Regex("resolve host|No address|Network is unreachable|failed to connect|timed out|Connection reset", RegexOption.IGNORE_CASE).containsMatchIn(r.metin)) throw ApiHata("ag", r.metin)
@@ -96,8 +108,10 @@ object Gemini {
                 son = YT.hataCoz(r.durum, r.metin)
                 if (r.durum == 429 || r.durum == 503 || r.durum == 500) {
                     val g = Regex("retry in ([\\d.]+)s", RegexOption.IGNORE_CASE).find(r.metin) ?: Regex("\"retryDelay\":\\s*\"(\\d+)s\"").find(r.metin)
-                    val sn = g?.groupValues?.get(1)?.toDoubleOrNull()?.let { minOf(60, it.toInt() + 2) } ?: if (r.durum == 429) 20 else 5
-                    if (deneme < 2 && !Regex("per ?day|PerDay", RegexOption.IGNORE_CASE).containsMatchIn(r.metin)) { delay(sn * 1000L); deneme++; continue }
+                    // Yoğunluk (503/500): kısa bekle, sonra hemen başka modele geç; kota (429): en fazla 20 sn bekle
+                    val sn = g?.groupValues?.get(1)?.toDoubleOrNull()?.let { minOf(20, it.toInt() + 1) } ?: if (r.durum == 429) 10 else 2
+                    val sinir = if (r.durum == 429) 2 else 1
+                    if (deneme < sinir && !Regex("per ?day|PerDay", RegexOption.IGNORE_CASE).containsMatchIn(r.metin)) { delay(sn * 1000L); deneme++; continue }
                     break
                 }
                 if (r.durum == 404 || (r.durum == 400 && Regex("model|max_?output", RegexOption.IGNORE_CASE).containsMatchIn(r.metin))) {
@@ -140,6 +154,13 @@ object Gemini {
         var uri = uri0; var mime = mime0
         val kucuk = if (Kucult.boyut(c, uri0).let { it < 0 || it > Kucult.SINIR }) { kucultuluyor(0); try { Kucult.yap(c, uri0, kucultuluyor) } catch (_: Exception) { null } } else null
         if (kucuk != null) { uri = Uri.fromFile(kucuk); mime = "video/mp4" }
+        // Hızlı yol: küçük video (kısa Shorts) doğrudan isteğin içinde gider; Dosya API'ye yükleme ve "işleniyor" beklemesi olmaz
+        val son = Kucult.boyut(c, uri)
+        if (son in 1..Kucult.DOGRUDAN) {
+            val b64 = withContext(Dispatchers.IO) { c.contentResolver.openInputStream(uri)!!.use { android.util.Base64.encodeToString(it.readBytes(), android.util.Base64.NO_WRAP) } }
+            kucuk?.delete(); ilerleme(100)
+            return Dosya("", mime.ifBlank { "video/mp4" }.replace("video/*", "video/mp4"), b64)
+        }
         val dosya = withContext(Dispatchers.IO) {
             var gecici: File? = null
             try {

@@ -30,7 +30,9 @@ import kotlin.coroutines.resume
 @UnstableApi
 object Kucult {
     /** Bu boyutun altındaki videolar olduğu gibi gönderilir */
-    const val SINIR = 15L * 1024 * 1024
+    const val SINIR = 8L * 1024 * 1024
+    /** Bu boyutun altındaki videolar yüklenmeden doğrudan istekte gönderilir (Gemini istek sınırı 20 MB, base64 dahil) */
+    const val DOGRUDAN = 12L * 1024 * 1024
 
     fun boyut(c: Context, u: Uri): Long = try { c.contentResolver.openAssetFileDescriptor(u, "r")?.use { it.length } ?: -1 } catch (_: Exception) { -1 }
 

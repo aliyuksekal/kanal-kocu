@@ -588,7 +588,7 @@ fun PaylasEkrani(gelenUri: String, platform0: String) {
                     val u = Uri.parse(o.optString("uri"))
                     val onb = o.optString("dosyaUri").takeIf { it.isNotBlank() && System.currentTimeMillis() - o.optLong("dosyaZaman") < 40 * 3_600_000L }
                     val d = if (onb != null) Gemini.Dosya(onb, o.optString("dosyaMime", "video/mp4")) else Gemini.videoYukle(c, u, o.optString("mime").ifBlank { "video/mp4" }.replace("video/*", "video/mp4"), { yuzde = it; kucult = false }, { yuzde = 100 }, { yuzde = it; kucult = true })
-                    o.put("dosyaUri", d.uri).put("dosyaMime", d.mime).put("dosyaZaman", System.currentTimeMillis())
+                    if (!d.dogrudan) o.put("dosyaUri", d.uri).put("dosyaMime", d.mime).put("dosyaZaman", System.currentTimeMillis())
                     val r = Gemini.json(Gemini.istem(Istem2.video, Istem2.platformAdi(p), Ayar.nisMetni(), Ayar.icerikDili, Istem2.kurallar(p)), .7, d)
                     kaydet(JSONObject(o.toString()).put("sonuc", r).put("p", p))
                 } catch (e: Exception) { hata = e } finally { yuzde = -1 } }
