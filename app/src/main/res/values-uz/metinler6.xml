@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="n_nisler">Bugungi nishalar</string>
+    <string name="n_olculen">%1$s nisha o\'lchandi · %2$s yangi topilma navbatda</string>
+    <string name="n_ilgi">Qiziqishlarim</string>
+    <string name="n_ilgiA">Yoqtirgan mavzularni tanlang. Mos nishalar 💡 bilan belgilanadi va saralash mumkin.</string>
+    <string name="n_f_uygun">⭐ Menga mos</string>
+    <string name="n_f_kesif">✨ Yangi topilmalar</string>
+    <string name="n_f_yukselen">📈 O\'sayotganlar</string>
+    <string name="n_uygun">💡 Sizga mos</string>
+    <string name="n_yeniKesif">✨ Yangi</string>
+    <string name="n_kolay">Oson</string>
+    <string name="n_orta">O\'rta</string>
+    <string name="n_zor">Qiyin</string>
+    <string name="n_gencKanal">%1$s yangi kanal</string>
+    <string name="n_yeniPay">%1$s yangi kanallarga</string>
+    <string name="n_medyan">median %1$s obuna</string>
+    <string name="n_izl14">Ko\'rishlar (top 50, 14 kun)</string>
+    <string name="n_gencKanalA">Yetakchi yangi kanallar</string>
+    <string name="n_medyanA">Median obunachilar</string>
+    <string name="n_patlayanSay">Portlagan videolar</string>
+    <string name="n_girisPlani">AI: Bu nishaga qanday kiraman?</string>
+    <string name="n_yenidenOlc">Jonli qayta o\'lchash</string>
+    <string name="n_deftereEkle">G\'oyalar daftariga qo\'shish</string>
+    <string name="n_uygunYok">Hozircha qiziqishingizga mos nisha yo\'q. Qiziqishlarni tanlang yoki tungi skanerlashni kuting.</string>
+    <string name="n_nisBilgi">Skaner har kecha nishalarni o\'zi o\'lchaydi va o\'sayotgan kanallar qilayotganidan yangi nishalar topadi. Baho = talab + yangi kanallarga tushgan ko\'rish ulushi + portlashlar + past raqobat.</string>
+    <string name="n_kaydet">Saqlash</string>
+    <string name="n_nisOlculmedi">Nishalar birinchi tungi skanerlashdan keyin chiqadi.</string>
+</resources>

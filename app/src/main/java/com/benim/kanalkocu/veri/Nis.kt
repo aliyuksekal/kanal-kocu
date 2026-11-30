@@ -30,7 +30,24 @@ data class NisVideo(
     val resim: String get() = "https://i.ytimg.com/vi/$id/mqdefault.jpg"
 }
 
-data class NisVeri(val guncel: Long, val konular: List<String>, val kanallar: List<NisKanal>, val videolar: List<NisVideo>)
+/** Gece tarayıcısının ölçtüğü bir niş (arama kelimesi) */
+data class NisOlcum(
+    val kelime: String, val konu: String, val puan: Int, val onceki: Int?, val kesif: Boolean, val olcum: String, val ilk: String,
+    val toplamIzl: Long, val gencPay: Double, val gencKanal: Int, val medyanAbone: Long, val patlayan: Int, val shortsOran: Double,
+    val kat: String, val kanallar: List<String>, val videolar: List<String>
+) {
+    /** 0 kolay, 1 orta, 2 zor */
+    val karar: Int get() = if (gencPay >= 0.35) 0 else if (gencPay >= 0.15) 1 else 2
+    val trend: Int get() = onceki?.let { puan - it } ?: 0
+    val yeni: Boolean get() = kesif && Nis.gunFarki(ilk) <= 4
+    val ad: String get() = kelime.split(" ").joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }
+}
+
+data class NisVeri(val guncel: Long, val konular: List<String>, val kanallar: List<NisKanal>, val videolar: List<NisVideo>,
+                   val nisler: List<NisOlcum> = emptyList(), val kesifSirada: Int = 0) {
+    val kanalHarita: Map<String, NisKanal> by lazy { kanallar.associateBy { it.id } }
+    val videoHarita: Map<String, NisVideo> by lazy { videolar.associateBy { it.id } }
+}
 
 /** Canlı arama sonucu. karar: 0 = yeni kanallar kazanıyor, 1 = karışık, 2 = büyük kanallar hâkim */
 data class CanliSonuc(val kanallar: List<NisKanal>, val videolar: List<NisVideo>, val karar: Int, val gencPay: Double, val medyanAbone: Long)
@@ -82,7 +99,12 @@ object Nis {
             NisVideo(v.optString("id"), v.optString("b"), v.optString("k"), v.optString("ka"), v.optString("y"),
                 v.optLong("i"), v.optInt("s"), v.optString("c"), v.optString("t"), v.optLong("a"), v.optDouble("x", 0.0))
         }
-        return NisVeri(tarihOku(j.optString("guncel")), j.optJSONArray("konular").metinler(), kanallar, videolar)
+        val nisler = j.optJSONArray("nisler").nesneler().map { n ->
+            NisOlcum(n.optString("k"), n.optString("t"), n.optInt("p"), if (n.has("op")) n.optInt("op") else null, n.optInt("y") == 1,
+                n.optString("olc"), n.optString("ilk"), n.optLong("ti"), n.optDouble("gp", 0.0), n.optInt("yk"), n.optLong("ma"), n.optInt("px"),
+                n.optDouble("sk", 0.0), n.optString("c"), n.optJSONArray("kn").metinler(), n.optJSONArray("vd").metinler())
+        }.filter { it.kelime.isNotBlank() }
+        return NisVeri(tarihOku(j.optString("guncel")), j.optJSONArray("konular").metinler(), kanallar, videolar, nisler, j.optInt("kesif"))
     }
 
     /* ---------- Canlı arama (kullanıcının kendi API anahtarıyla, ~102 birim) ---------- */
@@ -145,6 +167,40 @@ object Nis {
         "1) What this niche is and why it works now; 2) Saturation verdict (easy / medium / hard to enter) with one-line reason; " +
         "3) Can it be done faceless with free AI tools, and how; 4) How to stand out from this channel; 5) Five concrete video ideas. " +
         "Use '• ' bullets. No markdown symbols like * or #, no tables. Under 260 words."
+
+    /* ---------- Sana uygun mu ---------- */
+    private val KOK = Regex("[^\\p{L}0-9]+")
+    fun ilgiler(): Set<String> = Ayar.s("nisIlgi").split("|").filter { it.isNotBlank() }.toSet()
+    fun ilgiKoy(s: Set<String>) = Ayar.koy("nisIlgi", s.joinToString("|"))
+
+    /** Kullanıcının kanal nişinden ve kanal adından anahtar kelimeler */
+    private fun benimKelimeler(): Set<String> =
+        (Ayar.nisMetni() + " " + Ayar.kanalAd).lowercase().split(KOK).filter { it.length >= 4 && it !in GENEL }.toSet()
+    private val GENEL = setOf("channel", "kanal", "videos", "video", "youtube", "shorts", "short", "daily", "with", "from", "about", "that", "this",
+        "official", "studio", "media", "kanalı", "günlük", "için", "ve", "the", "and", "lab", "stats", "tv")
+
+    fun uygunMu(n: NisOlcum, ilgi: Set<String> = ilgiler(), kelimeler: Set<String> = benimKelimeler()): Boolean {
+        if (n.konu in ilgi) return true
+        val metin = (n.kelime + " " + n.konu).lowercase()
+        return kelimeler.any { metin.contains(it) }
+    }
+
+    /* ---------- Yapay zekâ: nişe giriş planı ---------- */
+    private const val GIRIS = "You are a YouTube growth strategist. Reply in {ui}. A beginner wants to start a faceless channel in the niche \"{0}\" (topic: {1}). " +
+        "Data from the last 14 days for this search: the top 50 videos got {2} views; {3}% of those views went to channels younger than 1 year; " +
+        "{4} young channels are ranking; median subscribers of ranking channels: {5}; {6} videos got 3x+ more views than their channel's subscribers; Shorts share {7}%. " +
+        "Rising channels here: {8}. Breakout video titles: {9}. The user's own channel niche: {10}.\n" +
+        "Write, each section starting with an emoji heading on its own line: 1) Verdict: is it worth entering now and why; " +
+        "2) The winning format (Shorts or long, length, style, hooks) inferred from the titles; 3) A unique angle to stand out; " +
+        "4) How to produce it faceless with free AI tools; 5) Ten ready-to-use English video titles; 6) A simple first-7-days plan. " +
+        "Use '• ' bullets. No markdown symbols like * or #, no tables. Under 380 words."
+
+    suspend fun aiGiris(n: NisOlcum, d: NisVeri): String {
+        val kanallar = n.kanallar.mapNotNull { d.kanalHarita[it]?.ad }.take(6).joinToString(", ")
+        val basliklar = n.videolar.mapNotNull { d.videoHarita[it]?.baslik }.take(6).joinToString(" | ")
+        return Gemini.sor(Gemini.istem(GIRIS, n.kelime, n.konu, n.toplamIzl, (n.gencPay * 100).roundToInt(), n.gencKanal, n.medyanAbone, n.patlayan,
+            (n.shortsOran * 100).roundToInt(), kanallar.ifBlank { "unknown" }, basliklar.ifBlank { "unknown" }, Ayar.nisMetni().ifBlank { "not set" }), sicaklik = 0.7).trim()
+    }
 
     suspend fun aiYorum(k: NisKanal): String {
         val basliklar = try { YT.sonVideolar("UU" + k.id.drop(2), 12, 360).joinToString(" | ") { it.baslik } } catch (_: Exception) { "" }

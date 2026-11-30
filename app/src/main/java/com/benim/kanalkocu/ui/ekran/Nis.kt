@@ -20,6 +20,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Book
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ContentCopy
@@ -34,6 +37,7 @@ import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -54,6 +58,7 @@ import com.benim.kanalkocu.veri.Ayar
 import com.benim.kanalkocu.veri.CanliSonuc
 import com.benim.kanalkocu.veri.Nis
 import com.benim.kanalkocu.veri.NisKanal
+import com.benim.kanalkocu.veri.NisOlcum
 import com.benim.kanalkocu.veri.NisVeri
 import com.benim.kanalkocu.veri.NisVideo
 import com.benim.kanalkocu.veri.hataMetni
@@ -69,8 +74,8 @@ private fun gunMs(gun: String): Long = tarihOku(if (gun.length == 10) gun + "T00
 @Composable
 fun NisEkrani() {
     Ayar.surum
-    var sekme by remember { mutableStateOf(Ayar.s("nisSekme", "kanal")) }
-    val sk = listOf("kanal" to "🚀 " + stringResource(R.string.n_yukselen), "video" to "🔥 " + stringResource(R.string.n_patlayan), "canli" to "🔎 " + stringResource(R.string.n_canli))
+    var sekme by remember { mutableStateOf(Ayar.s("nisSekme", "nis")) }
+    val sk = listOf("nis" to "🎯 " + stringResource(R.string.n_nisler), "kanal" to "🚀 " + stringResource(R.string.n_yukselen), "video" to "🔥 " + stringResource(R.string.n_patlayan), "canli" to "🔎 " + stringResource(R.string.n_canli))
     CipSatiri(sk, sk.firstOrNull { it.first == sekme } ?: sk[0], { it.second }) { sekme = it.first; Ayar.koy("nisSekme", it.first) }
     if (sekme == "canli") { CanliArama(); return }
     Yukle("nisdb", yukle = { Nis.veritabani() }) { d, _ ->
@@ -80,7 +85,11 @@ fun NisEkrani() {
             }
         } else {
             Soluk(stringResource(R.string.n_guncel, Bicim.goreli(d.guncel), Bicim.tam(d.kanallar.size)), Modifier.padding(horizontal = 4.dp, vertical = 4.dp))
-            if (sekme == "video") VideoListesi(d) else KanalListesi(d)
+            when (sekme) {
+                "video" -> VideoListesi(d)
+                "kanal" -> KanalListesi(d)
+                else -> NislerListesi(d) { kelime -> Ayar.koy("nisCanliQ", kelime); Ayar.bKoy("nisCanliOto", true); sekme = "canli"; Ayar.koy("nisSekme", "canli") }
+            }
         }
     }
 }
@@ -297,6 +306,8 @@ private fun CanliArama() {
             try { Ayar.koy("nisCanliQ", q.trim()); sonuc = Nis.canliAra(q) } catch (ex: Exception) { bildir(hataMetni(c, ex)) }
         }
     }
+    // "Canlı yeniden ölç" ile gelindiyse hemen ara
+    LaunchedEffect(Unit) { if (Ayar.b("nisCanliOto")) { Ayar.bKoy("nisCanliOto", false); ara() } }
     Kart {
         Soluk(stringResource(R.string.n_canliA))
         Spacer(Modifier.height(10.dp))
@@ -327,4 +338,176 @@ private fun CanliArama() {
         Kart { s.videolar.take(20).forEach { NisVideoSatiri(it) } }
     }
     secili?.let { k -> KanalDetay(k) { secili = null } }
+}
+
+/* ---------- Bugünün nişleri ---------- */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NislerListesi(d: NisVeri, canliOlc: (String) -> Unit) {
+    val bildir = LocalBildir.current; val c = LocalContext.current
+    Ayar.surum
+    var filtre by remember { mutableStateOf(Ayar.s("nisFiltre", "")) }
+    var konu by remember { mutableStateOf("") }
+    var goster by remember { mutableIntStateOf(40) }
+    var seciliNis by remember { mutableStateOf<NisOlcum?>(null) }
+    var seciliKanal by remember { mutableStateOf<NisKanal?>(null) }
+    var ilgiAc by remember { mutableStateOf(false) }
+    val ilgi = Nis.ilgiler()
+
+    if (d.nisler.isEmpty()) { Kart { BosDurum(Icons.Rounded.Explore, stringResource(R.string.n_nisOlculmedi), stringResource(R.string.n_nisBilgi)) }; return }
+    Soluk(stringResource(R.string.n_olculen, Bicim.tam(d.nisler.size), Bicim.tam(d.kesifSirada)), Modifier.padding(horizontal = 4.dp))
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        val filtreler = listOf("" to stringResource(R.string.tumu), "uygun" to stringResource(R.string.n_f_uygun), "kesif" to stringResource(R.string.n_f_kesif),
+            "yukselen" to stringResource(R.string.n_f_yukselen), "s" to "Shorts", "u" to stringResource(R.string.n_uzun))
+        CipSatiri(filtreler, filtreler.firstOrNull { it.first == filtre }, { it.second }, Modifier.weight(1f)) { filtre = it.first; Ayar.koy("nisFiltre", it.first); goster = 40 }
+        Spacer(Modifier.width(6.dp))
+        SimgeButon(Icons.Rounded.Tune, renk = if (ilgi.isNotEmpty()) Renk.vurgu else null) { ilgiAc = true }
+    }
+    val tumu = stringResource(R.string.tumu); val konuTumu = stringResource(R.string.n_konu) + ": " + tumu
+    val konular = remember(d) { d.nisler.map { it.konu }.filter { it.isNotBlank() }.distinct() }
+    CipSatiri(listOf("") + konular, konu, { if (it.isEmpty()) konuTumu else it }) { konu = it; goster = 40 }
+
+    val liste = remember(d, filtre, konu, ilgi, Ayar.surum) {
+        d.nisler.filter { n ->
+            (konu.isEmpty() || n.konu == konu) && when (filtre) {
+                "uygun" -> Nis.uygunMu(n, ilgi)
+                "kesif" -> n.kesif
+                "yukselen" -> n.trend > 0
+                "s" -> n.shortsOran >= 0.5
+                "u" -> n.shortsOran < 0.5
+                else -> true
+            }
+        }.let { l -> if (filtre == "yukselen") l.sortedByDescending { it.trend } else l }
+    }
+    Kart {
+        if (liste.isEmpty()) BosDurum(Icons.Rounded.Explore, stringResource(if (filtre == "uygun") R.string.n_uygunYok else R.string.n_sonucYok)) {
+            if (filtre == "uygun") IkinciButon(stringResource(R.string.n_ilgi), simge = Icons.Rounded.Tune) { ilgiAc = true }
+        }
+        else liste.take(goster).forEachIndexed { i, n -> NisKarti(i + 1, n, Nis.uygunMu(n, ilgi)) { seciliNis = n } }
+    }
+    if (liste.size > goster) IkinciButon(stringResource(R.string.n_dahaFazla) + " (" + Bicim.tam(liste.size - goster) + ")", Modifier.fillMaxWidth()) { goster += 40 }
+    Bilgi(stringResource(R.string.n_nisBilgi))
+
+    seciliNis?.let { n -> NisDetay(n, d, { seciliNis = null }, { k -> seciliNis = null; seciliKanal = k }, { seciliNis = null; canliOlc(n.kelime) }) }
+    seciliKanal?.let { k -> KanalDetay(k) { seciliKanal = null } }
+    if (ilgiAc) {
+        var secim by remember { mutableStateOf(ilgi) }
+        AltSayfa({ ilgiAc = false }) {
+            Text(stringResource(R.string.n_ilgi), fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Soluk(stringResource(R.string.n_ilgiA), Modifier.padding(vertical = 6.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                (d.konular + konular).distinct().forEach { t -> Cip(t, t in secim) { secim = if (t in secim) secim - t else secim + t } }
+            }
+            Spacer(Modifier.height(14.dp))
+            AnaButon(stringResource(R.string.n_kaydet), Modifier.fillMaxWidth()) { Nis.ilgiKoy(secim); ilgiAc = false; bildir(c.getString(R.string.kaydedildi)) }
+        }
+    }
+}
+
+private fun kararRengi(k: Int) = when (k) { 0 -> Renk.yesil; 1 -> Renk.sari; else -> Renk.kirmizi }
+private fun kararTur(k: Int) = when (k) { 0 -> RozetTur.YESIL; 1 -> RozetTur.SARI; else -> RozetTur.KIRMIZI }
+
+@Composable
+private fun kararAdi(k: Int) = stringResource(when (k) { 0 -> R.string.n_kolay; 1 -> R.string.n_orta; else -> R.string.n_zor })
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NisKarti(sira: Int, n: NisOlcum, uygun: Boolean, tikla: () -> Unit) {
+    val e = LocalEk.current
+    Row(Modifier.fillMaxWidth().clickable(onClick = tikla).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("$sira", Modifier.width(26.dp), color = e.soluk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(n.ad, Modifier.weight(1f, fill = false), fontWeight = FontWeight.Bold, fontSize = 15.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (n.trend != 0) { Spacer(Modifier.width(6.dp)); Text((if (n.trend > 0) "▲" else "▼") + kotlin.math.abs(n.trend), color = if (n.trend > 0) Renk.yesil else Renk.kirmizi, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+            }
+            Soluk(n.konu + " · " + Bicim.kisa(n.toplamIzl) + " " + stringResource(R.string.izlenme), maxSatir = 1)
+            FlowRow(Modifier.padding(top = 5.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Rozet(kararAdi(n.karar), kararTur(n.karar))
+                if (uygun) Rozet(stringResource(R.string.n_uygun), RozetTur.SARI)
+                if (n.yeni) Rozet(stringResource(R.string.n_yeniKesif), RozetTur.ATES)
+                Rozet(stringResource(R.string.n_yeniPay, Bicim.yuzde(n.gencPay)))
+                if (n.gencKanal > 0) Rozet(stringResource(R.string.n_gencKanal, Bicim.tam(n.gencKanal)))
+                if (n.shortsOran >= 0.5) Rozet("Shorts")
+            }
+        }
+        Spacer(Modifier.width(8.dp))
+        Box(Modifier.size(44.dp).clip(CircleShape).background(puanRengi(n.puan).copy(alpha = .16f)).border(1.5.dp, puanRengi(n.puan), CircleShape), contentAlignment = Alignment.Center) {
+            Text("${n.puan}", color = puanRengi(n.puan), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+        }
+    }
+    Box(Modifier.fillMaxWidth().height(1.dp).background(e.cizgi.copy(alpha = .5f)))
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NisDetay(n: NisOlcum, d: NisVeri, kapat: () -> Unit, kanalAc: (NisKanal) -> Unit, canliOlc: () -> Unit) {
+    val c = LocalContext.current; val g = LocalGezgin.current; val bildir = LocalBildir.current; val e = LocalEk.current
+    var plan by remember(n.kelime) { mutableStateOf<String?>(null) }
+    val (mesgul, is_) = rememberIs()
+    AltSayfa(kapat) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(n.ad, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+                Soluk(n.konu + (KAT_ADI[n.kat]?.let { " · " + stringResource(it) } ?: "") + " · " + Bicim.goreli(gunMs(n.olcum)))
+                FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (Nis.uygunMu(n)) Rozet(stringResource(R.string.n_uygun), RozetTur.SARI)
+                    if (n.yeni) Rozet(stringResource(R.string.n_yeniKesif), RozetTur.ATES)
+                    if (n.shortsOran >= 0.5) Rozet("Shorts " + Bicim.yuzde(n.shortsOran)) else Rozet(stringResource(R.string.n_uzun))
+                }
+            }
+            PuanHalkasi(n.puan, stringResource(R.string.n_puan), 80.dp)
+        }
+        val renk = kararRengi(n.karar)
+        Column(Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(16.dp)).background(renk.copy(alpha = .12f))
+            .border(1.dp, renk.copy(alpha = .45f), RoundedCornerShape(16.dp)).padding(12.dp)) {
+            Text(stringResource(when (n.karar) { 0 -> R.string.n_karar0; 1 -> R.string.n_karar1; else -> R.string.n_karar2 }), fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(6.dp)); Cubuk(n.gencPay)
+            Soluk(stringResource(R.string.n_gencPay, Bicim.yuzde(n.gencPay)), Modifier.padding(top = 6.dp))
+        }
+        Spacer(Modifier.height(8.dp))
+        IstatIzgara(
+            { m -> Istat(Bicim.kisa(n.toplamIzl), stringResource(R.string.n_izl14), m, simge = Icons.Rounded.Visibility, simgeRenk = Renk.mavi) },
+            { m -> Istat(Bicim.tam(n.gencKanal), stringResource(R.string.n_gencKanalA), m, simge = Icons.Rounded.TrendingUp, simgeRenk = Renk.yesil) },
+            { m -> Istat(Bicim.kisa(n.medyanAbone), stringResource(R.string.n_medyanA), m, simge = Icons.Rounded.People, simgeRenk = Renk.vurgu) },
+            { m -> Istat(Bicim.tam(n.patlayan), stringResource(R.string.n_patlayanSay), m, simge = Icons.Rounded.Insights, simgeRenk = Renk.turuncu) }
+        )
+        val r = Nis.rpm(n.kat, n.shortsOran)
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(14.dp)).background(e.kart2).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.material3.Icon(Icons.Rounded.Payments, null, tint = Renk.yesil, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
+            Column(Modifier.weight(1f)) { Soluk(stringResource(R.string.n_rpm)); Text("$" + "%.2f".format(r.first) + " – $" + "%.2f".format(r.second), fontWeight = FontWeight.Bold) }
+        }
+        Spacer(Modifier.height(12.dp))
+        AnaButon(stringResource(R.string.n_girisPlani), Modifier.fillMaxWidth(), Icons.Rounded.AutoAwesome, mesgul = mesgul) {
+            if (Ayar.aiAnahtar.isBlank()) { bildir(c.getString(R.string.aiGerekli)); kapat(); g.git("ayarlar") }
+            else is_ { try { plan = Nis.aiGiris(n, d) } catch (ex: Exception) { bildir(hataMetni(c, ex)) } }
+        }
+        plan?.let { y ->
+            Column(Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(14.dp)).background(Renk.vurgu.copy(alpha = .08f))
+                .border(1.dp, Renk.vurgu.copy(alpha = .3f), RoundedCornerShape(14.dp)).padding(12.dp)) {
+                Text(y, fontSize = 14.sp, lineHeight = 21.sp)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    SimgeButon(Icons.Rounded.ContentCopy) { kopyala(c, y); bildir(c.getString(R.string.kopyalandi)) }
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (Ayar.hazir()) IkinciButon(stringResource(R.string.n_yenidenOlc), simge = Icons.Rounded.Refresh, kucuk = true) { canliOlc() }
+            IkinciButon(stringResource(R.string.n_deftereEkle), simge = Icons.Rounded.Book, kucuk = true) {
+                bildir(c.getString(if (Ayar.fikirEkle(n.ad, n.konu + " · " + c.getString(R.string.n_puan) + " " + n.puan)) R.string.deftereEklendi else R.string.zatenDefterde))
+            }
+            IkinciButon("YouTube", simge = Icons.AutoMirrored.Rounded.OpenInNew, kucuk = true) { disariAc(c, "https://www.youtube.com/results?search_query=" + Rota.k(n.kelime)) }
+        }
+        val kanallar = n.kanallar.mapNotNull { d.kanalHarita[it] }
+        if (kanallar.isNotEmpty()) {
+            BolumBaslik("🚀 " + stringResource(R.string.n_yukselen))
+            kanallar.forEach { k -> KanalSatiri(k) { kanalAc(k) } }
+        }
+        val videolar = n.videolar.mapNotNull { d.videoHarita[it] }
+        if (videolar.isNotEmpty()) {
+            BolumBaslik("🔥 " + stringResource(R.string.n_patlayan))
+            videolar.forEach { NisVideoSatiri(it) }
+        }
+    }
 }

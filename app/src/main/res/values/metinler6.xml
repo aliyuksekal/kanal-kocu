@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="n_nisler">Today\'s niches</string>
+    <string name="n_olculen">%1$s niches measured · %2$s new discoveries queued</string>
+    <string name="n_ilgi">My interests</string>
+    <string name="n_ilgiA">Pick the topics you like. Matching niches get a 💡 mark and you can filter them.</string>
+    <string name="n_f_uygun">⭐ Fits me</string>
+    <string name="n_f_kesif">✨ New discoveries</string>
+    <string name="n_f_yukselen">📈 Rising</string>
+    <string name="n_uygun">💡 Fits you</string>
+    <string name="n_yeniKesif">✨ New</string>
+    <string name="n_kolay">Easy</string>
+    <string name="n_orta">Medium</string>
+    <string name="n_zor">Hard</string>
+    <string name="n_gencKanal">%1$s new channels</string>
+    <string name="n_yeniPay">%1$s to new channels</string>
+    <string name="n_medyan">median %1$s subs</string>
+    <string name="n_izl14">Views (top 50, 14 days)</string>
+    <string name="n_gencKanalA">New channels ranking</string>
+    <string name="n_medyanA">Median subscribers</string>
+    <string name="n_patlayanSay">Breakout videos</string>
+    <string name="n_girisPlani">AI: How do I enter this niche?</string>
+    <string name="n_yenidenOlc">Re-measure live</string>
+    <string name="n_deftereEkle">Save to idea notebook</string>
+    <string name="n_uygunYok">No niche fits your interests yet. Pick your interests or wait for tonight\'s scan.</string>
+    <string name="n_nisBilgi">Every night the scanner measures niches by itself and discovers new ones from what rising channels make. Score = demand + share of views going to new channels + breakouts + low competition.</string>
+    <string name="n_kaydet">Save</string>
+    <string name="n_nisOlculmedi">Niches will appear after the first nightly scan.</string>
+</resources>

@@ -47,11 +47,13 @@ APK her zaman `imza/deneme.p12` ile imzalanır (Google girişi bu SHA-1 ile eşl
 ## Niş Bulucu (NexLev benzeri)
 
 Alt menüde **Niş** sekmesi:
+- **🎯 Bugünün nişleri:** Tarayıcının her gece kendisi ölçtüğü nişler, niş puanına göre sıralı (talep + izlenmenin yeni kanallara giden payı + patlayan videolar + düşük rekabet). Kolay/orta/zor kararı, trend oku, ✨ yeni keşif ve 💡 sana uygun işaretleri, ilgi alanı seçimi, AI "bu nişe nasıl girerim" planı.
 - **Yükselen kanallar:** yeni açılıp hızla büyüyen kanallar. Fırsat puanı, günlük abone/izlenme artışı, konu, kanal yaşı, Shorts/uzun ve abone filtreleri.
 - **Patlayan videolar:** son 30 günde kanalın abone sayısının en az 3 katı izlenen videolar.
 - **Canlı ara:** bir konuyu kullanıcının kendi API anahtarıyla anında tarar (~102 birim), "yeni kanallar burada kazanıyor mu?" kararını verir.
 - Kanal detayında tahmini RPM, tahmini aylık gelir ve Gemini ile **AI niş yorumu**.
 
 Veritabanını her gece `.github/workflows/nis-tara.yml` doldurur (`tarayici/nis_tara.py`, konular `tarayici/tohumlar.txt`).
+Tarayıcı **kendi kendine konu keşfeder:** yükselen kanalların ve patlayan videoların başlıklarında en az 3 farklı kanalın kullandığı kelime öbeklerini ve en iyi nişlerin YouTube arama önerilerini yeni niş olarak ekler, ertesi gece arar ve ölçer. Zayıf çıkanlar kendiliğinden elenir.
 Sonuç `nis` dalına yazılır, uygulama `nis/nis.json` dosyasını indirir.
 **Gerekli gizli:** `YT_ANAHTAR` (YouTube Data API v3 anahtarı) — Settings → Secrets and variables → Actions.

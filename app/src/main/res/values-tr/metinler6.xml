@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="n_nisler">Bugünün nişleri</string>
+    <string name="n_olculen">%1$s niş ölçüldü · %2$s yeni keşif sırada</string>
+    <string name="n_ilgi">İlgi alanlarım</string>
+    <string name="n_ilgiA">Sevdiğin konuları seç. Uyan nişler 💡 ile işaretlenir ve süzebilirsin.</string>
+    <string name="n_f_uygun">⭐ Bana uygun</string>
+    <string name="n_f_kesif">✨ Yeni keşifler</string>
+    <string name="n_f_yukselen">📈 Yükselenler</string>
+    <string name="n_uygun">💡 Sana uygun</string>
+    <string name="n_yeniKesif">✨ Yeni</string>
+    <string name="n_kolay">Kolay</string>
+    <string name="n_orta">Orta</string>
+    <string name="n_zor">Zor</string>
+    <string name="n_gencKanal">%1$s yeni kanal</string>
+    <string name="n_yeniPay">%1$s yeni kanallara</string>
+    <string name="n_medyan">ortanca %1$s abone</string>
+    <string name="n_izl14">İzlenme (ilk 50, 14 gün)</string>
+    <string name="n_gencKanalA">Öne çıkan yeni kanal</string>
+    <string name="n_medyanA">Ortanca abone</string>
+    <string name="n_patlayanSay">Patlayan video</string>
+    <string name="n_girisPlani">AI: Bu nişe nasıl girerim?</string>
+    <string name="n_yenidenOlc">Canlı yeniden ölç</string>
+    <string name="n_deftereEkle">Fikir defterine ekle</string>
+    <string name="n_uygunYok">Henüz ilgi alanına uyan niş yok. İlgi alanlarını seç ya da bu geceki taramayı bekle.</string>
+    <string name="n_nisBilgi">Tarayıcı her gece nişleri kendisi ölçer ve yükselen kanalların yaptıklarından yeni nişler keşfeder. Puan = talep + izlenmenin yeni kanallara giden payı + patlamalar + düşük rekabet.</string>
+    <string name="n_kaydet">Kaydet</string>
+    <string name="n_nisOlculmedi">Nişler ilk gece taramasından sonra görünecek.</string>
+</resources>

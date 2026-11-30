@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="n_nisler">今日细分领域</string>
+    <string name="n_olculen">已测量 %1$s 个细分 · %2$s 个新发现排队中</string>
+    <string name="n_ilgi">我的兴趣</string>
+    <string name="n_ilgiA">选择你喜欢的主题。匹配的细分会标记 💡，并可筛选。</string>
+    <string name="n_f_uygun">⭐ 适合我</string>
+    <string name="n_f_kesif">✨ 新发现</string>
+    <string name="n_f_yukselen">📈 上升中</string>
+    <string name="n_uygun">💡 适合你</string>
+    <string name="n_yeniKesif">✨ 新</string>
+    <string name="n_kolay">容易</string>
+    <string name="n_orta">中等</string>
+    <string name="n_zor">困难</string>
+    <string name="n_gencKanal">%1$s 个新频道</string>
+    <string name="n_yeniPay">%1$s 流向新频道</string>
+    <string name="n_medyan">订阅中位数 %1$s</string>
+    <string name="n_izl14">观看（前 50，14 天）</string>
+    <string name="n_gencKanalA">上榜新频道</string>
+    <string name="n_medyanA">订阅中位数</string>
+    <string name="n_patlayanSay">爆款视频</string>
+    <string name="n_girisPlani">AI：我该如何进入这个细分？</string>
+    <string name="n_yenidenOlc">实时重新测量</string>
+    <string name="n_deftereEkle">加入创意笔记本</string>
+    <string name="n_uygunYok">暂无符合你兴趣的细分。请选择兴趣或等待今晚的扫描。</string>
+    <string name="n_nisBilgi">扫描器每晚自动测量细分，并从上升频道的内容中发现新细分。评分 = 需求 + 新频道观看占比 + 爆款 + 低竞争。</string>
+    <string name="n_kaydet">保存</string>
+    <string name="n_nisOlculmedi">首次夜间扫描后将显示细分领域。</string>
+</resources>

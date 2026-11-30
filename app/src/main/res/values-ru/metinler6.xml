@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="n_nisler">Ниши дня</string>
+    <string name="n_olculen">Измерено ниш: %1$s · в очереди новых: %2$s</string>
+    <string name="n_ilgi">Мои интересы</string>
+    <string name="n_ilgiA">Выберите любимые темы. Подходящие ниши получат 💡, их можно отфильтровать.</string>
+    <string name="n_f_uygun">⭐ Подходит мне</string>
+    <string name="n_f_kesif">✨ Новые находки</string>
+    <string name="n_f_yukselen">📈 Растущие</string>
+    <string name="n_uygun">💡 Подходит вам</string>
+    <string name="n_yeniKesif">✨ Новое</string>
+    <string name="n_kolay">Легко</string>
+    <string name="n_orta">Средне</string>
+    <string name="n_zor">Сложно</string>
+    <string name="n_gencKanal">%1$s новых каналов</string>
+    <string name="n_yeniPay">%1$s новым каналам</string>
+    <string name="n_medyan">медиана %1$s подп.</string>
+    <string name="n_izl14">Просмотры (топ 50, 14 дней)</string>
+    <string name="n_gencKanalA">Новые каналы в топе</string>
+    <string name="n_medyanA">Медиана подписчиков</string>
+    <string name="n_patlayanSay">Взрывные видео</string>
+    <string name="n_girisPlani">AI: как войти в эту нишу?</string>
+    <string name="n_yenidenOlc">Измерить заново</string>
+    <string name="n_deftereEkle">В блокнот идей</string>
+    <string name="n_uygunYok">Пока нет ниш по вашим интересам. Выберите интересы или дождитесь ночного сканирования.</string>
+    <string name="n_nisBilgi">Каждую ночь сканер сам измеряет ниши и находит новые по тому, что снимают растущие каналы. Оценка = спрос + доля просмотров новых каналов + взрывы + низкая конкуренция.</string>
+    <string name="n_kaydet">Сохранить</string>
+    <string name="n_nisOlculmedi">Ниши появятся после первого ночного сканирования.</string>
+</resources>
