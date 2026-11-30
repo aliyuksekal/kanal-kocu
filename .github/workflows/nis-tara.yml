@@ -35,7 +35,7 @@ jobs:
           YT_ANAHTAR: ${{ secrets.YT_ANAHTAR }}
         run: python3 -I tarayici/nis_tara.py tarayici/tohumlar.txt /tmp/nis/eski.json /tmp/nis/veri.json /tmp/nis/nis.json
 
-      - name: 'nis' dalına yaz
+      - name: Sonucu nis dalına yaz
         run: |
           git config user.name "Nis Tarayici"
           git config user.email "kanalkocu@users.noreply.github.com"

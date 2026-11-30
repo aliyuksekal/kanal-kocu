@@ -4,3 +4,4 @@ build/
 app/build/
 *.log
 imza/yukleme.p12
+__pycache__/
