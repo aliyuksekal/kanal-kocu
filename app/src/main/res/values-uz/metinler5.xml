@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nisKisa">Nisha</string>
+    <string name="nisBulucu">Nisha topuvchi</string>
+    <string name="n_yukselen">O\'sayotgan kanallar</string>
+    <string name="n_patlayan">Portlagan videolar</string>
+    <string name="n_canli">Jonli qidiruv</string>
+    <string name="n_guncel">Yangilandi %1$s · %2$s kanal</string>
+    <string name="n_dbYok">Baza hali tayyor emas</string>
+    <string name="n_dbYokA">Tungi skanerlash hali ishlamagan. Hozircha Jonli qidiruvdan foydalaning, u o\'z API kalitingiz bilan ishlaydi.</string>
+    <string name="n_ara">Kanal yoki mavzu bo\'yicha saralash</string>
+    <string name="n_konu">Mavzu</string>
+    <string name="n_yas">Kanal yoshi</string>
+    <string name="n_yas3">≤ 3 oy</string>
+    <string name="n_yas6">≤ 6 oy</string>
+    <string name="n_yas12">≤ 1 yil</string>
+    <string name="n_bicim">Format</string>
+    <string name="n_uzun">Uzun videolar</string>
+    <string name="n_abone">Obunachilar</string>
+    <string name="n_a1">&lt; 10K</string>
+    <string name="n_a2">10K–100K</string>
+    <string name="n_a3">&gt; 100K</string>
+    <string name="n_sirala">Saralash</string>
+    <string name="n_s_puan">Imkoniyat</string>
+    <string name="n_s_buyume">Eng tez o\'sayotgan</string>
+    <string name="n_s_oran">Ko\'rish / obuna</string>
+    <string name="n_s_yeni">Eng yangi</string>
+    <string name="n_puan">Imkoniyat bahosi</string>
+    <string name="n_gunlukAbone">obuna/kun</string>
+    <string name="n_gunlukIzl">ko\'rish/kun</string>
+    <string name="n_ortIzl">Video boshiga o\'rtacha ko\'rish</string>
+    <string name="n_acildi">Ochilgan %1$s</string>
+    <string name="n_rpm">Taxminiy RPM</string>
+    <string name="n_gelir">Taxminiy oylik daromad</string>
+    <string name="n_tahminiA">Toifa va Shorts ulushiga ko\'ra taxmin. Haqiqiy RPM tomoshabin mamlakatiga bog\'liq.</string>
+    <string name="n_aiYorum">AI nisha tahlili</string>
+    <string name="n_kanalAnalizi">Kanalni to\'liq tahlil qilish</string>
+    <string name="n_rakipEkle">Raqiblarga qo\'shish</string>
+    <string name="n_dahaFazla">Ko\'proq ko\'rsatish</string>
+    <string name="n_canliA">Ushbu mavzuni YouTube\'ning so\'nggi 30 kunida qidiradi va yangi kanallar hali ham yutishi mumkinligini tekshiradi. Kunlik 10 000 API birligidan taxminan 100 tasini ishlatadi.</string>
+    <string name="n_karar0">🟢 Bu yerda yangi kanallar yutmoqda. Kirish uchun yaxshi vaqt.</string>
+    <string name="n_karar1">🟡 Aralash. Aniq yondashuv bilan mumkin.</string>
+    <string name="n_karar2">🔴 Katta kanallar ustun. Kirish qiyin.</string>
+    <string name="n_gencPay">Ko\'rishlarning %1$s qismi 1 yoshdan kichik kanallarga tushadi</string>
+    <string name="n_medyanAbone">Yetakchi kanallar obunachilari medianasi: %1$s</string>
+    <string name="n_sonucYok">Bu filtrlarga mos natija yo\'q</string>
+    <string name="n_bilgi">Imkoniyat = yosh kanal + video boshiga ko\'p ko\'rish + tez kunlik o\'sish. Baza har kecha o\'sadi.</string>
+    <string name="n_buyume">Obunachilar o\'sishi</string>
+    <string name="n_ytAc">YouTube\'da ochish</string>
+    <string name="n_canliIpucu">masalan stoicism, space facts, reddit stories</string>
+    <string name="n_araniyor">Qidirilmoqda…</string>
+</resources>

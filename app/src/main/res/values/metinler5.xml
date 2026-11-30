@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nisKisa">Niche</string>
+    <string name="nisBulucu">Niche Finder</string>
+    <string name="n_yukselen">Rising channels</string>
+    <string name="n_patlayan">Outlier videos</string>
+    <string name="n_canli">Live search</string>
+    <string name="n_guncel">Updated %1$s · %2$s channels</string>
+    <string name="n_dbYok">Database is not ready yet</string>
+    <string name="n_dbYokA">The nightly scan hasn\'t run yet. Use Live search meanwhile, it works with your own API key.</string>
+    <string name="n_ara">Filter by channel or topic</string>
+    <string name="n_konu">Topic</string>
+    <string name="n_yas">Channel age</string>
+    <string name="n_yas3">≤ 3 months</string>
+    <string name="n_yas6">≤ 6 months</string>
+    <string name="n_yas12">≤ 1 year</string>
+    <string name="n_bicim">Format</string>
+    <string name="n_uzun">Long videos</string>
+    <string name="n_abone">Subscribers</string>
+    <string name="n_a1">&lt; 10K</string>
+    <string name="n_a2">10K–100K</string>
+    <string name="n_a3">&gt; 100K</string>
+    <string name="n_sirala">Sort</string>
+    <string name="n_s_puan">Opportunity</string>
+    <string name="n_s_buyume">Fastest growing</string>
+    <string name="n_s_oran">Views / subs</string>
+    <string name="n_s_yeni">Newest</string>
+    <string name="n_puan">Opportunity score</string>
+    <string name="n_gunlukAbone">subs/day</string>
+    <string name="n_gunlukIzl">views/day</string>
+    <string name="n_ortIzl">Avg views per video</string>
+    <string name="n_acildi">Created %1$s</string>
+    <string name="n_rpm">Est. RPM</string>
+    <string name="n_gelir">Est. monthly income</string>
+    <string name="n_tahminiA">Rough estimate from the category and Shorts share. Real RPM depends on the audience\'s country.</string>
+    <string name="n_aiYorum">AI niche analysis</string>
+    <string name="n_kanalAnalizi">Full channel analysis</string>
+    <string name="n_rakipEkle">Add to competitors</string>
+    <string name="n_dahaFazla">Show more</string>
+    <string name="n_canliA">Searches the last 30 days of YouTube for this topic and checks whether new channels can still win. Uses about 100 of your 10,000 daily API units.</string>
+    <string name="n_karar0">🟢 New channels are winning here. Good time to enter.</string>
+    <string name="n_karar1">🟡 Mixed. Possible with a clear angle.</string>
+    <string name="n_karar2">🔴 Big channels dominate. Hard to enter.</string>
+    <string name="n_gencPay">%1$s of the views go to channels younger than 1 year</string>
+    <string name="n_medyanAbone">Median subscribers of ranking channels: %1$s</string>
+    <string name="n_sonucYok">Nothing matches these filters</string>
+    <string name="n_bilgi">Opportunity = young channel + many views per video + fast daily growth. The database grows every night.</string>
+    <string name="n_buyume">Subscriber growth</string>
+    <string name="n_ytAc">Open on YouTube</string>
+    <string name="n_canliIpucu">e.g. stoicism, space facts, reddit stories</string>
+    <string name="n_araniyor">Searching…</string>
+</resources>

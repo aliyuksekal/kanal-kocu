@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nisKisa">细分</string>
+    <string name="nisBulucu">细分领域发现</string>
+    <string name="n_yukselen">上升频道</string>
+    <string name="n_patlayan">爆款视频</string>
+    <string name="n_canli">实时搜索</string>
+    <string name="n_guncel">更新于 %1$s · %2$s 个频道</string>
+    <string name="n_dbYok">数据库尚未就绪</string>
+    <string name="n_dbYokA">夜间扫描尚未运行。在此期间请使用实时搜索，它使用你自己的 API 密钥。</string>
+    <string name="n_ara">按频道或主题筛选</string>
+    <string name="n_konu">主题</string>
+    <string name="n_yas">频道年龄</string>
+    <string name="n_yas3">≤ 3 个月</string>
+    <string name="n_yas6">≤ 6 个月</string>
+    <string name="n_yas12">≤ 1 年</string>
+    <string name="n_bicim">格式</string>
+    <string name="n_uzun">长视频</string>
+    <string name="n_abone">订阅者</string>
+    <string name="n_a1">&lt; 1万</string>
+    <string name="n_a2">1万–10万</string>
+    <string name="n_a3">&gt; 10万</string>
+    <string name="n_sirala">排序</string>
+    <string name="n_s_puan">机会</string>
+    <string name="n_s_buyume">增长最快</string>
+    <string name="n_s_oran">观看/订阅</string>
+    <string name="n_s_yeni">最新</string>
+    <string name="n_puan">机会评分</string>
+    <string name="n_gunlukAbone">订阅/天</string>
+    <string name="n_gunlukIzl">观看/天</string>
+    <string name="n_ortIzl">每个视频平均观看</string>
+    <string name="n_acildi">创建于 %1$s</string>
+    <string name="n_rpm">预估 RPM</string>
+    <string name="n_gelir">预估月收入</string>
+    <string name="n_tahminiA">根据类别和 Shorts 占比粗略估算。实际 RPM 取决于观众所在国家。</string>
+    <string name="n_aiYorum">AI 细分分析</string>
+    <string name="n_kanalAnalizi">完整频道分析</string>
+    <string name="n_rakipEkle">加入竞争对手</string>
+    <string name="n_dahaFazla">显示更多</string>
+    <string name="n_canliA">搜索 YouTube 最近 30 天的该主题，检查新频道是否仍能胜出。约使用每日 10,000 API 单位中的 100 个。</string>
+    <string name="n_karar0">🟢 新频道在这里获胜。现在是进入的好时机。</string>
+    <string name="n_karar1">🟡 情况复杂。有明确切入点可行。</string>
+    <string name="n_karar2">🔴 大频道占主导。很难进入。</string>
+    <string name="n_gencPay">%1$s 的观看来自创建不到 1 年的频道</string>
+    <string name="n_medyanAbone">排名频道订阅中位数：%1$s</string>
+    <string name="n_sonucYok">没有符合筛选条件的结果</string>
+    <string name="n_bilgi">机会 = 年轻频道 + 单视频高观看 + 每日快速增长。数据库每晚增长。</string>
+    <string name="n_buyume">订阅增长</string>
+    <string name="n_ytAc">在 YouTube 打开</string>
+    <string name="n_canliIpucu">例如 stoicism, space facts, reddit stories</string>
+    <string name="n_araniyor">搜索中…</string>
+</resources>

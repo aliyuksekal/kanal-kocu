@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nisKisa">Ниша</string>
+    <string name="nisBulucu">Поиск ниш</string>
+    <string name="n_yukselen">Растущие каналы</string>
+    <string name="n_patlayan">Взрывные видео</string>
+    <string name="n_canli">Живой поиск</string>
+    <string name="n_guncel">Обновлено %1$s · %2$s каналов</string>
+    <string name="n_dbYok">База ещё не готова</string>
+    <string name="n_dbYokA">Ночное сканирование ещё не запускалось. Пока используйте Живой поиск, он работает с вашим ключом API.</string>
+    <string name="n_ara">Фильтр по каналу или теме</string>
+    <string name="n_konu">Тема</string>
+    <string name="n_yas">Возраст канала</string>
+    <string name="n_yas3">≤ 3 мес.</string>
+    <string name="n_yas6">≤ 6 мес.</string>
+    <string name="n_yas12">≤ 1 года</string>
+    <string name="n_bicim">Формат</string>
+    <string name="n_uzun">Длинные видео</string>
+    <string name="n_abone">Подписчики</string>
+    <string name="n_a1">&lt; 10K</string>
+    <string name="n_a2">10K–100K</string>
+    <string name="n_a3">&gt; 100K</string>
+    <string name="n_sirala">Сортировка</string>
+    <string name="n_s_puan">Возможность</string>
+    <string name="n_s_buyume">Быстрый рост</string>
+    <string name="n_s_oran">Просмотры / подписчики</string>
+    <string name="n_s_yeni">Новые</string>
+    <string name="n_puan">Оценка возможности</string>
+    <string name="n_gunlukAbone">подп./день</string>
+    <string name="n_gunlukIzl">просм./день</string>
+    <string name="n_ortIzl">Средние просмотры на видео</string>
+    <string name="n_acildi">Создан %1$s</string>
+    <string name="n_rpm">Прим. RPM</string>
+    <string name="n_gelir">Прим. доход в месяц</string>
+    <string name="n_tahminiA">Грубая оценка по категории и доле Shorts. Реальный RPM зависит от страны зрителей.</string>
+    <string name="n_aiYorum">AI-анализ ниши</string>
+    <string name="n_kanalAnalizi">Полный анализ канала</string>
+    <string name="n_rakipEkle">Добавить в конкуренты</string>
+    <string name="n_dahaFazla">Показать ещё</string>
+    <string name="n_canliA">Ищет эту тему за последние 30 дней YouTube и проверяет, могут ли новые каналы ещё выиграть. Использует около 100 из 10 000 дневных единиц API.</string>
+    <string name="n_karar0">🟢 Здесь побеждают новые каналы. Хорошее время для входа.</string>
+    <string name="n_karar1">🟡 Смешанно. Возможно с чёткой идеей.</string>
+    <string name="n_karar2">🔴 Доминируют крупные каналы. Войти сложно.</string>
+    <string name="n_gencPay">%1$s просмотров получают каналы младше 1 года</string>
+    <string name="n_medyanAbone">Медиана подписчиков топ-каналов: %1$s</string>
+    <string name="n_sonucYok">Ничего не подходит под фильтры</string>
+    <string name="n_bilgi">Возможность = молодой канал + много просмотров на видео + быстрый рост. База растёт каждую ночь.</string>
+    <string name="n_buyume">Рост подписчиков</string>
+    <string name="n_ytAc">Открыть в YouTube</string>
+    <string name="n_canliIpucu">напр. stoicism, space facts, reddit stories</string>
+    <string name="n_araniyor">Поиск…</string>
+</resources>

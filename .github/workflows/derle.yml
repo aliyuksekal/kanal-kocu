@@ -3,7 +3,7 @@ name: APK derle
 on:
   push:
     branches: [main]
-    paths-ignore: ['README.md', 'magaza/**', 'docs/**']
+    paths-ignore: ['README.md', 'magaza/**', 'docs/**', 'tarayici/**', '.github/workflows/nis-tara.yml']
   workflow_dispatch:
 
 permissions:

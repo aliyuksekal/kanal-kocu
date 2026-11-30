@@ -1,0 +1,48 @@
+name: Niş Bulucu gece taraması
+
+# Her gece YouTube'u tarar, yükselen kanalları ve patlayan videoları 'nis' dalına yazar.
+# Gerekli gizli: YT_ANAHTAR (YouTube Data API v3 anahtarı)
+on:
+  schedule:
+    - cron: '37 1 * * *'   # her gece 04:37 (Türkiye)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nis-tara
+  cancel-in-progress: false
+
+jobs:
+  tara:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Önceki veritabanını al
+        run: |
+          mkdir -p /tmp/nis
+          if git fetch --depth 1 origin nis 2>/dev/null; then
+            git show origin/nis:veri.json > /tmp/nis/eski.json 2>/dev/null || echo '{}' > /tmp/nis/eski.json
+          else
+            echo '{}' > /tmp/nis/eski.json
+          fi
+
+      - name: Tara
+        env:
+          YT_ANAHTAR: ${{ secrets.YT_ANAHTAR }}
+        run: python3 -I tarayici/nis_tara.py tarayici/tohumlar.txt /tmp/nis/eski.json /tmp/nis/veri.json /tmp/nis/nis.json
+
+      - name: 'nis' dalına yaz
+        run: |
+          git config user.name "Nis Tarayici"
+          git config user.email "kanalkocu@users.noreply.github.com"
+          git checkout --orphan nis-yeni
+          git rm -rf . -q
+          rm -rf ./* .github 2>/dev/null || true
+          cp /tmp/nis/veri.json /tmp/nis/nis.json .
+          git add veri.json nis.json
+          git commit -q -m "Niş taraması $(date -u +%F)"
+          git push -f origin nis-yeni:nis

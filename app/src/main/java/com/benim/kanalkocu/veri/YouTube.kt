@@ -27,7 +27,9 @@ data class Video(
 data class Kanal(
     val id: String, val ad: String, val aciklama: String, val ozelAd: String, val resim: String,
     val abone: Long, val aboneGizli: Boolean, val izl: Long, val video: Long, val y: String, val ulke: String,
-    val anahtarKelimeler: String, val varsayilanDil: String, val banner: Boolean
+    val anahtarKelimeler: String, val varsayilanDil: String, val banner: Boolean,
+    /** Kanalın açılış günü (yyyy-MM-dd) */
+    val acilis: String = ""
 )
 
 data class Yorum(
@@ -83,7 +85,8 @@ fun kanalDuzle(c: JSONObject): Kanal {
         st.optString("subscriberCount").toLongOrNull() ?: 0, st.optBoolean("hiddenSubscriberCount"), st.optString("viewCount").toLongOrNull() ?: 0,
         st.optString("videoCount").toLongOrNull() ?: 0, c.optJSONObject("contentDetails")?.optJSONObject("relatedPlaylists")?.optString("uploads") ?: "",
         s.optString("country"), bc?.optString("keywords") ?: "", s.optString("defaultLanguage").ifBlank { bc?.optString("defaultLanguage") ?: "" },
-        !(b?.optJSONObject("image")?.optString("bannerExternalUrl")).isNullOrBlank()
+        !(b?.optJSONObject("image")?.optString("bannerExternalUrl")).isNullOrBlank(),
+        s.optString("publishedAt").take(10)
     )
 }
 
@@ -102,7 +105,7 @@ object Onbellek {
     }
     fun koy(k: String, v: String) {
         bellek[k] = System.currentTimeMillis() to v
-        try { if (v.length < 800_000) File(klasor, ad(k)).writeText(v) } catch (_: Exception) {}
+        try { if (v.length < 6_000_000) File(klasor, ad(k)).writeText(v) } catch (_: Exception) {}
     }
     fun temizle() { bellek.clear(); klasor.listFiles()?.forEach { it.delete() } }
 }

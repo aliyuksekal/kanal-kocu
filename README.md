@@ -43,3 +43,15 @@ APK her zaman `imza/deneme.p12` ile imzalanır (Google girişi bu SHA-1 ile eşl
   - Reels/TikTok paylaşım hazırlığı (Gemini videoyu izler, açıklama ve hashtag yazar, video Instagram/TikTok uygulamasına gönderilir)
   - AI koça video, resim ve link gönderme (başka uygulamalardan "Paylaş → Kanal Koçu" ile de olur)
 - Gizlilik politikası: `docs/gizlilik.html`
+
+## Niş Bulucu (NexLev benzeri)
+
+Alt menüde **Niş** sekmesi:
+- **Yükselen kanallar:** yeni açılıp hızla büyüyen kanallar. Fırsat puanı, günlük abone/izlenme artışı, konu, kanal yaşı, Shorts/uzun ve abone filtreleri.
+- **Patlayan videolar:** son 30 günde kanalın abone sayısının en az 3 katı izlenen videolar.
+- **Canlı ara:** bir konuyu kullanıcının kendi API anahtarıyla anında tarar (~102 birim), "yeni kanallar burada kazanıyor mu?" kararını verir.
+- Kanal detayında tahmini RPM, tahmini aylık gelir ve Gemini ile **AI niş yorumu**.
+
+Veritabanını her gece `.github/workflows/nis-tara.yml` doldurur (`tarayici/nis_tara.py`, konular `tarayici/tohumlar.txt`).
+Sonuç `nis` dalına yazılır, uygulama `nis/nis.json` dosyasını indirir.
+**Gerekli gizli:** `YT_ANAHTAR` (YouTube Data API v3 anahtarı) — Settings → Secrets and variables → Actions.

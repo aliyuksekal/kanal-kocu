@@ -33,6 +33,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Dashboard
+import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Lightbulb
@@ -84,6 +85,7 @@ private data class Sekme(val rota: String, val ad: Int, val simge: androidx.comp
 private val SEKMELER = listOf(
     Sekme("panel", R.string.panelKisa, Icons.Rounded.Dashboard),
     Sekme("kelime", R.string.kelimeKisa, Icons.Rounded.Search, R.string.hashtagKisa),
+    Sekme("nis", R.string.nisKisa, Icons.Rounded.Explore),
     Sekme("rakipler", R.string.rakipler, Icons.Rounded.Groups),
     Sekme("fikirler", R.string.fikirler, Icons.Rounded.Lightbulb),
     Sekme("araclar", R.string.araclar, Icons.Rounded.Build)
@@ -96,6 +98,7 @@ private fun baslik(rota: String?, girdi: NavBackStackEntry?): String = when (rot
     "kelime" -> stringResource(if (Hesaplar.platform == "yt") R.string.kelimeArastirma else R.string.hashtagArastirma)
     "kelimeAnaliz" -> girdi?.arguments?.getString("k") ?: ""
     "rakipler" -> stringResource(R.string.rakipler)
+    "nis" -> stringResource(R.string.nisBulucu)
     "fikirler" -> stringResource(R.string.fikirler)
     "araclar" -> stringResource(R.string.araclar)
     "video", "videoAnaliz" -> stringResource(R.string.videoAnaliz)
@@ -218,6 +221,7 @@ fun UygulamaKoku() {
                     Sayfa(true) { if (Hesaplar.platform == "yt") PanelEkrani() else SosyalPanel() }
                 }
                 composable("kelime") { Sayfa(true) { if (Hesaplar.platform == "yt") KelimeEkrani() else HashtagEkrani() } }
+                composable("nis") { Sayfa(true) { NisEkrani() } }
                 composable("rakipler") { Sayfa(true) { if (Hesaplar.platform == "yt") RakiplerEkrani() else SosyalRakipler() } }
                 composable("fikirler") { Sayfa(true) { if (Hesaplar.platform == "yt") FikirlerEkrani() else SosyalFikirler() } }
                 composable("araclar") { Sayfa { AraclarEkrani() } }
