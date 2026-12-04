@@ -37,6 +37,7 @@ jobs:
 
       - name: Sonucu nis dalına yaz
         run: |
+          if [ ! -f /tmp/nis/nis.json ]; then echo "Tarama yapılmadı, yazılacak bir şey yok."; exit 0; fi
           git config user.name "Nis Tarayici"
           git config user.email "kanalkocu@users.noreply.github.com"
           git checkout --orphan nis-yeni

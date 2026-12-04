@@ -1,0 +1,29 @@
+# Niş Bulucu tarama kelimeleri. Biçim:  Konu: kelime1, kelime2, ...
+# Her gece bunların bir kısmı sırayla aranır (günde ~55 arama). Yeni konu eklemek için satır ekle.
+Facts & Trivia: interesting facts, things you didn't know, did you know facts, weird facts
+History: history explained, ancient history, historical mysteries, forgotten history
+Science: science explained, physics explained, biology facts, chemistry experiments
+Space: space facts, universe explained, black holes, planets documentary
+Data & Rankings: comparison video, data visualization, bar chart race, ranking countries
+Geography: geography facts, countries explained, maps explained, border oddities
+AI & Tech: ai tools, chatgpt tricks, tech explained, new technology
+Finance: personal finance, investing for beginners, money explained, passive income
+Business: business explained, how companies make money, startup story, brand history
+Psychology: psychology facts, dark psychology, human behavior, mind tricks
+Philosophy: stoicism, philosophy explained, life lessons, motivation speech
+True Crime: true crime documentary, unsolved mysteries, mystery stories, scary stories
+Reddit Stories: reddit stories, aita stories, revenge stories, story time animated
+Animals: animal facts, wildlife documentary, ocean creatures, cute animals
+Health: health tips, sleep science, nutrition explained, fitness tips
+Cars: car facts, car restoration, supercars, how engines work
+Gaming: minecraft, gaming facts, roblox, game lore explained
+Satisfying & DIY: satisfying video, diy projects, restoration video, woodworking
+Cooking: easy recipes, cooking hacks, street food, food facts
+Sports: football skills, sports facts, nba moments, soccer explained
+Military & Engineering: military technology, engineering explained, how it's made, megaprojects
+Religion & Myths: mythology explained, greek mythology, ancient legends, bible stories animated
+Kids & Animation: animated story, cartoon story, bedtime stories, kids learning
+Travel: travel guide, cheapest countries, travel tips, hidden places
+Language & Learning: learn english, study tips, language learning, how to learn faster
+Luxury & Lifestyle: luxury lifestyle, billionaire lifestyle, most expensive things, rich vs poor
+3D & Animation: 3d animation, size comparison, what if scenarios, simulation video

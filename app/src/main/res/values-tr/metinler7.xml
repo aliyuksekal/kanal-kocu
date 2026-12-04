@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="n_telefonBaslik">Nişleri bu telefonla bul</string>
+    <string name="n_telefonA">Hiçbir ayar gerekmez: tarama senin Google girişinle çalışır. YouTube\'da yaklaşık 25 niş arar, ölçer ve yükselen kanalların yaptıklarından yeni nişler keşfeder. 1-2 dakika sürer.</string>
+    <string name="n_telefondaTara">Şimdi tara</string>
+    <string name="n_taraniyor">Taranıyor… %1$s / %2$s</string>
+    <string name="n_taramaBitti">Bitti: %1$s niş ölçüldü, %2$s yeni keşif</string>
+    <string name="n_sonTarama">Bu telefonda son tarama: %1$s</string>
+    <string name="n_otoTara">Her gece kendiliğinden tara</string>
+    <string name="n_otoTaraA">Wi-Fi\'deyken ve pil iyiyken. Günlük 10.000 YouTube biriminden yaklaşık 2.700\'ünü kullanır.</string>
+    <string name="n_kaynakYerel">bu telefonda tarandı</string>
+    <string name="n_kaynakOrtak">ortak veritabanı</string>
+    <string name="n_bildirimBaslik">✨ %1$s yeni niş keşfedildi</string>
+</resources>

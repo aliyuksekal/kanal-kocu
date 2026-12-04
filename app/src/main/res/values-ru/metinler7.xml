@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="n_telefonBaslik">Найти ниши с этого телефона</string>
+    <string name="n_telefonA">Настройка не нужна: сканирование работает через ваш вход Google. Ищет около 25 ниш на YouTube, измеряет их и находит новые. Занимает 1–2 минуты.</string>
+    <string name="n_telefondaTara">Сканировать</string>
+    <string name="n_taraniyor">Сканирование… %1$s / %2$s</string>
+    <string name="n_taramaBitti">Готово: измерено ниш %1$s, новых находок %2$s</string>
+    <string name="n_sonTarama">Последнее сканирование: %1$s</string>
+    <string name="n_otoTara">Сканировать каждую ночь</string>
+    <string name="n_otoTaraA">По Wi-Fi и при нормальном заряде. Использует около 2 700 из 10 000 дневных единиц YouTube.</string>
+    <string name="n_kaynakYerel">сканировано на телефоне</string>
+    <string name="n_kaynakOrtak">общая база</string>
+    <string name="n_bildirimBaslik">✨ Найдено новых ниш: %1$s</string>
+</resources>

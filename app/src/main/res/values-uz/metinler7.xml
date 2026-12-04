@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="n_telefonBaslik">Nishalarni shu telefon bilan toping</string>
+    <string name="n_telefonA">Sozlash shart emas: skanerlash Google kirishingiz bilan ishlaydi. YouTube\'da 25 ga yaqin nishani qidiradi, o\'lchaydi va yangilarini topadi. 1-2 daqiqa davom etadi.</string>
+    <string name="n_telefondaTara">Hozir skanerlash</string>
+    <string name="n_taraniyor">Skanerlanmoqda… %1$s / %2$s</string>
+    <string name="n_taramaBitti">Tayyor: %1$s nisha o\'lchandi, %2$s yangi topilma</string>
+    <string name="n_sonTarama">Shu telefondagi oxirgi skanerlash: %1$s</string>
+    <string name="n_otoTara">Har kecha avtomatik skanerlash</string>
+    <string name="n_otoTaraA">Wi-Fi\'da va batareya yaxshi bo\'lganda. Kunlik 10 000 YouTube birligidan 2 700 ga yaqinini ishlatadi.</string>
+    <string name="n_kaynakYerel">shu telefonda skanerlandi</string>
+    <string name="n_kaynakOrtak">umumiy baza</string>
+    <string name="n_bildirimBaslik">✨ %1$s ta yangi nisha topildi</string>
+</resources>

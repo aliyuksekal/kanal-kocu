@@ -240,8 +240,8 @@ def nis_puani(o):
 
 def main():
     if not ANAHTAR:
-        print("YT_ANAHTAR gizlisi yok. GitHub > Settings > Secrets > Actions > YT_ANAHTAR ekle.")
-        sys.exit(1)
+        print("YT_ANAHTAR gizlisi yok; paylaşılan tarama atlandı (uygulama telefonda kendisi tarar).")
+        sys.exit(0)
     tohum_yol, eski_yol, yeni_yol, uyg_yol = sys.argv[1:5]
     tohumlar = tohumlari_oku(tohum_yol)
     tohum_set = {k for _, k in tohumlar}

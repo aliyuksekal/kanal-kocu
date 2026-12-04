@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="n_telefonBaslik">Find niches with this phone</string>
+    <string name="n_telefonA">No setup needed: the scan runs with your Google sign-in. It searches about 25 niches on YouTube, measures them and discovers new ones from what rising channels make. Takes 1–2 minutes.</string>
+    <string name="n_telefondaTara">Scan now</string>
+    <string name="n_taraniyor">Scanning… %1$s / %2$s</string>
+    <string name="n_taramaBitti">Done: %1$s niches measured, %2$s new discoveries</string>
+    <string name="n_sonTarama">Last scan on this phone: %1$s</string>
+    <string name="n_otoTara">Scan every night automatically</string>
+    <string name="n_otoTaraA">On Wi-Fi, when the battery is fine. Uses about 2,700 of your 10,000 daily YouTube units.</string>
+    <string name="n_kaynakYerel">scanned on this phone</string>
+    <string name="n_kaynakOrtak">shared database</string>
+    <string name="n_bildirimBaslik">✨ %1$s new niches discovered</string>
+</resources>

@@ -1,5 +1,7 @@
 package com.benim.kanalkocu.veri
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -44,7 +46,7 @@ data class NisOlcum(
 }
 
 data class NisVeri(val guncel: Long, val konular: List<String>, val kanallar: List<NisKanal>, val videolar: List<NisVideo>,
-                   val nisler: List<NisOlcum> = emptyList(), val kesifSirada: Int = 0) {
+                   val nisler: List<NisOlcum> = emptyList(), val kesifSirada: Int = 0, val yerel: Boolean = false) {
     val kanalHarita: Map<String, NisKanal> by lazy { kanallar.associateBy { it.id } }
     val videoHarita: Map<String, NisVideo> by lazy { videolar.associateBy { it.id } }
 }
@@ -74,7 +76,8 @@ object Nis {
     }
 
     /* ---------- Veritabanı ---------- */
-    suspend fun veritabani(ttlDk: Int = 180): NisVeri? {
+    /** GitHub'daki paylaşılan veritabanı (gece tarayıcısı). Yoksa null. */
+    suspend fun uzak(ttlDk: Int = 180): NisVeri? {
         val ok = "nis:db"
         val metin = Onbellek.al(ok, ttlDk) ?: run {
             val r = Ag.istek("GET", ADRES, zamanAsimi = 60_000)
@@ -83,6 +86,16 @@ object Nis {
             Onbellek.koy(ok, r.metin); r.metin
         }
         return coz(JSONObject(metin))
+    }
+
+    /** Bu telefonda yapılan taramanın sonucu. Yoksa null. */
+    fun yerel(): NisVeri? = try { NisTarayici.oku(YT.bag)?.let { coz(JSONObject(it)).copy(yerel = true) } } catch (_: Exception) { null }
+
+    /** Paylaşılan ve yerel veritabanından hangisi daha yeniyse o */
+    suspend fun veritabani(ttlDk: Int = 180): NisVeri? {
+        val y = withContext(Dispatchers.IO) { yerel() }
+        val u = try { uzak(ttlDk) } catch (e: Exception) { if (y == null) throw e else null }
+        return listOfNotNull(u, y).maxByOrNull { it.guncel }
     }
 
     private fun coz(j: JSONObject): NisVeri {
@@ -104,7 +117,8 @@ object Nis {
                 n.optString("olc"), n.optString("ilk"), n.optLong("ti"), n.optDouble("gp", 0.0), n.optInt("yk"), n.optLong("ma"), n.optInt("px"),
                 n.optDouble("sk", 0.0), n.optString("c"), n.optJSONArray("kn").metinler(), n.optJSONArray("vd").metinler())
         }.filter { it.kelime.isNotBlank() }
-        return NisVeri(tarihOku(j.optString("guncel")), j.optJSONArray("konular").metinler(), kanallar, videolar, nisler, j.optInt("kesif"))
+        val kesif = (j.opt("kesif") as? org.json.JSONArray)?.length() ?: j.optInt("kesif")
+        return NisVeri(tarihOku(j.optString("guncel")), j.optJSONArray("konular").metinler(), kanallar, videolar, nisler, kesif)
     }
 
     /* ---------- Canlı arama (kullanıcının kendi API anahtarıyla, ~102 birim) ---------- */

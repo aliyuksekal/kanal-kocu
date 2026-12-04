@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="n_telefonBaslik">이 휴대폰으로 니치 찾기</string>
+    <string name="n_telefonA">설정이 필요 없습니다. 스캔은 Google 로그인으로 작동합니다. YouTube에서 약 25개 니치를 검색해 측정하고 새 니치를 발견합니다. 1~2분 걸립니다.</string>
+    <string name="n_telefondaTara">지금 스캔</string>
+    <string name="n_taraniyor">스캔 중… %1$s / %2$s</string>
+    <string name="n_taramaBitti">완료: 니치 %1$s개 측정, 새 발견 %2$s개</string>
+    <string name="n_sonTarama">이 휴대폰 마지막 스캔: %1$s</string>
+    <string name="n_otoTara">매일 밤 자동 스캔</string>
+    <string name="n_otoTaraA">Wi-Fi 연결 및 배터리가 충분할 때. 하루 10,000 YouTube 단위 중 약 2,700을 사용합니다.</string>
+    <string name="n_kaynakYerel">이 휴대폰에서 스캔</string>
+    <string name="n_kaynakOrtak">공유 데이터베이스</string>
+    <string name="n_bildirimBaslik">✨ 새 니치 %1$s개 발견</string>
+</resources>

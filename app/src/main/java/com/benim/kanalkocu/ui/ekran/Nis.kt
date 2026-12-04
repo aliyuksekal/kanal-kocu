@@ -59,6 +59,11 @@ import com.benim.kanalkocu.veri.CanliSonuc
 import com.benim.kanalkocu.veri.Nis
 import com.benim.kanalkocu.veri.NisKanal
 import com.benim.kanalkocu.veri.NisOlcum
+import com.benim.kanalkocu.veri.NisTarayici
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import com.benim.kanalkocu.veri.NisVeri
 import com.benim.kanalkocu.veri.NisVideo
 import com.benim.kanalkocu.veri.hataMetni
@@ -79,12 +84,10 @@ fun NisEkrani() {
     CipSatiri(sk, sk.firstOrNull { it.first == sekme } ?: sk[0], { it.second }) { sekme = it.first; Ayar.koy("nisSekme", it.first) }
     if (sekme == "canli") { CanliArama(); return }
     Yukle("nisdb", yukle = { Nis.veritabani() }) { d, _ ->
-        if (d == null) Kart {
-            BosDurum(Icons.Rounded.Explore, stringResource(R.string.n_dbYok), stringResource(R.string.n_dbYokA)) {
-                AnaButon(stringResource(R.string.n_canli), simge = Icons.Rounded.Search) { sekme = "canli"; Ayar.koy("nisSekme", "canli") }
-            }
-        } else {
-            Soluk(stringResource(R.string.n_guncel, Bicim.goreli(d.guncel), Bicim.tam(d.kanallar.size)), Modifier.padding(horizontal = 4.dp, vertical = 4.dp))
+        if (d == null) TaraKarti(buyuk = true)
+        else {
+            Soluk(stringResource(R.string.n_guncel, Bicim.goreli(d.guncel), Bicim.tam(d.kanallar.size)) + " · " +
+                stringResource(if (d.yerel) R.string.n_kaynakYerel else R.string.n_kaynakOrtak), Modifier.padding(horizontal = 4.dp, vertical = 4.dp))
             when (sekme) {
                 "video" -> VideoListesi(d)
                 "kanal" -> KanalListesi(d)
@@ -354,7 +357,7 @@ private fun NislerListesi(d: NisVeri, canliOlc: (String) -> Unit) {
     var ilgiAc by remember { mutableStateOf(false) }
     val ilgi = Nis.ilgiler()
 
-    if (d.nisler.isEmpty()) { Kart { BosDurum(Icons.Rounded.Explore, stringResource(R.string.n_nisOlculmedi), stringResource(R.string.n_nisBilgi)) }; return }
+    if (d.nisler.isEmpty()) { TaraKarti(buyuk = true); return }
     Soluk(stringResource(R.string.n_olculen, Bicim.tam(d.nisler.size), Bicim.tam(d.kesifSirada)), Modifier.padding(horizontal = 4.dp))
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         val filtreler = listOf("" to stringResource(R.string.tumu), "uygun" to stringResource(R.string.n_f_uygun), "kesif" to stringResource(R.string.n_f_kesif),
@@ -386,6 +389,7 @@ private fun NislerListesi(d: NisVeri, canliOlc: (String) -> Unit) {
         else liste.take(goster).forEachIndexed { i, n -> NisKarti(i + 1, n, Nis.uygunMu(n, ilgi)) { seciliNis = n } }
     }
     if (liste.size > goster) IkinciButon(stringResource(R.string.n_dahaFazla) + " (" + Bicim.tam(liste.size - goster) + ")", Modifier.fillMaxWidth()) { goster += 40 }
+    TaraKarti(buyuk = false)
     Bilgi(stringResource(R.string.n_nisBilgi))
 
     seciliNis?.let { n -> NisDetay(n, d, { seciliNis = null }, { k -> seciliNis = null; seciliKanal = k }, { seciliNis = null; canliOlc(n.kelime) }) }
@@ -508,6 +512,64 @@ private fun NisDetay(n: NisOlcum, d: NisVeri, kapat: () -> Unit, kanalAc: (NisKa
         if (videolar.isNotEmpty()) {
             BolumBaslik("🔥 " + stringResource(R.string.n_patlayan))
             videolar.forEach { NisVideoSatiri(it) }
+        }
+    }
+}
+
+/* ---------- Telefonda tarama ---------- */
+/** Tarama ekrandan çıkılsa da sürsün diye uygulama ömrü boyunca yaşayan durum */
+object TaramaDurumu {
+    private val kapsam = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    var calisiyor by mutableStateOf(false); private set
+    var adim by mutableIntStateOf(0); private set
+    var toplam by mutableIntStateOf(1); private set
+    var sonuc by mutableStateOf<String?>(null); private set
+    var hata by mutableStateOf<Exception?>(null); private set
+
+    fun baslat(c: android.content.Context) {
+        if (calisiyor) return
+        calisiyor = true; hata = null; sonuc = null; adim = 0; toplam = 1
+        kapsam.launch {
+            try {
+                val (olculen, yeni) = NisTarayici.tara(c.applicationContext) { a, t -> adim = a; toplam = t }
+                sonuc = c.getString(R.string.n_taramaBitti, olculen, yeni.size)
+            } catch (e: Exception) { hata = e }
+            calisiyor = false
+            kotlinx.coroutines.withContext(Dispatchers.Main) { Yenileme.sayac++ }
+        }
+    }
+}
+
+@Composable
+private fun TaraKarti(buyuk: Boolean) {
+    val c = LocalContext.current
+    Ayar.surum
+    val son = remember(TaramaDurumu.calisiyor) { NisTarayici.sonTarama(c) }
+    Kart {
+        if (buyuk) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.material3.Icon(Icons.Rounded.Explore, null, tint = Renk.vurgu, modifier = Modifier.size(28.dp)); Spacer(Modifier.width(10.dp))
+                Text(stringResource(R.string.n_telefonBaslik), fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            }
+            Soluk(stringResource(R.string.n_telefonA), Modifier.padding(top = 6.dp, bottom = 10.dp))
+        }
+        if (!Ayar.hazir()) { KurulumCagrisi(); return@Kart }
+        if (TaramaDurumu.calisiyor) {
+            Soluk(stringResource(R.string.n_taraniyor, TaramaDurumu.adim, TaramaDurumu.toplam))
+            Spacer(Modifier.height(6.dp))
+            Cubuk(TaramaDurumu.adim.toDouble() / TaramaDurumu.toplam.coerceAtLeast(1))
+        } else {
+            AnaButon(stringResource(R.string.n_telefondaTara), Modifier.fillMaxWidth(), Icons.Rounded.Refresh) { TaramaDurumu.baslat(c) }
+            TaramaDurumu.sonuc?.let { Soluk(it, Modifier.padding(top = 6.dp)) }
+            TaramaDurumu.hata?.let { Text(hataMetni(c, it), color = Renk.kirmizi, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp)) }
+            if (son > 0) Soluk(stringResource(R.string.n_sonTarama, Bicim.goreli(son)), Modifier.padding(top = 6.dp))
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.n_otoTara), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                Soluk(stringResource(R.string.n_otoTaraA))
+            }
+            androidx.compose.material3.Switch(Ayar.b("nisOtoTara", true), { Ayar.bKoy("nisOtoTara", it) })
         }
     }
 }

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="n_telefonBaslik">用这部手机发现细分领域</string>
+    <string name="n_telefonA">无需设置：扫描使用你的 Google 登录。会在 YouTube 搜索约 25 个细分，进行测量，并从上升频道的内容中发现新的细分。耗时 1–2 分钟。</string>
+    <string name="n_telefondaTara">立即扫描</string>
+    <string name="n_taraniyor">扫描中… %1$s / %2$s</string>
+    <string name="n_taramaBitti">完成：测量了 %1$s 个细分，%2$s 个新发现</string>
+    <string name="n_sonTarama">本机上次扫描：%1$s</string>
+    <string name="n_otoTara">每晚自动扫描</string>
+    <string name="n_otoTaraA">在 Wi-Fi 且电量充足时。约使用每日 10,000 YouTube 单位中的 2,700 个。</string>
+    <string name="n_kaynakYerel">本机扫描</string>
+    <string name="n_kaynakOrtak">共享数据库</string>
+    <string name="n_bildirimBaslik">✨ 发现了 %1$s 个新细分</string>
+</resources>

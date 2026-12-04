@@ -171,6 +171,7 @@ fun UygulamaKoku() {
                 gezgin.sekme("panel")
             }
             h == "panel" -> gezgin.sekme("panel")
+            h == "nis" -> gezgin.sekme("nis")
         } }
     }
 
