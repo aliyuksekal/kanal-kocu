@@ -12,4 +12,6 @@
     <string name="n_kaynakOrtak">ortak veritabanı</string>
     <string name="n_bildirimBaslik">✨ %1$s yeni niş keşfedildi</string>
     <string name="etiketIpucu">Etikete dokun: kopyalanır. Basılı tut: toplu kopyaya ekle/çıkar.</string>
+    <string name="y_dilSor">Başlık ve açıklama hangi dilde olsun?</string>
+    <string name="y_dilA">Başlıklar, açıklama, etiketler ve hashtagler bu dilde yazılır.</string>
 </resources>

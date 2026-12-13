@@ -12,4 +12,6 @@
     <string name="n_kaynakOrtak">общая база</string>
     <string name="n_bildirimBaslik">✨ Найдено новых ниш: %1$s</string>
     <string name="etiketIpucu">Нажмите на тег, чтобы скопировать. Удерживайте, чтобы добавить или убрать из общего копирования.</string>
+    <string name="y_dilSor">На каком языке должны быть название и описание?</string>
+    <string name="y_dilA">Названия, описание, теги и хэштеги будут на этом языке.</string>
 </resources>

@@ -93,6 +93,14 @@ private fun isAl(): JSONObject? = Ayar.nesne("yuklemeIsi")
 private fun isKoy(o: JSONObject?) = Ayar.nesneKoy("yuklemeIsi", o)
 private fun ceviriDilleri(dil: String) = listOf("en", "de", "fr", "es", "pt", "it").filter { it != dil }.take(5)
 
+/** Başlık/açıklama için seçilebilen diller: kod, görünen ad, Gemini'ye giden İngilizce ad */
+private val META_DILLERI = listOf(
+    Triple("en", "English", "English"), Triple("tr", "Türkçe", "Turkish"), Triple("de", "Deutsch", "German"), Triple("es", "Español", "Spanish"),
+    Triple("fr", "Français", "French"), Triple("pt", "Português", "Portuguese"), Triple("it", "Italiano", "Italian"), Triple("ru", "Русский", "Russian"),
+    Triple("ar", "العربية", "Arabic"), Triple("hi", "हिन्दी", "Hindi"), Triple("id", "Bahasa Indonesia", "Indonesian"), Triple("ja", "日本語", "Japanese"),
+    Triple("ko", "한국어", "Korean"), Triple("uz", "Oʻzbek", "Uzbek"), Triple("zh", "中文", "Chinese")
+)
+
 /** Seçilen videonun bilgileri */
 private suspend fun videoBilgisi(c: Context, u: Uri): JSONObject = withContext(Dispatchers.IO) {
     val o = JSONObject().put("uri", u.toString()).put("mime", c.contentResolver.getType(u) ?: "video/mp4")
@@ -199,6 +207,7 @@ private fun Secildi(is_: JSONObject) {
     val v = is_.optJSONObject("video") ?: JSONObject()
     var not by remember { mutableStateOf(is_.optString("not")) }
     var ceviri by remember { mutableStateOf(is_.optBoolean("ceviri", true)) }
+    var dil by remember { mutableStateOf(is_.optString("dil").ifBlank { Ayar.s("yukDil", Ayar.icerikDili) }) }
     var durum by remember { mutableStateOf<String?>(null) }
     var ilerleme by remember { mutableStateOf<Int?>(null) }
     var hata by remember { mutableStateOf<Throwable?>(null) }
@@ -206,10 +215,16 @@ private fun Secildi(is_: JSONObject) {
     val dosya = is_.optJSONObject("dosya")?.takeIf { System.currentTimeMillis() - it.optLong("z") < 40 * 3_600_000L }
     VideoKarti(v)
     Kart {
-        Etiket(stringResource(R.string.y_not)); Girdi(not, { not = it; isKoy(JSONObject(is_.toString()).put("not", it)) }, ipucu = stringResource(R.string.y_notOrnek), satir = 2)
+        // Gemini'ye göndermeden önce dil sorulur
+        Etiket("🌐 " + stringResource(R.string.y_dilSor)); Soluk(stringResource(R.string.y_dilA))
+        CipSatiri(META_DILLERI, META_DILLERI.firstOrNull { it.first == dil }, { it.second }) { t ->
+            dil = t.first; Ayar.koy("yukDil", t.first); isKoy(JSONObject((isAl() ?: is_).toString()).put("dil", t.first))
+        }
+        Spacer(Modifier.size(10.dp))
+        Etiket(stringResource(R.string.y_not)); Girdi(not, { not = it; isKoy(JSONObject((isAl() ?: is_).toString()).put("not", it)) }, ipucu = stringResource(R.string.y_notOrnek), satir = 2)
         Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) { Text(stringResource(R.string.y_cevirEkle), fontWeight = FontWeight.SemiBold, fontSize = 14.sp); Soluk(ceviriDilleri(Ayar.icerikDili).joinToString(", ").uppercase()) }
-            Cip(stringResource(if (ceviri) R.string.acik2 else R.string.kapali), ceviri) { ceviri = !ceviri; isKoy(JSONObject(is_.toString()).put("ceviri", ceviri)) }
+            Column(Modifier.weight(1f)) { Text(stringResource(R.string.y_cevirEkle), fontWeight = FontWeight.SemiBold, fontSize = 14.sp); Soluk(ceviriDilleri(dil).joinToString(", ").uppercase()) }
+            Cip(stringResource(if (ceviri) R.string.acik2 else R.string.kapali), ceviri) { ceviri = !ceviri; isKoy(JSONObject((isAl() ?: is_).toString()).put("ceviri", ceviri)) }
         }
         Spacer(Modifier.size(12.dp))
         AnaButon(stringResource(R.string.y_analiz), Modifier.fillMaxWidth(), Icons.Rounded.AutoAwesome, mesgul) {
@@ -223,8 +238,9 @@ private fun Secildi(is_: JSONObject) {
                         if (!x.dogrudan) isKoy(JSONObject(isAl().toString()).put("dosya", JSONObject().put("uri", x.uri).put("mime", x.mime).put("z", System.currentTimeMillis()))); x
                     }
                     ilerleme = null; durum = c.getString(R.string.y_dusunuyor)
-                    val kisa = v.optLong("sure") <= 180_000; val dil = Ayar.icerikDili
-                    val r = Gemini.json(Gemini.istem(Istem.aiVideoIstem, Ayar.nisMetni(), dil, if (kisa) "YouTube Shorts (vertical, under 3 minutes)" else "long-form YouTube video", not.ifBlank { "-" }, if (ceviri) ceviriDilleri(dil).joinToString(", ") else "none"), .7, d)
+                    val kisa = v.optLong("sure") <= 180_000
+                    val dilAdi = META_DILLERI.firstOrNull { it.first == dil }?.third ?: dil
+                    val r = Gemini.json(Gemini.istem(Istem.aiVideoIstem, Ayar.nisMetni(), "$dil ($dilAdi) - write ALL titles, description, hashtags, tags and keyword in $dilAdi", if (kisa) "YouTube Shorts (vertical, under 3 minutes)" else "long-form YouTube video", not.ifBlank { "-" }, if (ceviri) ceviriDilleri(dil).joinToString(", ") else "none"), .7, d)
                     val basliklar = Gemini.dizi(r, "basliklar", "titles").metinler().filter { it.isNotBlank() }
                     val hash = Gemini.dizi(r, "hashtagler", "hashtags").metinler().map { "#" + it.trimStart('#').replace(Regex("\\s+"), "") }
                     var ac = r.optString("aciklama").ifBlank { r.optString("description") }

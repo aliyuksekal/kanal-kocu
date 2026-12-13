@@ -12,4 +12,6 @@
     <string name="n_kaynakOrtak">공유 데이터베이스</string>
     <string name="n_bildirimBaslik">✨ 새 니치 %1$s개 발견</string>
     <string name="etiketIpucu">태그를 누르면 복사됩니다. 길게 누르면 전체 복사에 추가/제외합니다.</string>
+    <string name="y_dilSor">제목과 설명을 어떤 언어로 할까요?</string>
+    <string name="y_dilA">제목, 설명, 태그, 해시태그가 이 언어로 작성됩니다.</string>
 </resources>

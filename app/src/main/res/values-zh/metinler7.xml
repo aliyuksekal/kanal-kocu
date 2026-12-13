@@ -12,4 +12,6 @@
     <string name="n_kaynakOrtak">共享数据库</string>
     <string name="n_bildirimBaslik">✨ 发现了 %1$s 个新细分</string>
     <string name="etiketIpucu">点按标签即可复制。长按可加入或移出全部复制。</string>
+    <string name="y_dilSor">标题和描述使用哪种语言？</string>
+    <string name="y_dilA">标题、描述、标签和话题标签都将使用此语言。</string>
 </resources>

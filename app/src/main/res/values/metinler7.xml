@@ -12,4 +12,6 @@
     <string name="n_kaynakOrtak">shared database</string>
     <string name="n_bildirimBaslik">✨ %1$s new niches discovered</string>
     <string name="etiketIpucu">Tap a tag to copy it. Long-press to add or remove it from Copy all.</string>
+    <string name="y_dilSor">What language should the title and description be in?</string>
+    <string name="y_dilA">Titles, description, tags and hashtags will be written in this language.</string>
 </resources>

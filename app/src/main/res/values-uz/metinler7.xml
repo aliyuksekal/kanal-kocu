@@ -12,4 +12,6 @@
     <string name="n_kaynakOrtak">umumiy baza</string>
     <string name="n_bildirimBaslik">✨ %1$s ta yangi nisha topildi</string>
     <string name="etiketIpucu">Tegga bosing: nusxalanadi. Bosib turing: umumiy nusxaga qo\'shish/olib tashlash.</string>
+    <string name="y_dilSor">Sarlavha va tavsif qaysi tilda bo\'lsin?</string>
+    <string name="y_dilA">Sarlavhalar, tavsif, teglar va heshteglar shu tilda yoziladi.</string>
 </resources>
