@@ -187,8 +187,12 @@ fun KelimeAnalizEkrani(kw: String) {
                         Soluk(stringResource(R.string.etiketSec, secilen.joinToString(",").length.toString()), Modifier.weight(1f))
                         IkinciButon(stringResource(R.string.kopyala), simge = Icons.Rounded.ContentCopy, kucuk = true) { kopyala(c, secilen.joinToString(", ")); bildir(c.getString(R.string.kopyalandi)) }
                     }
+                    Soluk(stringResource(R.string.etiketIpucu), Modifier.padding(top = 4.dp))
                     Spacer(Modifier.size(8.dp))
-                    Etiketler(tum, sec.toSet()) { if (it in sec) sec.remove(it) else sec.add(it) }
+                    // Dokun: o etiketi kopyala · Basılı tut: toplu kopyaya ekle/çıkar
+                    Etiketler(tum, sec.toSet(), uzunBas = { if (it in sec) sec.remove(it) else sec.add(it) }) {
+                        kopyala(c, it); bildir(c.getString(R.string.kopyalandi) + ": " + it)
+                    }
                 }
             }
         }

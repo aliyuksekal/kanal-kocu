@@ -11,4 +11,5 @@
     <string name="n_kaynakYerel">bu telefonda tarandı</string>
     <string name="n_kaynakOrtak">ortak veritabanı</string>
     <string name="n_bildirimBaslik">✨ %1$s yeni niş keşfedildi</string>
+    <string name="etiketIpucu">Etikete dokun: kopyalanır. Basılı tut: toplu kopyaya ekle/çıkar.</string>
 </resources>

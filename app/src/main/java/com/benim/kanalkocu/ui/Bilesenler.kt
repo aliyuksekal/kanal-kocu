@@ -12,6 +12,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -261,9 +262,9 @@ fun KatRozeti(kat: Double) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-fun Etiketler(liste: List<String>, secili: Set<String> = emptySet(), tikla: ((String) -> Unit)? = null) {
+fun Etiketler(liste: List<String>, secili: Set<String> = emptySet(), uzunBas: ((String) -> Unit)? = null, tikla: ((String) -> Unit)? = null) {
     val e = LocalEk.current
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         liste.forEach { x ->
@@ -271,7 +272,10 @@ fun Etiketler(liste: List<String>, secili: Set<String> = emptySet(), tikla: ((St
             Box(
                 Modifier.clip(RoundedCornerShape(8.dp)).background(if (s) Renk.vurgu.copy(alpha = .15f) else e.kart2)
                     .border(1.dp, if (s) Renk.vurgu else Color.Transparent, RoundedCornerShape(8.dp))
-                    .let { if (tikla != null) it.clickable { tikla(x) } else it }.padding(horizontal = 9.dp, vertical = 5.dp)
+                    .let {
+                        if (uzunBas != null) it.combinedClickable(onLongClick = { uzunBas(x) }, onClick = { tikla?.invoke(x) })
+                        else if (tikla != null) it.clickable { tikla(x) } else it
+                    }.padding(horizontal = 9.dp, vertical = 5.dp)
             ) { Text(x, fontSize = 13.sp) }
         }
     }

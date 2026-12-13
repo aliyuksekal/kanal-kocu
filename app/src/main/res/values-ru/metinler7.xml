@@ -11,4 +11,5 @@
     <string name="n_kaynakYerel">сканировано на телефоне</string>
     <string name="n_kaynakOrtak">общая база</string>
     <string name="n_bildirimBaslik">✨ Найдено новых ниш: %1$s</string>
+    <string name="etiketIpucu">Нажмите на тег, чтобы скопировать. Удерживайте, чтобы добавить или убрать из общего копирования.</string>
 </resources>

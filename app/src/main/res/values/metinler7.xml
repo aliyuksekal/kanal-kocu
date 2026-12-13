@@ -11,4 +11,5 @@
     <string name="n_kaynakYerel">scanned on this phone</string>
     <string name="n_kaynakOrtak">shared database</string>
     <string name="n_bildirimBaslik">✨ %1$s new niches discovered</string>
+    <string name="etiketIpucu">Tap a tag to copy it. Long-press to add or remove it from Copy all.</string>
 </resources>
