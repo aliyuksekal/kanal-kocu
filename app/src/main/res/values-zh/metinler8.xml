@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sh_tanitim">从此视频剪出最长 30 秒的竖屏 Short，添加封面并上传。描述中会附上完整视频的链接。</string>
+    <string name="sh_hazirla">制作 Short</string>
+    <string name="sh_geminiSecsin">✨ 让 Gemini 选择最佳片段</string>
+    <string name="sh_baslangic">开始</string>
+    <string name="sh_uzunluk">时长（最长 30 秒）</string>
+    <string name="sh_bicim">格式</string>
+    <string name="sh_kirp">裁剪填满（全屏）</string>
+    <string name="sh_sigdir">适应（带黑边）</string>
+    <string name="sh_kirpA">画面中间填满竖屏，两侧被裁掉。</string>
+    <string name="sh_sigdirA">完整画面可见，上下有黑边。</string>
+    <string name="sh_kapakIlk">将封面设为第一帧</string>
+    <string name="sh_kapakIlkA">推荐：Shorts 通常将开头几帧显示为封面；通过 API 设置封面并非所有账号都可用。</string>
+    <string name="sh_hazirlaniyor">正在制作 Short… %1$s%%</string>
+    <string name="sh_gonder">制作并发送到 YouTube</string>
+    <string name="sh_googleGerekli">请先连接 Google 账号（设置）。</string>
+    <string name="sh_galeriNot">剪辑也会保存到相册（Movies/KanalKocu）。</string>
+    <string name="sh_bekleniyor">正在等待 Short 出现在你的频道…</string>
+    <string name="sh_duzenlemeyeDon">返回编辑</string>
+    <string name="sh_youtubeA">在 YouTube 应用中点击下一步并上传。返回后，应用会找到 Short 并写入标题、描述和封面。</string>
+    <string name="sh_hazir">Short 已就绪！</string>
+    <string name="sh_kapakIlkKoyuldu">封面已作为 Short 的第一帧添加。</string>
+    <string name="sh_kapakApiOlmadi">YouTube 未通过 API 接受此 Short 的封面；第一帧封面仍在视频中。你也可以在 YouTube 应用中选择帧。</string>
+    <string name="sh_baskaShorts">从下一段再做一个 Short</string>
+</resources>

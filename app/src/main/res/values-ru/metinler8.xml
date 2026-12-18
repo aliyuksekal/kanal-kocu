@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sh_tanitim">Вырежьте из этого видео вертикальный Short до 30 секунд, добавьте обложку и загрузите. В описание добавится ссылка на полное видео.</string>
+    <string name="sh_hazirla">Сделать Short</string>
+    <string name="sh_geminiSecsin">✨ Пусть Gemini выберет лучший момент</string>
+    <string name="sh_baslangic">Начало</string>
+    <string name="sh_uzunluk">Длина (макс. 30 с)</string>
+    <string name="sh_bicim">Формат</string>
+    <string name="sh_kirp">Обрезать (полный экран)</string>
+    <string name="sh_sigdir">Вписать (с полосами)</string>
+    <string name="sh_kirpA">Центр кадра заполняет вертикальный экран, края обрезаются.</string>
+    <string name="sh_sigdirA">Весь кадр виден, сверху и снизу чёрные полосы.</string>
+    <string name="sh_kapakIlk">Сделать обложку первым кадром</string>
+    <string name="sh_kapakIlkA">Рекомендуется: Shorts обычно показывает первые кадры как обложку; обложка через API работает не на всех аккаунтах.</string>
+    <string name="sh_hazirlaniyor">Подготовка Short… %1$s%%</string>
+    <string name="sh_gonder">Подготовить и отправить в YouTube</string>
+    <string name="sh_googleGerekli">Сначала подключите аккаунт Google (Настройки).</string>
+    <string name="sh_galeriNot">Клип также сохраняется в галерею (Movies/KanalKocu).</string>
+    <string name="sh_bekleniyor">Ждём появления Short на канале…</string>
+    <string name="sh_duzenlemeyeDon">Вернуться к редактированию</string>
+    <string name="sh_youtubeA">В приложении YouTube нажмите Далее и загрузите. Когда вернётесь, приложение найдёт Short и запишет название, описание и обложку.</string>
+    <string name="sh_hazir">Short готов!</string>
+    <string name="sh_kapakIlkKoyuldu">Обложка добавлена первым кадром Short.</string>
+    <string name="sh_kapakApiOlmadi">YouTube не принял обложку через API для этого Short; обложка первым кадром осталась в видео. Можно выбрать кадр в приложении YouTube.</string>
+    <string name="sh_baskaShorts">Сделать ещё Short из следующей части</string>
+</resources>

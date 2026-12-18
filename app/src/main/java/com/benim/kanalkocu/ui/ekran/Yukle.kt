@@ -94,7 +94,7 @@ private fun isKoy(o: JSONObject?) = Ayar.nesneKoy("yuklemeIsi", o)
 private fun ceviriDilleri(dil: String) = listOf("en", "de", "fr", "es", "pt", "it").filter { it != dil }.take(5)
 
 /** Başlık/açıklama için seçilebilen diller: kod, görünen ad, Gemini'ye giden İngilizce ad */
-private val META_DILLERI = listOf(
+internal val META_DILLERI = listOf(
     Triple("en", "English", "English"), Triple("tr", "Türkçe", "Turkish"), Triple("de", "Deutsch", "German"), Triple("es", "Español", "Spanish"),
     Triple("fr", "Français", "French"), Triple("pt", "Português", "Portuguese"), Triple("it", "Italiano", "Italian"), Triple("ru", "Русский", "Russian"),
     Triple("ar", "العربية", "Arabic"), Triple("hi", "हिन्दी", "Hindi"), Triple("id", "Bahasa Indonesia", "Indonesian"), Triple("ja", "日本語", "Japanese"),
@@ -420,6 +420,8 @@ private fun Bitti(is_: JSONObject) {
         }
     }
     Soluk(stringResource(R.string.y_sentetikNot))
+    // Uzun videodan YouTube Shorts (en fazla 30 sn)
+    ShortsKarti(is_)
     // Aynı videoyu Instagram Reels / TikTok için de hazırla
     val g = LocalGezgin.current
     val vUri = is_.optJSONObject("video")?.optString("uri") ?: is_.optString("uri")

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sh_tanitim">Bu videodan en fazla 30 saniyelik dikey bir Short kes, kapak ekle ve yükle. Açıklamaya uzun videonun linki eklenir.</string>
+    <string name="sh_hazirla">Shorts hazırla</string>
+    <string name="sh_geminiSecsin">✨ En iyi anı Gemini seçsin</string>
+    <string name="sh_baslangic">Başlangıç</string>
+    <string name="sh_uzunluk">Uzunluk (en fazla 30 sn)</string>
+    <string name="sh_bicim">Biçim</string>
+    <string name="sh_kirp">Kırparak doldur (tam ekran)</string>
+    <string name="sh_sigdir">Sığdır (bantlı)</string>
+    <string name="sh_kirpA">Görüntünün ortası dikey ekranı doldurur, kenarlar kesilir.</string>
+    <string name="sh_sigdirA">Görüntünün tamamı görünür, üstte ve altta siyah bant olur.</string>
+    <string name="sh_kapakIlk">Kapağı ilk kare yap</string>
+    <string name="sh_kapakIlkA">Önerilir: Shorts kapak olarak genelde ilk kareleri gösterir; API ile kapak her hesapta çalışmaz.</string>
+    <string name="sh_hazirlaniyor">Short hazırlanıyor… %%%1$s</string>
+    <string name="sh_gonder">Hazırla ve YouTube\'a gönder</string>
+    <string name="sh_googleGerekli">Önce Google hesabını bağla (Ayarlar).</string>
+    <string name="sh_galeriNot">Klip ayrıca galerine de kaydedilir (Movies/KanalKocu).</string>
+    <string name="sh_bekleniyor">Short\'un kanalında görünmesi bekleniyor…</string>
+    <string name="sh_duzenlemeyeDon">Düzenlemeye dön</string>
+    <string name="sh_youtubeA">YouTube uygulamasında İleri\'ye basıp yükle. Geri döndüğünde uygulama Short\'u bulup başlık, açıklama ve kapağı yazar.</string>
+    <string name="sh_hazir">Short hazır!</string>
+    <string name="sh_kapakIlkKoyuldu">Kapak Short\'un ilk karesi olarak eklendi.</string>
+    <string name="sh_kapakApiOlmadi">YouTube bu Short için API ile kapağı kabul etmedi; ilk kare kapağı videoda duruyor. YouTube uygulamasından da kare seçebilirsin.</string>
+    <string name="sh_baskaShorts">Sonraki bölümden bir Short daha yap</string>
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sh_tanitim">Bu videodan 30 soniyagacha vertikal Short kesing, muqova qo\'shing va yuklang. Tavsifga to\'liq video havolasi qo\'shiladi.</string>
+    <string name="sh_hazirla">Short tayyorlash</string>
+    <string name="sh_geminiSecsin">✨ Eng yaxshi lahzani Gemini tanlasin</string>
+    <string name="sh_baslangic">Boshlanish</string>
+    <string name="sh_uzunluk">Uzunlik (ko\'pi bilan 30 s)</string>
+    <string name="sh_bicim">Format</string>
+    <string name="sh_kirp">Kesib to\'ldirish (to\'liq ekran)</string>
+    <string name="sh_sigdir">Sig\'dirish (chiziqli)</string>
+    <string name="sh_kirpA">Kadr o\'rtasi vertikal ekranni to\'ldiradi, chetlari kesiladi.</string>
+    <string name="sh_sigdirA">Butun kadr ko\'rinadi, yuqori va pastda qora chiziq bo\'ladi.</string>
+    <string name="sh_kapakIlk">Muqovani birinchi kadr qilish</string>
+    <string name="sh_kapakIlkA">Tavsiya: Shorts odatda birinchi kadrlarni muqova sifatida ko\'rsatadi; API muqovasi har bir hisobda ishlamaydi.</string>
+    <string name="sh_hazirlaniyor">Short tayyorlanmoqda… %1$s%%</string>
+    <string name="sh_gonder">Tayyorlash va YouTube\'ga yuborish</string>
+    <string name="sh_googleGerekli">Avval Google hisobini ulang (Sozlamalar).</string>
+    <string name="sh_galeriNot">Klip galereyaga ham saqlanadi (Movies/KanalKocu).</string>
+    <string name="sh_bekleniyor">Short kanalda paydo bo\'lishi kutilmoqda…</string>
+    <string name="sh_duzenlemeyeDon">Tahrirlashga qaytish</string>
+    <string name="sh_youtubeA">YouTube ilovasida Keyingi tugmasini bosib yuklang. Qaytganingizda ilova Shortni topib sarlavha, tavsif va muqovani yozadi.</string>
+    <string name="sh_hazir">Short tayyor!</string>
+    <string name="sh_kapakIlkKoyuldu">Muqova Shortning birinchi kadri sifatida qo\'shildi.</string>
+    <string name="sh_kapakApiOlmadi">YouTube bu Short uchun API muqovasini qabul qilmadi; birinchi kadr muqovasi videoda qoldi. YouTube ilovasida kadr tanlashingiz mumkin.</string>
+    <string name="sh_baskaShorts">Keyingi qismdan yana Short qilish</string>
+</resources>

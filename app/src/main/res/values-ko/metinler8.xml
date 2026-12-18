@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sh_tanitim">이 영상에서 최대 30초 세로 Short를 잘라 커버를 넣고 업로드합니다. 설명에 전체 영상 링크가 추가됩니다.</string>
+    <string name="sh_hazirla">Short 만들기</string>
+    <string name="sh_geminiSecsin">✨ Gemini가 최고의 순간 고르기</string>
+    <string name="sh_baslangic">시작</string>
+    <string name="sh_uzunluk">길이 (최대 30초)</string>
+    <string name="sh_bicim">형식</string>
+    <string name="sh_kirp">잘라서 채우기 (전체 화면)</string>
+    <string name="sh_sigdir">맞추기 (검은 띠)</string>
+    <string name="sh_kirpA">화면 가운데가 세로 화면을 채우고 양옆은 잘립니다.</string>
+    <string name="sh_sigdirA">전체 화면이 보이고 위아래에 검은 띠가 생깁니다.</string>
+    <string name="sh_kapakIlk">커버를 첫 프레임으로</string>
+    <string name="sh_kapakIlkA">권장: Shorts는 보통 첫 프레임을 커버로 보여줍니다. API 커버는 일부 계정에서만 작동합니다.</string>
+    <string name="sh_hazirlaniyor">Short 준비 중… %1$s%%</string>
+    <string name="sh_gonder">준비해서 YouTube로 보내기</string>
+    <string name="sh_googleGerekli">먼저 Google 계정을 연결하세요 (설정).</string>
+    <string name="sh_galeriNot">클립은 갤러리에도 저장됩니다 (Movies/KanalKocu).</string>
+    <string name="sh_bekleniyor">채널에 Short가 나타나기를 기다리는 중…</string>
+    <string name="sh_duzenlemeyeDon">편집으로 돌아가기</string>
+    <string name="sh_youtubeA">YouTube 앱에서 다음을 눌러 업로드하세요. 돌아오면 앱이 Short를 찾아 제목, 설명, 커버를 적용합니다.</string>
+    <string name="sh_hazir">Short 준비 완료!</string>
+    <string name="sh_kapakIlkKoyuldu">커버가 Short의 첫 프레임으로 추가되었습니다.</string>
+    <string name="sh_kapakApiOlmadi">YouTube가 이 Short의 API 커버를 받지 않았습니다. 첫 프레임 커버는 영상에 남아 있습니다. YouTube 앱에서 프레임을 고를 수도 있습니다.</string>
+    <string name="sh_baskaShorts">다음 부분으로 Short 하나 더 만들기</string>
+</resources>

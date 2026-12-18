@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sh_tanitim">Cut a vertical Short of up to 30 seconds from this video, add a cover and upload it. The description links to the full video.</string>
+    <string name="sh_hazirla">Make a Short</string>
+    <string name="sh_geminiSecsin">✨ Let Gemini pick the best moment</string>
+    <string name="sh_baslangic">Start</string>
+    <string name="sh_uzunluk">Length (max 30 s)</string>
+    <string name="sh_bicim">Format</string>
+    <string name="sh_kirp">Crop to fill (full screen)</string>
+    <string name="sh_sigdir">Fit (bars)</string>
+    <string name="sh_kirpA">The middle of the frame fills the vertical screen; the sides are cut.</string>
+    <string name="sh_sigdirA">The whole frame stays visible with black bars above and below.</string>
+    <string name="sh_kapakIlk">Make the cover the first frame</string>
+    <string name="sh_kapakIlkA">Recommended: Shorts usually shows its first frames as the cover; the API cover only works on some accounts.</string>
+    <string name="sh_hazirlaniyor">Preparing the Short… %1$s%%</string>
+    <string name="sh_gonder">Prepare and send to YouTube</string>
+    <string name="sh_googleGerekli">Connect your Google account first (Settings).</string>
+    <string name="sh_galeriNot">The clip is also saved to your gallery (Movies/KanalKocu).</string>
+    <string name="sh_bekleniyor">Waiting for the Short to appear on your channel…</string>
+    <string name="sh_duzenlemeyeDon">Back to editing</string>
+    <string name="sh_youtubeA">In the YouTube app tap Next and upload. When you come back, the app finds the Short and writes the title, description and cover.</string>
+    <string name="sh_hazir">Short is ready!</string>
+    <string name="sh_kapakIlkKoyuldu">The cover was added as the Short\'s first frame.</string>
+    <string name="sh_kapakApiOlmadi">YouTube did not accept the cover via API for this Short; the first-frame cover is still in the video. You can also pick a frame in the YouTube app.</string>
+    <string name="sh_baskaShorts">Make another Short from the next part</string>
+</resources>
